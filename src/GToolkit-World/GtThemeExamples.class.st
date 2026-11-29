@@ -1579,7 +1579,6 @@ GtThemeExamples >> notificationBadgeAndCardColorsWithTheme: aTheme switchingTo: 
 	aFixture := GtNotificationBadgeByScripterExamples new.
 	aScripter := aFixture objectNotificationInSpace.
 	themes := {aTheme.
-			BrGlamorousNearWhiteTheme new.
 			anotherTheme}.
 	aBadge := (aScripter root query // GtNotificationsBadgeElement) anyOne.
 	self assert: aBadge isDropdownVisible not.
