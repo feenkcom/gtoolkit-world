@@ -609,18 +609,16 @@ GtDarkThemeExamples >> scripterSourceReferenceColors [
 GtDarkThemeExamples >> themeableColorRoles [
 	<gtExample>
 	<return: #BrGlamorousDarkTheme>
-	| aDarkTheme aLightTheme aNearWhiteTheme |
+	| aDarkTheme aLightTheme |
 	aDarkTheme := BrGlamorousDarkTheme new.
 	aLightTheme := BrGlamorousLightTheme new.
-	aNearWhiteTheme := BrGlamorousNearWhiteTheme new.
 	self constantColorRoles
 		do: [ :aGroup | 
 			| aThemeSelector someRoles |
 			aThemeSelector := aGroup first.
 			someRoles := aGroup second.
 			{aDarkTheme.
-				aLightTheme.
-				aNearWhiteTheme}
+				aLightTheme}
 				do: [ :aTheme | 
 					| aSubTheme |
 					aSubTheme := aTheme perform: aThemeSelector.
