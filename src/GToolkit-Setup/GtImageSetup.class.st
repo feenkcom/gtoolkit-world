@@ -276,6 +276,7 @@ GtImageSetup class >> notRegisteredSystemFFIMethods [
 GtImageSetup class >> patchForStringSymbolStringComparison [
 	GtStrictSymbolInstallation new
 		patchIcebergRepositories;
+		clearMetacelloMemberMaps;
 		refactorOCAbstractMethodScope
 ]
 
