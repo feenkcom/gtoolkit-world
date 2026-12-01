@@ -63,7 +63,7 @@ ConfigurationOf class >> paintPackagesMapWith: mondrian [
 			element
 				when: BlClickEvent do: [ :e | 
 					| toSpawn |
-					toSpawn := RPackage organizer 
+					toSpawn := PackageOrganizer default
 						packageNamed: packageSpec name 
 						ifAbsent: [ packageSpec ].
 					e consumed: true.
