@@ -554,7 +554,7 @@ GtDarkThemeExamples >> methodHistoryDiffColors [
 	aResult := GtLMethodCompilationResultExamples new
 			methodCompilationResultCreation.
 	aHistory := GtLMethodChangeHistory new
-			methodReference: aResult targetMethod methodReference;
+			methodReference: aResult methodReference;
 			addChange: (GtLSummarizerCodeChange new
 					changeResult: aResult;
 					yourself);
