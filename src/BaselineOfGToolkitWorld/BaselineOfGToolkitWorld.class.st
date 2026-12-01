@@ -49,10 +49,6 @@ BaselineOfGToolkitWorld >> baseline: spec [
 				baseline: 'LepiterEngine'
 					with: [ spec repository: 'github://feenkcom/lepiter:main/src' ];
 				baseline: 'GToolkitExamplesJUnit'
-					with: [ spec repository: 'github://feenkcom/gtoolkit-examples:main/src' ];
-				baseline: 'GToolkitExamplesCommandLine'
-					with: [ spec repository: 'github://feenkcom/gtoolkit-examples:main/src' ];
-				baseline: 'GToolkitExamplesTools'
 					with: [ spec repository: 'github://feenkcom/gtoolkit-examples:main/src' ].
 
 			spec
