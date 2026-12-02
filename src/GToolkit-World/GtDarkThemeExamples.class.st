@@ -430,20 +430,6 @@ GtDarkThemeExamples >> lepiterPharoSyntaxForegroundContrast [
 ]
 
 { #category : #'examples - lepiter' }
-GtDarkThemeExamples >> lepiterRustTextSnippetFont [
-	<gtExample>
-	<return: #BlScripter>
-	^ self lepiterRustTextSnippetFontWithTheme: BrGlamorousDarkTheme new
-]
-
-{ #category : #'examples - lepiter' }
-GtDarkThemeExamples >> lepiterRustTextSnippetForeground [
-	<gtExample>
-	<return: #BlScripter>
-	^ self lepiterRustTextSnippetForegroundWithTheme: BrGlamorousDarkTheme new
-]
-
-{ #category : #'examples - lepiter' }
 GtDarkThemeExamples >> lepiterSnippetDecorationButtonBackgrounds [
 	<gtExample>
 	<return: #BlScripter>

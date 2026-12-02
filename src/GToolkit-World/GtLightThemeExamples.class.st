@@ -176,20 +176,6 @@ GtLightThemeExamples >> lepiterPharoSnippetExpanderColors [
 ]
 
 { #category : #'examples - lepiter' }
-GtLightThemeExamples >> lepiterRustTextSnippetFont [
-	<gtExample>
-	<return: #BlScripter>
-	^ self lepiterRustTextSnippetFontWithTheme: BrGlamorousLightTheme new
-]
-
-{ #category : #'examples - lepiter' }
-GtLightThemeExamples >> lepiterRustTextSnippetForeground [
-	<gtExample>
-	<return: #BlScripter>
-	^ self lepiterRustTextSnippetForegroundWithTheme: BrGlamorousLightTheme new
-]
-
-{ #category : #'examples - lepiter' }
 GtLightThemeExamples >> lepiterSnippetDecorationButtonBackgrounds [
 	<gtExample>
 	<return: #BlScripter>
