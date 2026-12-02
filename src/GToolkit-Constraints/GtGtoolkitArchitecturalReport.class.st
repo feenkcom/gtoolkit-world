@@ -50,5 +50,6 @@ GtGtoolkitArchitecturalReport >> build: aComposite [
 		addConstraint: GtClassesImplementingEqualsShouldAlsoHaveHashConstraint new;
 		addConstraint: GtClassesShouldNotOverrideGtDisplayStringConstraint new;
 		addConstraint: GtMethodsWithUndeclaredVariablesConstraint new;
-		addConstraint: GtSendersOfHaltSelectorsInGtPackagesConstraint new
+		addConstraint: GtSendersOfHaltSelectorsInGtPackagesConstraint new;
+		addConstraint: GtIfNotNilWithSymbolConstraint new.
 ]
