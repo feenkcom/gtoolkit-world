@@ -960,15 +960,6 @@ GtThemeExamples >> lepiterTextSnippetColorsWithTheme: aTheme [
 	aScripter
 		checkStep: [ :aStep | 
 			aStep
-				label: 'Check the annotation label foreground';
-				// LeTextCoderSnippetElement;
-				// BlAttributedTextElement;
-				@ [ :aLabel | aLabel text asString = 'Object' ];
-				value: [ :aLabel | self resolvedTextForegroundOf: aLabel ]
-					equals: aLinkColor ].
-	aScripter
-		checkStep: [ :aStep | 
-			aStep
 				label: 'Check the external link foreground';
 				// LeTextCoderSnippetElement;
 				// BlTextElement;
@@ -994,6 +985,11 @@ GtThemeExamples >> lepiterTextSnippetColorsWithTheme: aTheme [
 								anAttribute paint blocResolveColorForTheme: anEditor theme ] ]
 					equals: {aMarkupColor.
 							aMarkupColor} ].
+	self
+		assertLepiterLinkHover: 'Object'
+		defaultPaint: aTheme link color
+		hoveredPaint: aTheme link hoveredColor
+		in: aScripter.
 	^ aScripter
 ]
 
@@ -1001,56 +997,63 @@ GtThemeExamples >> lepiterTextSnippetColorsWithTheme: aTheme [
 GtThemeExamples >> lepiterTextSnippetFontsWithTheme: aTheme [
 	| aScripter aTextFont aCodeFont resolveFont |
 	aTextFont := BlFont new
-		familyName: 'Helvetica';
-		fontSize: 19;
-		yourself.
+			familyName: 'Helvetica';
+			fontSize: 19;
+			yourself.
 	aCodeFont := BlFont new
-		familyName: 'Menlo';
-		fontSize: 20;
-		yourself.
+			familyName: 'Menlo';
+			fontSize: 20;
+			yourself.
 	aTheme editor
 		defaultTextFont: aTextFont;
 		defaultCodeFont: aCodeFont.
-	resolveFont := [ :anElement |
+	resolveFont := [ :anElement | 
 		| aStyle |
 		aStyle := BlTextFontAndStyleBuilder new.
 		(anElement text attributesAt: 1)
-			do: [ :anAttribute |
-				anAttribute applyOnFontAndStyleBuilder: aStyle theme: anElement theme ].
-		{aStyle resolvedFontFamilyName. aStyle resolvedFontSize value} ].
+			do: [ :anAttribute | anAttribute applyOnFontAndStyleBuilder: aStyle theme: anElement theme ].
+		{aStyle resolvedFontFamilyName.
+			aStyle resolvedFontSize value} ].
 	aScripter := LeTextSnippetByScripterExamples new
-		backspaceKeypressAfterAnnotation_fluentAPI_brickEditor.
-	aScripter doStep: [ :aStep |
-		aStep
-			label: 'Apply the theme with custom text and code fonts';
-			block: [ :aPageElement |
-				aPageElement theme: aTheme.
-				aScripter space root
-					theme: aTheme;
-					background: aTheme default contentBackground ] ].
-	aScripter checkStep: [ :aStep |
-		aStep
-			label: 'Regular snippet text uses the theme text font';
-			// LeTextCoderSnippetElement;
-			// BrTextEditorParagraphElement;
-			value: resolveFont
-			equals: {aTextFont familyName. aTextFont fontSize value} ].
-	aScripter checkStep: [ :aStep |
-		aStep
-			label: 'The annotation label uses the theme code font at its relative size';
-			// LeTextCoderSnippetElement;
-			// BlAttributedTextElement;
-			@ [ :aLabel | aLabel text asString = 'Object' ];
-			value: resolveFont
-			equals: {aCodeFont familyName. 0.85 * aCodeFont fontSize value} ].
-	aScripter checkStep: [ :aStep |
-		aStep
-			label: 'The external link preview uses the theme text font';
-			// LeTextCoderSnippetElement;
-			// BlTextElement;
-			@ [ :aLabel | aLabel text asString = 'gtoolkit.com' ];
-			value: resolveFont
-			equals: {aTextFont familyName. aTextFont fontSize value} ].
+			backspaceKeypressAfterAnnotation_fluentAPI_brickEditor.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Apply the theme with custom text and code fonts';
+				block: [ :aPageElement | 
+					aPageElement theme: aTheme.
+					aScripter space root
+						theme: aTheme;
+						background: aTheme default contentBackground ] ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Regular snippet text uses the theme text font';
+				// LeTextCoderSnippetElement;
+				// BrTextEditorParagraphElement;
+				value: resolveFont
+					equals: {aTextFont familyName.
+							aTextFont fontSize value} ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The annotation label uses the theme code font';
+				// LeTextCoderSnippetElement;
+				// BlAttributedTextElement;
+				@ [ :aLabel | aLabel text asString = 'Object' ];
+				value: resolveFont
+					equals: {aCodeFont familyName.
+							aCodeFont fontSize value} ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The external link preview uses the theme text font';
+				// LeTextCoderSnippetElement;
+				// BlTextElement;
+				@ [ :aLabel | aLabel text asString = 'gtoolkit.com' ];
+				value: resolveFont
+					equals: {aTextFont familyName.
+							aTextFont fontSize value} ].
 	^ aScripter
 ]
 
