@@ -554,7 +554,7 @@ GtDarkThemeExamples >> methodHistoryDiffColors [
 	aResult := GtLMethodCompilationResultExamples new
 			methodCompilationResultCreation.
 	aHistory := GtLMethodChangeHistory new
-			methodReference: aResult targetMethodReference;
+			methodReference: aResult methodReference;
 			addChange: (GtLSummarizerCodeChange new
 					changeResult: aResult;
 					yourself);
@@ -576,6 +576,7 @@ GtDarkThemeExamples >> methodHistoryDiffColors [
 						label: 'Check the method selector and literal styling';
 						// aSide key;
 						value: [ :anEditor | 
+						
 								| aText aForeground |
 								aText := anEditor text.
 								aForeground := (aText

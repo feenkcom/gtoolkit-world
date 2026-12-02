@@ -32,13 +32,8 @@ GtIfNotNilWithSymbolConstraint >> correctIssues [
 												, method printString ] ] ] ].
 	methods
 		do: [ :method | 
-			| variableName suffix definedVariables rewriter tree changed |
-			definedVariables := method ast allDefinedVariables.
-			variableName := 'v'.
-			suffix := 0.
-			[ definedVariables includes: variableName ]
-				whileTrue: [ suffix := suffix + 1.
-					variableName := 'v' , suffix asString ].
+			| variableName rewriter tree changed |
+			variableName := self correctionVariableNameFor: method ast.
 			rewriter := self correctionRewriterUsing: variableName.
 			tree := RBParser parseMethod: method sourceCode.
 			changed := false.
@@ -76,6 +71,20 @@ GtIfNotNilWithSymbolConstraint >> correctionRewriterUsing: aVariableName [
 							, (self blockSourceForSelector: node arguments first value using: aVariableName) ]
 			when: [ :node | self messageUsesSymbolForIfNotNil: node ].
 	^ rewriter
+]
+
+{ #category : #correction }
+GtIfNotNilWithSymbolConstraint >> correctionVariableNameFor: aMethodNode [
+	"The name of the block argument of the correction: v, or v1, v2, ... if the method already defines it (its variable names are Symbols)"
+
+	| definedVariables variableName suffix |
+	definedVariables := aMethodNode allDefinedVariables.
+	variableName := 'v'.
+	suffix := 0.
+	[ definedVariables includesSameContentAs: variableName ]
+		whileTrue: [ suffix := suffix + 1.
+			variableName := 'v' , suffix asString ].
+	^ variableName
 ]
 
 { #category : #accessing }

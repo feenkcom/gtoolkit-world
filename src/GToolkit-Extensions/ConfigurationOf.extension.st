@@ -63,7 +63,7 @@ ConfigurationOf class >> paintPackagesMapWith: mondrian [
 			element
 				when: BlClickEvent do: [ :e | 
 					| toSpawn |
-					toSpawn := RPackage organizer 
+					toSpawn := PackageOrganizer default
 						packageNamed: packageSpec name 
 						ifAbsent: [ packageSpec ].
 					e consumed: true.
@@ -99,8 +99,8 @@ ConfigurationOf class >> paintPackagesMapWith: mondrian [
 			toLeftCenter;
 			connect: (p requires collect: [ :symbol | 
 				packages 
-					detect: [:package | package name = symbol ]
-					ifNone: [ projects detect: [ :project | project name = symbol ] ] ])
+					detect: [:package | package name sameContentAs: symbol ]
+					ifNone: [ projects detect: [ :project | project name sameContentAs: symbol ] ] ])
 			from:	[ :x | p ]
 			to: #yourself ].
 	mondrian layout horizontalDominanceTree nodeDistance: 10; levelDistance: 20
