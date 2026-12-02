@@ -268,6 +268,21 @@ GtDarkThemeExamples >> lepiterInspectorSnippetsTableColors [
 ]
 
 { #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterLinkHoverColors [
+	<gtExample>
+	<return: #BlScripter>
+	| aTheme |
+	aTheme := BrGlamorousDarkTheme new.
+	self
+		assert: aTheme link hoveredColor rawColor luminance
+				> aTheme link color rawColor luminance.
+	self
+		assert: aTheme link hoveredErrorColor rawColor luminance
+				> aTheme link errorColor rawColor luminance.
+	^ self lepiterLinkHoverColorsWithTheme: aTheme
+]
+
+{ #category : #'examples - lepiter' }
 GtDarkThemeExamples >> lepiterMaximizedPaneDropdownShadows [
 	<gtExample>
 	<return: #BlScripter>
@@ -405,6 +420,13 @@ GtDarkThemeExamples >> lepiterPharoSyntaxForegroundContrast [
 ]
 
 { #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterRustTextSnippetForeground [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterRustTextSnippetForegroundWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #'examples - lepiter' }
 GtDarkThemeExamples >> lepiterSnippetDecorationButtonBackgrounds [
 	<gtExample>
 	<return: #BlScripter>
@@ -412,6 +434,13 @@ GtDarkThemeExamples >> lepiterSnippetDecorationButtonBackgrounds [
 	aScripter := self lepiterPageWithTextAndPharoSnippets.
 	self assertLepiterSnippetDecorationBackgroundsIn: aScripter.
 	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterTextSnippetColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterTextSnippetColorsWithTheme: BrGlamorousDarkTheme new
 ]
 
 { #category : #examples }

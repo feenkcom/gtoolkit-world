@@ -261,6 +261,35 @@ GtThemeExamples >> assertLepiterInspectorSnippetsTableColorsIn: aScripter [
 							aTheme default defaultShadowColor rawColor} ]
 ]
 
+{ #category : #asserting }
+GtThemeExamples >> assertLepiterLinkHover: aLabel defaultPaint: aDefaultPaint hoveredPaint: aHoveredPaint in: aScripter [
+	| aTheme aTarget aHoverStep |
+	aTheme := aScripter element theme.
+	aTarget := [ :aStep | 
+		aStep
+			// BrButton;
+			@ [ :aButton | aButton label asString = aLabel ] ].
+	aScripter
+		checkStep: [ :aStep | 
+			aTarget value: aStep.
+			aStep
+				label: 'Check the resting foreground of ' , aLabel;
+				// #label;
+				value: [ :aLabelElement | self resolvedTextForegroundOf: aLabelElement ]
+					equals: (aDefaultPaint blocResolveColorForTheme: aTheme) ].
+	aHoverStep := aScripter mouseMoveOver.
+	aTarget value: aHoverStep.
+	aHoverStep play.
+	aScripter
+		checkStep: [ :aStep | 
+			aTarget value: aStep.
+			aStep
+				label: 'Check the hovered foreground of ' , aLabel;
+				// #label;
+				value: [ :aLabelElement | self resolvedTextForegroundOf: aLabelElement ]
+					equals: (aHoveredPaint blocResolveColorForTheme: aTheme) ]
+]
+
 { #category : #'asserting - theme' }
 GtThemeExamples >> assertLepiterPageActionMenuItemColors: anItem [
 	| aLabel aTheme aSurface aForeground |
@@ -764,7 +793,162 @@ GtThemeExamples >> baselinePackageOccurrenceHighlightWithTheme: aTheme [
 
 { #category : #assertions }
 GtThemeExamples >> constantColorRoles [
-	^ #(#(default #(appBackground contentBackground backdropBackground backdropEmphasisBackground navigationBackground defaultShadowColor primaryShadowColor primaryBorderColor strongBorderColor newsBackgroundColor subtleBorderColor expandCollapseTriangleBackgroundColor shadowColor)) #(header #(defaultBackgroundColor textMarkupColor disabledTextColor defaultTextColor secondaryBackgroundColor)) #(button #(disabledBackgroundColor defaultBackground disabledTextColor pressedBorderColor defaultBorderColor defaultTextColor hoveredBorderColor pressedTextColor hoveredTextColor textHighlightColor fadedBackgroundColor focusedFadedBackgroundColor disabledBorderColor)) #(editor #(pharoDeclaredVariableForeground pharoUndeclaredVariableForeground pharoSelfVariableForeground pharoSuperVariableForeground pharoThisContextVariableForeground pharoPragmaForeground pharoReturnArrowForeground pharoStringLiteralForeground pharoSymbolLiteralForeground pharoNumberLiteralForeground pharoNilLiteralForeground pharoBooleanLiteralForeground pharoCharacterLiteralForeground pharoCommentForeground pharoErrorTokenForeground enabledBreakpointForeground enabledBreakpointBackground disabledBreakpointForeground disabledBreakpointBackground borderColor focusedBorderColor focusedReadOnlyTextForeground completionPreviewBackground occurrenceHighlight sourceReferenceHighlight)) #(item #(selectedColor deselectedColor hoveredColor defaultColor focusedBorderColor pressedColor)) #(status #(successBackgroundColor successBorderColor neutralBackgroundColor neutralBorderColor errorBorderColor errorBackgroundColor failureBorderColor paleErrorBackgroundColor failureBackgroundColor changesBackgroundColor errorTextForeground successTextForeground)) #(link #(color errorColor)) #(markup #(foreground background codeFenceForeground)) #(columnedList #(headerBackgroundColor sortableHeaderHoveredBackgroundColor)) #(diffElement #(deletedLineBackgroundColor deletedTextBackgroundColor addedLineBackgroundColor addedTextBackgroundColor unchangedSideBackgroundColor connectorBackgroundColor borderColor editorBorderColor editorBackgroundColor selectedBorderColor labelForegroundColor)))
+	^ #(#(default #(appBackground contentBackground backdropBackground backdropEmphasisBackground navigationBackground defaultShadowColor primaryShadowColor primaryBorderColor strongBorderColor newsBackgroundColor subtleBorderColor expandCollapseTriangleBackgroundColor shadowColor)) #(header #(defaultBackgroundColor textMarkupColor disabledTextColor defaultTextColor secondaryBackgroundColor)) #(button #(disabledBackgroundColor defaultBackground disabledTextColor pressedBorderColor defaultBorderColor defaultTextColor hoveredBorderColor pressedTextColor hoveredTextColor textHighlightColor fadedBackgroundColor focusedFadedBackgroundColor disabledBorderColor)) #(editor #(pharoDeclaredVariableForeground pharoUndeclaredVariableForeground pharoSelfVariableForeground pharoSuperVariableForeground pharoThisContextVariableForeground pharoPragmaForeground pharoReturnArrowForeground pharoStringLiteralForeground pharoSymbolLiteralForeground pharoNumberLiteralForeground pharoNilLiteralForeground pharoBooleanLiteralForeground pharoCharacterLiteralForeground pharoCommentForeground pharoErrorTokenForeground enabledBreakpointForeground enabledBreakpointBackground disabledBreakpointForeground disabledBreakpointBackground borderColor focusedBorderColor focusedReadOnlyTextForeground completionPreviewBackground occurrenceHighlight sourceReferenceHighlight)) #(item #(selectedColor deselectedColor hoveredColor defaultColor focusedBorderColor pressedColor)) #(status #(successBackgroundColor successBorderColor neutralBackgroundColor neutralBorderColor errorBorderColor errorBackgroundColor failureBorderColor paleErrorBackgroundColor failureBackgroundColor changesBackgroundColor errorTextForeground successTextForeground)) #(link #(color errorColor hoveredColor hoveredErrorColor)) #(markup #(foreground background codeFenceForeground)) #(columnedList #(headerBackgroundColor sortableHeaderHoveredBackgroundColor)) #(diffElement #(deletedLineBackgroundColor deletedTextBackgroundColor addedLineBackgroundColor addedTextBackgroundColor unchangedSideBackgroundColor connectorBackgroundColor borderColor editorBorderColor editorBackgroundColor selectedBorderColor labelForegroundColor)))
+]
+
+{ #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterLinkHoverColorsWithTheme: aTheme [
+	| aPane aScripter |
+	aPane := BrVerticalPane new
+			matchParent;
+			padding: (BlInsets all: 12);
+			theme: aTheme;
+			background: aTheme default contentBackground.
+	aPane
+		addChild: ((LeSnippetStylerVisitor
+				textLinkButtonPadding: BlInsets empty
+				margin: BlInsets empty
+				valid: true) label: 'Valid link');
+		addChild: ((LeSnippetStylerVisitor
+				textLinkButtonPadding: BlInsets empty
+				margin: BlInsets empty
+				valid: false) label: 'Broken link').
+	aScripter := BlScripter new.
+	aScripter extent: 180 @ 90.
+	aScripter element: aPane.
+	self
+		assertLepiterLinkHover: 'Valid link'
+		defaultPaint: aTheme link color
+		hoveredPaint: aTheme link hoveredColor
+		in: aScripter.
+	self
+		assertLepiterLinkHover: 'Broken link'
+		defaultPaint: aTheme link errorColor
+		hoveredPaint: aTheme link hoveredErrorColor
+		in: aScripter.
+	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterRustTextSnippetForegroundWithTheme: aTheme [
+	| aScripter aColor aCommandColor foregroundMatches examples useFluentAPI |
+	examples := LeTextSnippetByScripterExamples new.
+	useFluentAPI := examples isNewFluentStylableAPI.
+	examples setFluentStylableAPI: true.
+	[ aScripter := examples backspaceKeypressAfterAnnotation_fluentAPI_rustEditor.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Apply the theme to the Rust text snippet';
+				block: [ :anElement | 
+					anElement
+						theme: aTheme;
+						background: aTheme default contentBackground ] ].
+	aColor := aTheme editor defaultTextForeground blocResolveColorForTheme: aTheme.
+	aCommandColor := 'red: {1}, green: {2}, blue: {3},'
+			format: {(aColor red * 255) rounded.
+					(aColor green * 255) rounded.
+					(aColor blue * 255) rounded}.
+	foregroundMatches := [ :anEditor | 
+		| aSnapshot aCommand |
+		aSnapshot := anEditor privateEditorHandle
+				recordersSnapshotLabeled: 'Themed text snippet'.
+		aCommand := aSnapshot commands reversed
+				detect: [ :each | each beginsWith: 'SetDefaultTextForeground' ]
+				ifNone: [ '' ].
+		aCommand includesSubstring: aCommandColor ].
+	aScripter wait
+		// GtTextEditorElement;
+		forElementCondition: foregroundMatches timeout: 2 seconds;
+		play.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Send the themed text foreground to the Rust editor';
+				// GtTextEditorElement;
+				value: foregroundMatches equals: true ] ]
+		ensure: [ examples setFluentStylableAPI: useFluentAPI ].
+	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterTextSnippetColorsWithTheme: aTheme [
+	| aScripter aLinkColor aMarkupColor |
+	aLinkColor := aTheme link color blocResolveColorForTheme: aTheme.
+	aMarkupColor := aTheme markup foreground blocResolveColorForTheme: aTheme.
+	aScripter := LeTextSnippetByScripterExamples new
+			backspaceKeypressAfterAnnotation_fluentAPI_brickEditor.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Apply the theme to the Lepiter page';
+				block: [ :aPageElement | 
+					aPageElement theme: aTheme.
+					aScripter space root
+						theme: aTheme;
+						background: aTheme default contentBackground ] ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the focused text snippet background';
+				// LeTextCoderSnippetElement;
+				// #snippetContainer;
+				value: [ :aContainer | aContainer background paint color blocResolveColorForTheme: aContainer theme ]
+					equals: (aTheme default contentBackground blocResolveColorForTheme: aTheme) ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the regular text foreground';
+				// LeTextCoderSnippetElement;
+				// BrTextEditorParagraphElement;
+				value: [ :aParagraph | 
+						| aStyle |
+						aStyle := BlTextFontAndStyleBuilder new.
+						(aParagraph text attributesAt: 1)
+							do: [ :anAttribute | anAttribute applyOnFontAndStyleBuilder: aStyle theme: aParagraph theme ].
+						aStyle hasCustomColor
+							ifTrue: [ aStyle color ]
+							ifFalse: [ aParagraph defaultTextColor blocResolveColorForTheme: aParagraph theme ] ]
+					equals: (aTheme editor defaultTextForeground
+							blocResolveColorForTheme: aTheme) ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the annotation label foreground';
+				// LeTextCoderSnippetElement;
+				// BlAttributedTextElement;
+				@ [ :aLabel | aLabel text asString = 'Object' ];
+				value: [ :aLabel | self resolvedTextForegroundOf: aLabel ]
+					equals: aLinkColor ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the external link foreground';
+				// LeTextCoderSnippetElement;
+				// BlTextElement;
+				@ [ :aLabel | aLabel text asString = 'gtoolkit.com' ];
+				value: [ :aLabel | self resolvedTextForegroundOf: aLabel ]
+					equals: aLinkColor ].
+
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the annotation and link markup foreground';
+				// LeTextCoderSnippetElement;
+				// GtSourceCoderEditorInnerId;
+				value: [ :anEditor | 
+						| aText |
+						aText := anEditor text.
+						#('Object' 'gtoolkit.com')
+							collect: [ :aString | 
+								| anAttribute anIndex |
+								anIndex := aText asString findString: aString.
+								anAttribute := (aText attributesAt: anIndex)
+										detect: [ :each | each isKindOf: BlTextForegroundAttribute ].
+								anAttribute paint blocResolveColorForTheme: anEditor theme ] ]
+					equals: {aMarkupColor.
+							aMarkupColor} ].
+	^ aScripter
 ]
 
 { #category : #magritte }
