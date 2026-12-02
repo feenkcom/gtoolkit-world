@@ -131,17 +131,17 @@ GtDarkThemeExamples >> focusLepiterTextSnippetWithCustomPrimaryShadowColor [
 	aTheme := aScripter element theme.
 	aShadowColor := Color magenta.
 	aScripter
-		doStep: [ :aStep | 
-			aStep
-				label: 'Set the primary shadow color';
-				block: [ :anElement | 
-					anElement theme default primaryShadowColor: aShadowColor.
-					anElement theme themeModified ] ].
-	aScripter
 		clickStep: [ :aStep | 
 			aStep
 				label: 'Focus the text snippet';
 				// LeTextCoderSnippetElement ].
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Change the shadow color while the snippet has focus';
+				block: [ :anElement | 
+					anElement theme default primaryShadowColor: aShadowColor.
+					anElement theme themeModified ] ].
 	aScripter
 		checkStep: [ :aStep | 
 			aStep
@@ -330,6 +330,7 @@ GtDarkThemeExamples >> lepiterPageTitleBackground [
 		assertLepiterPageTitleBackground: (aTheme default contentBackground blocResolveColorForTheme: aTheme)
 		in: aScripter.
 	self assertLepiterPageTitleFontUpdatesIn: aScripter.
+	self assertLepiterPageTitleAddButtonColorsIn: aScripter.
 	^ aScripter
 ]
 

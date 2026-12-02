@@ -118,6 +118,7 @@ GtLightThemeExamples >> lepiterPageTitleBackground [
 		assertLepiterPageTitleBackground: (aTheme default contentBackground blocResolveColorForTheme: aTheme)
 		in: aScripter.
 	self assertLepiterPageTitleFontUpdatesIn: aScripter.
+	self assertLepiterPageTitleAddButtonColorsIn: aScripter.
 	^ aScripter
 ]
 

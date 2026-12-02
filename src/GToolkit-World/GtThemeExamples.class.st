@@ -370,28 +370,127 @@ GtThemeExamples >> assertLepiterPageBackground: aBackgroundColor snippetForegrou
 ]
 
 { #category : #'asserting - theme' }
-GtThemeExamples >> assertLepiterPageTitleBackground: aColor focused: isFocused hovered: isHovered in: aScripter [
-	| aStateLabel |
-	aStateLabel := isFocused
-			ifTrue: [ 'focused' ]
-			ifFalse: [ isHovered ifTrue: [ 'hovered' ] ifFalse: [ 'at rest' ] ].
+GtThemeExamples >> assertLepiterPageTitleAddButtonColorsIn: aScripter [
+	| aTheme aMenuColor |
+	aTheme := aScripter element theme.
+	aMenuColor := aTheme header secondaryBackgroundColor
+			blocResolveColorForTheme: aTheme.
 	aScripter
 		checkStep: [ :aStep | 
 			aStep
-				label: 'Check the page title background ' , aStateLabel;
+				label: 'Check the add-snippet button colors';
 				// LePageEditableTitleElement;
-				// BrEditor;
-				value: [ :anEditor | 
-						{anEditor states hasState: BlElementState focused.
-							anEditor states hasState: BlElementState hovered.
-							anEditor background paint color blocResolveColorForTheme: anEditor theme} ]
-					equals: {isFocused.
-							isHovered.
-							aColor} ]
+				// #addButton;
+				do: [ :aButton | 
+					self
+						assert: (aButton background paint color blocResolveColorForTheme: aTheme)
+						equals: (aTheme default contentBackground blocResolveColorForTheme: aTheme).
+					self
+						assert: ((aButton childNamed: #icon) background paint color
+								blocResolveColorForTheme: aTheme)
+						equals: (aTheme button defaultTextForeground
+								blocResolveColorForTheme: aTheme) ] ].
+	aScripter
+		mouseMoveOverStep: [ :aStep | 
+			aStep
+				label: 'Hover over the add-snippet button';
+				// LePageEditableTitleElement;
+				// #addButton ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the hovered plus color';
+				// LePageEditableTitleElement;
+				// #addButton;
+				value: [ :aButton | 
+						(aButton childNamed: #icon) background paint color
+							blocResolveColorForTheme: aTheme ]
+					equals: (aTheme button hoveredTextColor blocResolveColorForTheme: aTheme) ].
+	aScripter
+		clickStep: [ :aStep | 
+			aStep
+				label: 'Open the add-snippet menu';
+				// LePageEditableTitleElement;
+				// #addButton ].
+	aScripter
+		mouseMoveOverStep: [ :aStep | 
+			aStep
+				label: 'Move the pointer into the add-snippet menu';
+				onSpaceRoot;
+				// GtStreamingSpotterElement ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the add-snippet menu and its handle colors';
+				onSpaceRoot;
+				// BrMenuSteppedElement;
+				do: [ :aMenu | 
+					| aHandle |
+					self assert: aMenu theme == aTheme.
+					self
+						assert: (aMenu background paint color blocResolveColorForTheme: aMenu theme)
+						equals: aMenuColor.
+					aHandle := (aMenu query / BrButton) anyOne.
+					self
+						assert: (aHandle background paint color blocResolveColorForTheme: aHandle theme)
+						equals: aMenuColor.
+					self
+						assert: ((aHandle childNamed: #icon) background paint color
+								blocResolveColorForTheme: aHandle theme)
+						equals: (aTheme button defaultTextForeground
+								blocResolveColorForTheme: aTheme) ] ].
+	aScripter
+		keyPressStep: [ :aStep | 
+			aStep
+				label: 'Close the add-snippet menu';
+				key: BlKeyboardKey escape ].
+	GtWorldByScripterExamples new
+		clickOnLepiterPageTitle: aScripter model page
+		atPagerPaneIndex: 1
+		scripter: aScripter
+]
+
+{ #category : #'asserting - theme' }
+GtThemeExamples >> assertLepiterPageTitleBackground: aColor focused: isFocused hovered: isHovered in: aScripter [
+	| aStateLabel aTheme aShadowColor |
+	aStateLabel := isFocused
+			ifTrue: [ 'focused' ]
+			ifFalse: [ isHovered ifTrue: [ 'hovered' ] ifFalse: [ 'at rest' ] ].
+	aTheme := aScripter element theme.
+	aShadowColor := isFocused
+			ifTrue: [ aTheme default primaryShadowColor ]
+			ifFalse: [ isHovered ifTrue: [ aTheme default defaultShadowColor ] ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the page title and add button ' , aStateLabel;
+				// LePageEditableTitleElement;
+				do: [ :aTitle | 
+					| anEditor |
+					anEditor := aTitle titleElement.
+					self
+						assert: (anEditor states hasState: BlElementState focused)
+						equals: isFocused.
+					self
+						assert: (anEditor states hasState: BlElementState hovered)
+						equals: isHovered.
+					self
+						assert: (anEditor background paint color blocResolveColorForTheme: anEditor theme)
+						equals: aColor.
+					self
+						assert: (aTitle childNamed: #addButton) isVisible
+						equals: (isFocused or: [ isHovered ]).
+					aShadowColor
+						ifNil: [ self assert: anEditor effect class equals: BlNullEffect ]
+						ifNotNil: [ self assert: anEditor effect class equals: BlGaussianShadowEffect.
+							self
+								assert: (anEditor effect color pixelValueForDepth: 32)
+								equals: ((aShadowColor blocResolveColorForTheme: aTheme) pixelValueForDepth: 32) ] ] ]
 ]
 
 { #category : #'asserting - theme' }
 GtThemeExamples >> assertLepiterPageTitleBackground: aColor in: aScripter [
+	| aTheme aDefaultFocusShadow |
 	GtWorldByScripterExamples new
 		visitLepiterPageTitleStatesIn: aScripter
 		afterEach: [ :isFocused :isHovered | 
@@ -399,7 +498,27 @@ GtThemeExamples >> assertLepiterPageTitleBackground: aColor in: aScripter [
 				assertLepiterPageTitleBackground: aColor
 				focused: isFocused
 				hovered: isHovered
-				in: aScripter ]
+				in: aScripter ].
+	aTheme := aScripter element theme.
+	aDefaultFocusShadow := aTheme default primaryShadowColor
+			blocResolveColorForTheme: aTheme.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Change the shadow color while the title has focus';
+				block: [ aTheme default primaryShadowColor: Color magenta.
+					aTheme themeModified ] ].
+	self
+		assertLepiterPageTitleBackground: aColor
+		focused: true
+		hovered: false
+		in: aScripter.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Restore the theme shadow color';
+				block: [ aTheme default primaryShadowColor: aDefaultFocusShadow.
+					aTheme themeModified ] ]
 ]
 
 { #category : #'asserting - theme' }
@@ -430,7 +549,7 @@ GtThemeExamples >> assertLepiterPageTitleFontUpdatesIn: aScripter [
 	aDefaultFont := aTheme header titleFont blocResolveFontForTheme: aTheme.
 	self assertLepiterPageTitleFont: aDefaultFont in: aScripter.
 	aCustomFont := BlFont new
-			familyName: 'Menlo';
+			familyName: 'Source Sans Pro';
 			fontSize: 31;
 			fontWeight: BlFontWeight normal;
 			yourself.
@@ -487,8 +606,9 @@ GtThemeExamples >> assertLepiterSnippetBackground: aBackgroundColor shadowColor:
 				label: 'Check the shadow color of ' , aSnippetClass name;
 				// aSnippetClass;
 				// #snippetContainer;
-				value: [ :aContainer | aContainer effect color blocResolveColorForTheme: aContainer theme ]
-					equals: (aShadowColor blocResolveColorForTheme: aScripter element theme) ]
+				value: [ :aContainer | aContainer effect color pixelValueForDepth: 32 ]
+					equals: ((aShadowColor blocResolveColorForTheme: aScripter element theme)
+							pixelValueForDepth: 32) ]
 ]
 
 { #category : #'asserting - theme' }
