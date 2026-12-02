@@ -830,6 +830,52 @@ GtThemeExamples >> lepiterLinkHoverColorsWithTheme: aTheme [
 ]
 
 { #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterRustTextSnippetFontWithTheme: aTheme [
+	| aScripter aFont anExample useFluentAPI fontMatches |
+	aFont := BlFont new
+			familyName: 'Source Sans Pro';
+			fontSize: 23;
+			yourself.
+	aTheme editor defaultTextFont: aFont.
+	anExample := LeTextSnippetByScripterExamples new.
+	useFluentAPI := anExample isNewFluentStylableAPI.
+	anExample setFluentStylableAPI: true.
+	[ aScripter := anExample backspaceKeypressAfterAnnotation_fluentAPI_rustEditor.
+	aScripter
+		doStep: [ :aStep |
+			aStep
+				label: 'Apply the theme to the Rust text snippet';
+				block: [ :anElement |
+					anElement
+						theme: aTheme;
+						background: aTheme default contentBackground ] ].
+	fontMatches := [ :anEditor |
+		| commands aFamilyCommand aSizeCommand |
+		commands := (anEditor privateEditorHandle
+				recordersSnapshotLabeled: 'Themed text snippet font') commands reversed.
+		aFamilyCommand := commands
+				detect: [ :each | each beginsWith: 'SetDefaultFontFamily' ]
+				ifNone: [ '' ].
+		aSizeCommand := commands
+				detect: [ :each | each beginsWith: 'SetDefaultFontSize' ]
+				ifNone: [ '' ].
+		(aFamilyCommand includesSubstring: aFont familyName)
+			and: [ aSizeCommand includesSubstring: aFont fontSize value printString ] ].
+	aScripter wait
+		// GtTextEditorElement;
+		forElementCondition: fontMatches timeout: 2 seconds;
+		play.
+	aScripter
+		checkStep: [ :aStep |
+			aStep
+				label: 'Send the themed prose font to the Rust editor';
+				// GtTextEditorElement;
+				value: fontMatches equals: true ] ]
+		ensure: [ anExample setFluentStylableAPI: useFluentAPI ].
+	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
 GtThemeExamples >> lepiterRustTextSnippetForegroundWithTheme: aTheme [
 	| aScripter aColor aCommandColor foregroundMatches examples useFluentAPI |
 	examples := LeTextSnippetByScripterExamples new.
@@ -948,6 +994,63 @@ GtThemeExamples >> lepiterTextSnippetColorsWithTheme: aTheme [
 								anAttribute paint blocResolveColorForTheme: anEditor theme ] ]
 					equals: {aMarkupColor.
 							aMarkupColor} ].
+	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterTextSnippetFontsWithTheme: aTheme [
+	| aScripter aTextFont aCodeFont resolveFont |
+	aTextFont := BlFont new
+		familyName: 'Helvetica';
+		fontSize: 19;
+		yourself.
+	aCodeFont := BlFont new
+		familyName: 'Menlo';
+		fontSize: 20;
+		yourself.
+	aTheme editor
+		defaultTextFont: aTextFont;
+		defaultCodeFont: aCodeFont.
+	resolveFont := [ :anElement |
+		| aStyle |
+		aStyle := BlTextFontAndStyleBuilder new.
+		(anElement text attributesAt: 1)
+			do: [ :anAttribute |
+				anAttribute applyOnFontAndStyleBuilder: aStyle theme: anElement theme ].
+		{aStyle resolvedFontFamilyName. aStyle resolvedFontSize value} ].
+	aScripter := LeTextSnippetByScripterExamples new
+		backspaceKeypressAfterAnnotation_fluentAPI_brickEditor.
+	aScripter doStep: [ :aStep |
+		aStep
+			label: 'Apply the theme with custom text and code fonts';
+			block: [ :aPageElement |
+				aPageElement theme: aTheme.
+				aScripter space root
+					theme: aTheme;
+					background: aTheme default contentBackground ] ].
+	aScripter checkStep: [ :aStep |
+		aStep
+			label: 'Regular snippet text uses the theme text font';
+			// LeTextCoderSnippetElement;
+			// BrTextEditorParagraphElement;
+			value: resolveFont
+			equals: {aTextFont familyName. aTextFont fontSize value} ].
+	aScripter checkStep: [ :aStep |
+		aStep
+			label: 'The annotation label uses the theme code font at its relative size';
+			// LeTextCoderSnippetElement;
+			// BlAttributedTextElement;
+			@ [ :aLabel | aLabel text asString = 'Object' ];
+			value: resolveFont
+			equals: {aCodeFont familyName. 0.85 * aCodeFont fontSize value} ].
+	aScripter checkStep: [ :aStep |
+		aStep
+			label: 'The external link preview uses the theme text font';
+			// LeTextCoderSnippetElement;
+			// BlTextElement;
+			@ [ :aLabel | aLabel text asString = 'gtoolkit.com' ];
+			value: resolveFont
+			equals: {aTextFont familyName. aTextFont fontSize value} ].
 	^ aScripter
 ]
 

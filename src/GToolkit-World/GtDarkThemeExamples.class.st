@@ -74,23 +74,33 @@ GtDarkThemeExamples >> classDefinitionHistoryDiffColors [
 GtDarkThemeExamples >> customizedThemeableColorsAfterThemeModified [
 	<gtExample>
 	<return: #BrGlamorousDarkTheme>
-	| aTheme aColor |
+	| aTheme aColor aHoveredErrorColor |
 	aTheme := BrGlamorousDarkTheme new.
 	aColor := BrAntColors cyan3.
+	aHoveredErrorColor := BrAntColors red2.
 	aTheme status neutralBackgroundColor: aColor.
 	aTheme status neutralBorderColor: aColor.
-	aTheme link color: aColor.
+	aTheme link
+		color: aColor;
+		hoveredColor: aTheme status neutralBackgroundColor;
+		hoveredErrorColor: aHoveredErrorColor.
+	self assert: aTheme link hoveredColor rawColor equals: aColor.
+	self assert: aTheme link hoveredErrorColor rawColor equals: aHoveredErrorColor.
 	aTheme item hoveredColor: aColor.
 	aTheme default primaryShadowColor: aColor.
 	aTheme themeModified.
 	{aTheme status neutralBackgroundColor.
 		aTheme status neutralBorderColor.
 		aTheme link color.
+		aTheme link hoveredColor.
 		aTheme item hoveredColor.
 		aTheme default primaryShadowColor}
 		do: [ :aPaint | 
 			self assert: (aPaint isKindOf: BlThemeableColor).
 			self assert: aPaint rawColor equals: aColor ].
+	self
+		assert: (aTheme link hoveredErrorColor isKindOf: BlThemeableColor);
+		assert: aTheme link hoveredErrorColor rawColor equals: aHoveredErrorColor.
 	^ aTheme
 ]
 
@@ -420,6 +430,13 @@ GtDarkThemeExamples >> lepiterPharoSyntaxForegroundContrast [
 ]
 
 { #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterRustTextSnippetFont [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterRustTextSnippetFontWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #'examples - lepiter' }
 GtDarkThemeExamples >> lepiterRustTextSnippetForeground [
 	<gtExample>
 	<return: #BlScripter>
@@ -441,6 +458,13 @@ GtDarkThemeExamples >> lepiterTextSnippetColors [
 	<gtExample>
 	<return: #BlScripter>
 	^ self lepiterTextSnippetColorsWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterTextSnippetFonts [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterTextSnippetFontsWithTheme: BrGlamorousDarkTheme new
 ]
 
 { #category : #examples }
