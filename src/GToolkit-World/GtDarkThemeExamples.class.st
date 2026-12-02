@@ -329,6 +329,7 @@ GtDarkThemeExamples >> lepiterPageTitleBackground [
 	self
 		assertLepiterPageTitleBackground: (aTheme default contentBackground blocResolveColorForTheme: aTheme)
 		in: aScripter.
+	self assertLepiterPageTitleFontUpdatesIn: aScripter.
 	^ aScripter
 ]
 

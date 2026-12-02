@@ -402,6 +402,51 @@ GtThemeExamples >> assertLepiterPageTitleBackground: aColor in: aScripter [
 				in: aScripter ]
 ]
 
+{ #category : #'asserting - theme' }
+GtThemeExamples >> assertLepiterPageTitleFont: aFont in: aScripter [
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the page title font';
+				// LePageEditableTitleElement;
+				// BrTextEditorParagraphElement;
+				value: [ :aParagraph | 
+						| aStyle |
+						aStyle := BlTextFontAndStyleBuilder new.
+						(aParagraph text attributesAt: 1)
+							do: [ :anAttribute | anAttribute applyOnFontAndStyleBuilder: aStyle theme: aParagraph theme ].
+						{aStyle resolvedFontFamilyName.
+							aStyle resolvedFontSize value.
+							aStyle fontWeight value} ]
+					equals: {aFont familyName.
+							aFont fontSize value.
+							aFont fontWeight value} ]
+]
+
+{ #category : #'asserting - theme' }
+GtThemeExamples >> assertLepiterPageTitleFontUpdatesIn: aScripter [
+	| aTheme aDefaultFont aCustomFont |
+	aTheme := aScripter element theme.
+	aDefaultFont := aTheme header titleFont blocResolveFontForTheme: aTheme.
+	self assertLepiterPageTitleFont: aDefaultFont in: aScripter.
+	aCustomFont := BlFont new
+			familyName: 'Menlo';
+			fontSize: 31;
+			fontWeight: BlFontWeight normal;
+			yourself.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Change the title font in the active theme';
+				block: [ aTheme header titleFont: aCustomFont ] ].
+	self assertLepiterPageTitleFont: aCustomFont in: aScripter.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Restore the default title font';
+				block: [ aTheme header titleFont: aDefaultFont ] ]
+]
+
 { #category : #assertions }
 GtThemeExamples >> assertLepiterPharoSnippetExpanderColorsIn: aScripter [
 	| aTheme aFadedColor |
