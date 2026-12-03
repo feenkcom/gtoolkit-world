@@ -1005,6 +1005,47 @@ GtThemeExamples >> baselinePackageOccurrenceHighlightWithTheme: aTheme [
 	^ aScripter
 ]
 
+{ #category : #'examples - coder' }
+GtThemeExamples >> behaviorDefinitionSlotBackgroundWithTheme: aTheme [
+	| aScripter aFieldId aBackground slotTarget assertSlot |
+	aScripter := GtBehaviorDefinitionCoderByScripterExamples new
+			behaviorDefinitionScripter_ExpandHeader.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Apply the theme to the expanded class definition';
+				block: [ aScripter root
+						theme: aTheme;
+						background: aTheme default contentBackground ] ].
+	aFieldId := GtMagritteFieldElementId new
+			description: GtBehaviorCreationForm new slotsDescription.
+	aBackground := aTheme default contentBackground
+			blocResolveColorForTheme: aTheme.
+	slotTarget := [ :aStep | 
+		aStep
+			// aFieldId;
+			// BrEditor;
+			@ [ :anEditor | anEditor text asString = 'instVarA' ] ].
+	assertSlot := [ :aLabel :isFocused | 
+		aScripter
+			checkStep: [ :aStep | 
+				aStep label: aLabel.
+				slotTarget value: aStep.
+				aStep
+					value: [ :anEditor | 
+						{anEditor hasFocus.
+							anEditor background paint color blocResolveColorForTheme: anEditor theme} ]
+					equals: {isFocused.
+							aBackground} ] ].
+	assertSlot value: 'Check the instance slot background at rest' value: false.
+	aScripter
+		clickStep: [ :aStep | 
+			aStep label: 'Focus the instance slot'.
+			slotTarget value: aStep ].
+	assertSlot value: 'Check the focused instance slot background' value: true.
+	^ aScripter
+]
+
 { #category : #assertions }
 GtThemeExamples >> constantColorRoles [
 	^ #(#(default #(appBackground contentBackground backdropBackground backdropEmphasisBackground navigationBackground defaultShadowColor primaryShadowColor primaryBorderColor strongBorderColor newsBackgroundColor subtleBorderColor expandCollapseTriangleBackgroundColor shadowColor)) #(header #(defaultBackgroundColor textMarkupColor disabledTextColor defaultTextColor secondaryBackgroundColor)) #(button #(disabledBackgroundColor defaultBackground disabledTextColor pressedBorderColor defaultBorderColor defaultTextColor hoveredBorderColor pressedTextColor hoveredTextColor textHighlightColor fadedBackgroundColor focusedFadedBackgroundColor disabledBorderColor)) #(editor #(pharoDeclaredVariableForeground pharoUndeclaredVariableForeground pharoSelfVariableForeground pharoSuperVariableForeground pharoThisContextVariableForeground pharoPragmaForeground pharoReturnArrowForeground pharoStringLiteralForeground pharoSymbolLiteralForeground pharoNumberLiteralForeground pharoNilLiteralForeground pharoBooleanLiteralForeground pharoCharacterLiteralForeground pharoCommentForeground pharoErrorTokenForeground enabledBreakpointForeground enabledBreakpointBackground disabledBreakpointForeground disabledBreakpointBackground borderColor focusedBorderColor focusedReadOnlyTextForeground completionPreviewBackground occurrenceHighlight sourceReferenceHighlight)) #(item #(selectedColor deselectedColor hoveredColor defaultColor focusedBorderColor pressedColor)) #(status #(successBackgroundColor successBorderColor neutralBackgroundColor neutralBorderColor errorBorderColor errorBackgroundColor failureBorderColor paleErrorBackgroundColor failureBackgroundColor changesBackgroundColor errorTextForeground successTextForeground)) #(link #(color errorColor hoveredColor hoveredErrorColor)) #(markup #(foreground background codeFenceForeground)) #(columnedList #(headerBackgroundColor sortableHeaderHoveredBackgroundColor)) #(diffElement #(deletedLineBackgroundColor deletedTextBackgroundColor addedLineBackgroundColor addedTextBackgroundColor unchangedSideBackgroundColor connectorBackgroundColor borderColor editorBorderColor editorBackgroundColor selectedBorderColor labelForegroundColor)))

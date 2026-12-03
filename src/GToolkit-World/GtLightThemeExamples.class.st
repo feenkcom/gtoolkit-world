@@ -18,6 +18,13 @@ GtLightThemeExamples >> baselinePackageOccurrenceHighlight [
 	^ self baselinePackageOccurrenceHighlightWithTheme: BrGlamorousLightTheme new
 ]
 
+{ #category : #'examples - coder' }
+GtLightThemeExamples >> behaviorDefinitionSlotBackground [
+	<gtExample>
+	<return: #BlScripter>
+	^ self behaviorDefinitionSlotBackgroundWithTheme: BrGlamorousLightTheme new
+]
+
 { #category : #'examples - lepiter' }
 GtLightThemeExamples >> hoverOverLepiterTextAndPharoSnippets [
 	<gtExample>

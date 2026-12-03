@@ -18,6 +18,13 @@ GtDarkThemeExamples >> baselinePackageOccurrenceHighlight [
 	^ self baselinePackageOccurrenceHighlightWithTheme: BrGlamorousDarkTheme new
 ]
 
+{ #category : #'examples - coder' }
+GtDarkThemeExamples >> behaviorDefinitionSlotBackground [
+	<gtExample>
+	<return: #BlScripter>
+	^ self behaviorDefinitionSlotBackgroundWithTheme: BrGlamorousDarkTheme new
+]
+
 { #category : #examples }
 GtDarkThemeExamples >> classDefinitionHistoryDiffColors [
 	<gtExample>
