@@ -661,6 +661,13 @@ GtDarkThemeExamples >> notificationBadgeAndCardColors [
 		switchingTo: BrGlamorousLightTheme new
 ]
 
+{ #category : #'examples - coder' }
+GtDarkThemeExamples >> packageCoderTitleFonts [
+	<gtExample>
+	<return: #BlScripter>
+	^ self packageCoderTitleFontsWithTheme: BrGlamorousDarkTheme new
+]
+
 { #category : #examples }
 GtDarkThemeExamples >> scripterSourceReferenceColors [
 	<gtExample>

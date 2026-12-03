@@ -29,6 +29,13 @@ GtThemeExamples >> assertBadgeColorsOf: aLabel in: aContainer [
 				equals: aTheme status notificationBadgeBackground rawColor ]
 ]
 
+{ #category : #'asserting - theme' }
+GtThemeExamples >> assertClassCoderTitleFontUpdatesIn: aScripter [
+	self
+		assertCoderTitleFontsUpdateIn: aScripter
+		targets: {[ :aStep | aStep // GtBehaviorCoderBehaviorNameId ]}
+]
+
 { #category : #assertions }
 GtThemeExamples >> assertCloseIconIn: aScripter target: aButtonTarget [
 	aScripter
@@ -46,6 +53,48 @@ GtThemeExamples >> assertCloseIconIn: aScripter target: aButtonTarget [
 				equals: {true.
 						BlSvgPath.
 						true} ]
+]
+
+{ #category : #'asserting - theme' }
+GtThemeExamples >> assertCoderTitleFontsUpdateIn: aScripter targets: someTargets [
+	| aTheme aDefaultFont aLargerFont assertFont |
+	aTheme := aScripter element theme.
+	aDefaultFont := aTheme header titleFont blocResolveFontForTheme: aTheme.
+	assertFont := [ :aFont | 
+		someTargets
+			do: [ :aTarget | 
+				aScripter
+					checkStep: [ :aStep | 
+						aStep
+							label: 'Use the theme title font for the Coder title';
+							onSpaceRoot.
+						aTarget value: aStep.
+						aStep
+							// BrTextEditorParagraphElement;
+							value: [ :aParagraph | 
+									| aStyle |
+									aStyle := self resolvedTextFontStyleOf: aParagraph at: 1.
+									{aStyle resolvedFontFamilyName.
+										aStyle resolvedFontSize value.
+										aStyle fontWeight value} ]
+								equals: {aFont familyName.
+										aFont fontSize value.
+										aFont fontWeight value} ] ] ].
+	assertFont value: aDefaultFont.
+	aLargerFont := aDefaultFont copy
+			fontSize: aDefaultFont fontSize value + 5;
+			yourself.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Change the title size in the active theme';
+				block: [ aTheme header titleFont: aLargerFont ] ].
+	assertFont value: aLargerFont.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Restore the default title font';
+				block: [ aTheme header titleFont: aDefaultFont ] ]
 ]
 
 { #category : #assertions }
@@ -2102,6 +2151,38 @@ GtThemeExamples >> notificationBadgeAndCardColorsWithTheme: aTheme switchingTo: 
 	^ aScripter
 ]
 
+{ #category : #'examples - coder' }
+GtThemeExamples >> packageCoderTitleFontsWithTheme: aTheme [
+	| aPackage aTag aPackageElement aTagElement aScripter |
+	aPackage := GtPharoBehaviorCoder package.
+	aTag := GtPharoBehaviorCoder packageTag.
+	aPackageElement := (GtPharoPackageCoder forPackage: aPackage) asCoderViewModel
+			asElement.
+	aTagElement := (GtPharoPackageTagCoder forPackageTag: aTag) asElement.
+	aScripter := BlScripter new
+			element: (BrHorizontalPane new
+					matchParent;
+					addChildren: {aPackageElement.
+							aTagElement};
+					yourself).
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Apply the theme to the package and package tag coders';
+				block: [ aScripter root
+						theme: aTheme;
+						background: aTheme default contentBackground ] ].
+	self
+		assertCoderTitleFontsUpdateIn: aScripter
+		targets: {[ :aStep | aStep // GtPackageCoderPackageNameId ].
+				[ :aStep | 
+				aStep
+					// GtPharoPackageTagCoderElement;
+					// BrEditableLabel;
+					@ [ :aLabel | aLabel text asString = aTag name asString ] ]}.
+	^ aScripter
+]
+
 { #category : #private }
 GtThemeExamples >> resolvedTextFontStyleOf: anElement at: anIndex [
 	| aStyle |
@@ -2245,6 +2326,7 @@ GtThemeExamples >> worldCoderWithTheme: aTheme [
 				// GtFilterItemsElement;
 				// (GtFilterNameId indexed: 2);
 				// GtPagerClosePageButtonElementId ].
+	self assertClassCoderTitleFontUpdatesIn: aScripter.
 	^ aScripter
 ]
 
