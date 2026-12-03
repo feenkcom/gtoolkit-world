@@ -228,6 +228,13 @@ GtDarkThemeExamples >> iceNodeMethodDiffColors [
 ]
 
 { #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterAnnotationCodeFonts [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterAnnotationCodeFontsWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #'examples - lepiter' }
 GtDarkThemeExamples >> lepiterBindingsButtonIconForeground [
 	<gtExample>
 	<return: #BlScripter>
@@ -245,6 +252,13 @@ GtDarkThemeExamples >> lepiterCompositeToolSwitcherColors [
 	aScripter := self lepiterPageWithTextAndPharoSnippets.
 	self assertLepiterCompositeToolSwitcherColorsIn: aScripter.
 	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterCreateExampleCodeFont [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterCreateExampleCodeFontWithTheme: BrGlamorousDarkTheme new
 ]
 
 { #category : #examples }
@@ -429,6 +443,13 @@ GtDarkThemeExamples >> lepiterPharoSyntaxForegroundContrast [
 				value: [ :anElement | self resolvedTextForegroundOf: anElement ]
 					equals: (anEditorTheme pharoNumberLiteralForeground blocResolveColorForTheme: aTheme) ].
 	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterRegisterDatabaseTextFont [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterRegisterDatabaseTextFontWithTheme: BrGlamorousDarkTheme new
 ]
 
 { #category : #'examples - lepiter' }

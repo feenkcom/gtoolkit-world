@@ -961,6 +961,105 @@ GtThemeExamples >> constantColorRoles [
 	^ #(#(default #(appBackground contentBackground backdropBackground backdropEmphasisBackground navigationBackground defaultShadowColor primaryShadowColor primaryBorderColor strongBorderColor newsBackgroundColor subtleBorderColor expandCollapseTriangleBackgroundColor shadowColor)) #(header #(defaultBackgroundColor textMarkupColor disabledTextColor defaultTextColor secondaryBackgroundColor)) #(button #(disabledBackgroundColor defaultBackground disabledTextColor pressedBorderColor defaultBorderColor defaultTextColor hoveredBorderColor pressedTextColor hoveredTextColor textHighlightColor fadedBackgroundColor focusedFadedBackgroundColor disabledBorderColor)) #(editor #(pharoDeclaredVariableForeground pharoUndeclaredVariableForeground pharoSelfVariableForeground pharoSuperVariableForeground pharoThisContextVariableForeground pharoPragmaForeground pharoReturnArrowForeground pharoStringLiteralForeground pharoSymbolLiteralForeground pharoNumberLiteralForeground pharoNilLiteralForeground pharoBooleanLiteralForeground pharoCharacterLiteralForeground pharoCommentForeground pharoErrorTokenForeground enabledBreakpointForeground enabledBreakpointBackground disabledBreakpointForeground disabledBreakpointBackground borderColor focusedBorderColor focusedReadOnlyTextForeground completionPreviewBackground occurrenceHighlight sourceReferenceHighlight)) #(item #(selectedColor deselectedColor hoveredColor defaultColor focusedBorderColor pressedColor)) #(status #(successBackgroundColor successBorderColor neutralBackgroundColor neutralBorderColor errorBorderColor errorBackgroundColor failureBorderColor paleErrorBackgroundColor failureBackgroundColor changesBackgroundColor errorTextForeground successTextForeground)) #(link #(color errorColor hoveredColor hoveredErrorColor)) #(markup #(foreground background codeFenceForeground)) #(columnedList #(headerBackgroundColor sortableHeaderHoveredBackgroundColor)) #(diffElement #(deletedLineBackgroundColor deletedTextBackgroundColor addedLineBackgroundColor addedTextBackgroundColor unchangedSideBackgroundColor connectorBackgroundColor borderColor editorBorderColor editorBackgroundColor selectedBorderColor labelForegroundColor)))
 ]
 
+{ #category : #private }
+GtThemeExamples >> editorCodeFontWithSize: aSize in: aTheme [
+	^ (aTheme editor defaultCodeFont blocResolveFontForTheme: aTheme) copy
+		fontSize: aSize;
+		yourself
+]
+
+{ #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterAnnotationCodeFontsWithTheme: aTheme [
+	| someTexts someButtons aCodeFont aScripter |
+	someTexts := (#('{{gtFileReference:path=font-example.txt|label="File reference"}}' '{{gtObject:id=eehjmwhvkh4de3o55fyirb3fo|fallbackLabelString=''Object reference''}}')
+			collect: [ :aSource | 
+				| aSnippet aText |
+				aSnippet := LeTextSnippet new string: aSource.
+				aText := aSnippet text.
+				(LeSnippetStyler new snippetViewModel: aSnippet asSnippetViewModel)
+					style: aText
+					ast: (LeParser parse: aSource).
+				aText ])
+			, {LeObjectReferenceAnnotationStylerExamples new styledTextWithObject.
+					LePragmaAnnotationStylerExamples new textOfSnippetWithPragmaAnnotation.
+					LeSymbolAnnotationStylerExamples new textOfSnippetWithSymbolAnnotation.
+					LeWordAnnotationStylerExamples new textOfSnippetWithWordAnnotation}.
+	someButtons := someTexts
+			collect: [ :aText | 
+				| anIndex anAttribute |
+				anIndex := (1 to: aText size)
+						detect: [ :i | (aText attributesAt: i) anySatisfy: [ :each | each class = GtButtonAttribute ] ]
+						ifNone: [ self assert: false description: 'No annotation button for ' , aText asString ].
+				anAttribute := (aText attributesAt: anIndex)
+						detect: [ :each | each class = GtButtonAttribute ].
+				anAttribute stencil asElement ].
+	aCodeFont := self editorCodeFontWithSize: 20 in: aTheme.
+	aTheme editor defaultCodeFont: aCodeFont.
+	aScripter := BlScripter new
+			element: (BrVerticalPane new
+					fitContent;
+					addChildren: someButtons;
+					yourself).
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Apply the theme with a larger code font';
+				block: [ aScripter root
+						theme: aTheme;
+						background: aTheme default contentBackground ] ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Use the theme code font for all six annotation buttons';
+				value: [ :aPane | 
+						aPane children
+							collect: [ :aButton | 
+								| aLabel aStyle |
+								aLabel := (aButton query // BlAttributedTextElement) anyOne.
+								aStyle := self resolvedTextFontStyleOf: aLabel at: 1.
+								{aStyle resolvedFontFamilyName.
+									aStyle resolvedFontSize value} ] ]
+					equals: (someButtons
+							collect: [ :aButton | 
+								{aCodeFont familyName.
+									17} ]) ].
+	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterCreateExampleCodeFontWithTheme: aTheme [
+	| aForm someFields aScripter aCodeFont |
+	aForm := LePharoCreateExampleElement new.
+	someFields := (aForm query // BrEditableLabel) result.
+	self assert: someFields size equals: 3.
+	someFields
+		with: #('Object' 'example' 'Examples')
+		do: [ :aField :aString | aField text: aString ].
+	aCodeFont := self editorCodeFontWithSize: 20 in: aTheme.
+	aTheme editor defaultCodeFont: aCodeFont.
+	aScripter := BlScripter new element: aForm.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Apply the theme with a larger code font';
+				block: [ aScripter root
+						theme: aTheme;
+						background: aTheme default contentBackground ] ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Use the code font with the form’s 10 pt field size';
+				do: [ someFields
+						do: [ :aField | 
+							| aParagraph aStyle |
+							aParagraph := (aField query // BrTextEditorParagraphElement) anyOne.
+							aStyle := self resolvedTextFontStyleOf: aParagraph at: 1.
+							self assert: aStyle resolvedFontFamilyName equals: aCodeFont familyName.
+							self assert: aStyle resolvedDefaultFontSize equals: 20.
+							self assert: aStyle resolvedFontSize value equals: 10 ] ] ].
+	^ aScripter
+]
+
 { #category : #'examples - lepiter' }
 GtThemeExamples >> lepiterLinkHoverColorsWithTheme: aTheme [
 	| aPane aScripter |
@@ -991,6 +1090,43 @@ GtThemeExamples >> lepiterLinkHoverColorsWithTheme: aTheme [
 		defaultPaint: aTheme link errorColor
 		hoveredPaint: aTheme link hoveredErrorColor
 		in: aScripter.
+	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterRegisterDatabaseTextFontWithTheme: aTheme [
+	| aDropdown aScripter aTextFont |
+	aDropdown := LeRegisterDbDropdown directory: FileSystem memory root.
+	aTextFont := (aTheme editor defaultTextFont blocResolveFontForTheme: aTheme)
+			copy
+			fontSize: 20;
+			yourself.
+	aTheme editor defaultTextFont: aTextFont.
+	aScripter := BlScripter new element: aDropdown dropdownContent.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Apply the theme with a larger regular font';
+				block: [ aScripter root
+						theme: aTheme;
+						background: aTheme default contentBackground ] ].
+	#('Register this Lepiter database?' 'Name:' 'Directory:' 'Page count:')
+		do: [ :aPrefix | 
+			aScripter
+				checkStep: [ :aStep | 
+					aStep
+						label: 'Use the regular font for ' , aPrefix;
+						// BrTextEditorParagraphElement;
+						@ [ :aParagraph | aParagraph text asString beginsWith: aPrefix ];
+						value: [ :aParagraph | 
+								| aStyle |
+								aStyle := self resolvedTextFontStyleOf: aParagraph at: 1.
+								{aStyle resolvedFontFamilyName.
+									aStyle resolvedDefaultFontSize.
+									aStyle resolvedFontSize value} ]
+							equals: {aTextFont familyName.
+									20.
+									14} ] ].
 	^ aScripter
 ]
 
@@ -1073,22 +1209,17 @@ GtThemeExamples >> lepiterTextSnippetColorsWithTheme: aTheme [
 { #category : #'examples - lepiter' }
 GtThemeExamples >> lepiterTextSnippetFontsWithTheme: aTheme [
 	| aScripter aTextFont aCodeFont resolveFont |
-	aTextFont := BlFont new
-			familyName: 'Helvetica';
+	aTextFont := (aTheme editor defaultTextFont blocResolveFontForTheme: aTheme)
+			copy
 			fontSize: 19;
 			yourself.
-	aCodeFont := BlFont new
-			familyName: 'Menlo';
-			fontSize: 20;
-			yourself.
+	aCodeFont := self editorCodeFontWithSize: 20 in: aTheme.
 	aTheme editor
 		defaultTextFont: aTextFont;
 		defaultCodeFont: aCodeFont.
 	resolveFont := [ :anElement | 
 		| aStyle |
-		aStyle := BlTextFontAndStyleBuilder new.
-		(anElement text attributesAt: 1)
-			do: [ :anAttribute | anAttribute applyOnFontAndStyleBuilder: aStyle theme: anElement theme ].
+		aStyle := self resolvedTextFontStyleOf: anElement at: 1.
 		{aStyle resolvedFontFamilyName.
 			aStyle resolvedFontSize value} ].
 	aScripter := LeTextSnippetByScripterExamples new
@@ -1969,6 +2100,15 @@ GtThemeExamples >> notificationBadgeAndCardColorsWithTheme: aTheme switchingTo: 
 				in: aBadge dropdownBadgeContainer.
 			self assertNotificationCardColorsIn: aScripter ].
 	^ aScripter
+]
+
+{ #category : #private }
+GtThemeExamples >> resolvedTextFontStyleOf: anElement at: anIndex [
+	| aStyle |
+	aStyle := BlTextFontAndStyleBuilder new.
+	(anElement text attributesAt: anIndex)
+		do: [ :anAttribute | anAttribute applyOnFontAndStyleBuilder: aStyle theme: anElement theme ].
+	^ aStyle
 ]
 
 { #category : #'asserting - theme' }

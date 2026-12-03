@@ -41,6 +41,13 @@ GtLightThemeExamples >> hoverOverLepiterTextAndPharoSnippets [
 ]
 
 { #category : #'examples - lepiter' }
+GtLightThemeExamples >> lepiterAnnotationCodeFonts [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterAnnotationCodeFontsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #'examples - lepiter' }
 GtLightThemeExamples >> lepiterBindingsButtonIconForeground [
 	<gtExample>
 	<return: #BlScripter>
@@ -58,6 +65,13 @@ GtLightThemeExamples >> lepiterCompositeToolSwitcherColors [
 	aScripter := self lepiterPageWithTextAndPharoSnippets.
 	self assertLepiterCompositeToolSwitcherColorsIn: aScripter.
 	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtLightThemeExamples >> lepiterCreateExampleCodeFont [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterCreateExampleCodeFontWithTheme: BrGlamorousLightTheme new
 ]
 
 { #category : #examples }
@@ -175,6 +189,13 @@ GtLightThemeExamples >> lepiterPharoSnippetExpanderColors [
 	aScripter := self lepiterPageWithTextAndPharoSnippets.
 	self assertLepiterPharoSnippetExpanderColorsIn: aScripter.
 	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtLightThemeExamples >> lepiterRegisterDatabaseTextFont [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterRegisterDatabaseTextFontWithTheme: BrGlamorousLightTheme new
 ]
 
 { #category : #'examples - lepiter' }
