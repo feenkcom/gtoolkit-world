@@ -643,7 +643,7 @@ GtThemeExamples >> assertLepiterPharoSnippetExpanderColorsIn: aScripter [
 				// LePharoSnippetElement;
 				// BrEditor ].
 	self
-		assertPharoSnippetExpander: (aTheme default primaryBorderColor blocResolveColorForTheme: aTheme)
+		assertPharoSnippetExpander: (aTheme button focusedFadedBackgroundColor blocResolveColorForTheme: aTheme)
 		in: aScripter
 ]
 
@@ -841,19 +841,25 @@ GtThemeExamples >> assertPaneDropdownShadowsIn: aScripter triggerId: anId [
 
 { #category : #assertions }
 GtThemeExamples >> assertPharoSnippetExpander: aColor in: aScripter [
+	| aTheme anExpectedWidth |
+	aTheme := aScripter element theme.
+	anExpectedWidth := aTheme button expanderWidth
+			blocResolveNumberForTheme: aTheme.
 	aScripter
 		checkStep: [ :aStep | 
 			aStep
-				label: 'Check the Pharo snippet expander color';
+				label: 'Check the Pharo snippet expander width and color';
 				// LePharoSnippetElement;
 				/ #content;
 				/ #snippetContainer;
 				value: [ :aContainer | 
 						| anExpander |
 						anExpander := aContainer children first.
-						anExpander background paint color
-							blocResolveColorForTheme: anExpander theme ]
-					equals: aColor ]
+						{anExpander width.
+							anExpander background paint color
+								blocResolveColorForTheme: anExpander theme} ]
+					equals: {anExpectedWidth.
+							aColor} ]
 ]
 
 { #category : #'asserting - theme' }
