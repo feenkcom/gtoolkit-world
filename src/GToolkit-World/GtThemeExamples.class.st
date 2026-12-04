@@ -152,8 +152,10 @@ GtThemeExamples >> assertLepiterBindingsTableColorsIn: aScripter [
 
 { #category : #'asserting - theme' }
 GtThemeExamples >> assertLepiterCompositeToolSwitcherColorsIn: aScripter [
-	| aTheme |
+	| aTheme anIconForeground |
 	aTheme := aScripter element theme.
+	anIconForeground := aTheme button defaultTextForeground
+			blocResolveColorForTheme: aTheme.
 	aScripter
 		checkStep: [ :aStep | 
 			aStep
@@ -173,23 +175,29 @@ GtThemeExamples >> assertLepiterCompositeToolSwitcherColorsIn: aScripter [
 				// #icon;
 				// BlTextElement;
 				value: [ :aGlyph | self resolvedTextForegroundOf: aGlyph ]
-					equals: (aTheme button hoveredTextColor blocResolveColorForTheme: aTheme) ].
+					equals: anIconForeground ].
 	GtWorldByScripterExamples new
 		visitLepiterCompositeToolTabStatesIn: aScripter
 		afterEach: [ :aTarget :aColorSelector | 
+			| anExpectedBackground |
+			anExpectedBackground := aColorSelector = #defaultBackground
+					ifTrue: [ aTheme button defaultBackground ]
+					ifFalse: [ aTheme item perform: aColorSelector ].
 			aScripter
 				checkStep: [ :aStep | 
 					aStep label: 'Check the composite tool tab background for ' , aColorSelector.
 					aTarget value: aStep.
 					aStep
-						value: [ :aTab | 
-							| aBackground |
-							aBackground := aTab background.
-							aBackground isTransparent
-								ifTrue: [ Color transparent ]
-								ifFalse: [ aBackground paint color blocResolveColorForTheme: aTab theme ] ]
-						equals: ((aTheme item perform: aColorSelector)
-								blocResolveColorForTheme: aTheme) ] ].
+						value: [ :aTab | aTab background paint color blocResolveColorForTheme: aTab theme ]
+						equals: (anExpectedBackground blocResolveColorForTheme: aTheme) ].
+			aScripter
+				checkStep: [ :aStep | 
+					aStep label: 'Check the Inspector tab glyph for ' , aColorSelector.
+					aTarget value: aStep.
+					aStep
+						// #icon;
+						value: [ :anIcon | anIcon background paint color blocResolveColorForTheme: anIcon theme ]
+							equals: anIconForeground ] ].
 	self assertLepiterInspectorDatabaseIconForegroundIn: aScripter
 ]
 
