@@ -515,7 +515,7 @@ GtThemeExamples >> assertLepiterPageTitleBackground: aColor focused: isFocused h
 			ifFalse: [ isHovered ifTrue: [ 'hovered' ] ifFalse: [ 'at rest' ] ].
 	aTheme := aScripter element theme.
 	aShadowColor := isFocused
-			ifTrue: [ aTheme default primaryShadowColor ]
+			ifTrue: [ aTheme default focusedShadowColor ]
 			ifFalse: [ isHovered ifTrue: [ aTheme default defaultShadowColor ] ].
 	aScripter
 		checkStep: [ :aStep | 
@@ -542,7 +542,7 @@ GtThemeExamples >> assertLepiterPageTitleBackground: aColor focused: isFocused h
 						ifNotNil: [ self assert: anEditor effect class equals: BlGaussianShadowEffect.
 							self
 								assert: (anEditor effect color pixelValueForDepth: 32)
-								equals: ((aShadowColor blocResolveColorForTheme: aTheme) pixelValueForDepth: 32) ] ] ]
+								equals: (aShadowColor pixelValueForDepth: 32) ] ] ]
 ]
 
 { #category : #'asserting - theme' }
@@ -557,14 +557,12 @@ GtThemeExamples >> assertLepiterPageTitleBackground: aColor in: aScripter [
 				hovered: isHovered
 				in: aScripter ].
 	aTheme := aScripter element theme.
-	aDefaultFocusShadow := aTheme default primaryShadowColor
-			blocResolveColorForTheme: aTheme.
+	aDefaultFocusShadow := aTheme default focusedShadowColor rawColor.
 	aScripter
 		doStep: [ :aStep | 
 			aStep
 				label: 'Change the shadow color while the title has focus';
-				block: [ aTheme default primaryShadowColor: Color magenta.
-					aTheme themeModified ] ].
+				block: [ aTheme default focusedShadowColor: Color magenta ] ].
 	self
 		assertLepiterPageTitleBackground: aColor
 		focused: true
@@ -574,8 +572,7 @@ GtThemeExamples >> assertLepiterPageTitleBackground: aColor in: aScripter [
 		doStep: [ :aStep | 
 			aStep
 				label: 'Restore the theme shadow color';
-				block: [ aTheme default primaryShadowColor: aDefaultFocusShadow.
-					aTheme themeModified ] ]
+				block: [ aTheme default focusedShadowColor: aDefaultFocusShadow ] ]
 ]
 
 { #category : #'asserting - theme' }
@@ -1127,7 +1124,7 @@ GtThemeExamples >> behaviorDefinitionSlotBackgroundWithTheme: aTheme [
 
 { #category : #assertions }
 GtThemeExamples >> constantColorRoles [
-	^ #(#(default #(appBackground contentBackground backdropBackground backdropEmphasisBackground navigationBackground defaultShadowColor primaryShadowColor primaryBorderColor strongBorderColor newsBackgroundColor subtleBorderColor expandCollapseTriangleBackgroundColor shadowColor)) #(header #(defaultBackgroundColor textMarkupColor disabledTextColor defaultTextColor secondaryBackgroundColor)) #(button #(disabledBackgroundColor defaultBackground disabledTextColor pressedBorderColor defaultBorderColor defaultTextColor hoveredBorderColor pressedTextColor hoveredTextColor textHighlightColor fadedBackgroundColor focusedFadedBackgroundColor disabledBorderColor)) #(editor #(pharoDeclaredVariableForeground pharoUndeclaredVariableForeground pharoSelfVariableForeground pharoSuperVariableForeground pharoThisContextVariableForeground pharoPragmaForeground pharoReturnArrowForeground pharoStringLiteralForeground pharoSymbolLiteralForeground pharoNumberLiteralForeground pharoNilLiteralForeground pharoBooleanLiteralForeground pharoCharacterLiteralForeground pharoCommentForeground pharoErrorTokenForeground enabledBreakpointForeground enabledBreakpointBackground disabledBreakpointForeground disabledBreakpointBackground borderColor focusedBorderColor focusedReadOnlyTextForeground completionPreviewBackground occurrenceHighlight sourceReferenceHighlight)) #(item #(selectedColor deselectedColor hoveredColor defaultColor focusedBorderColor pressedColor)) #(status #(successBackgroundColor successBorderColor neutralBackgroundColor neutralBorderColor errorBorderColor errorBackgroundColor failureBorderColor paleErrorBackgroundColor failureBackgroundColor changesBackgroundColor errorTextForeground successTextForeground)) #(link #(color errorColor hoveredColor hoveredErrorColor)) #(markup #(foreground background codeFenceForeground)) #(columnedList #(headerBackgroundColor sortableHeaderHoveredBackgroundColor)) #(diffElement #(deletedLineBackgroundColor deletedTextBackgroundColor addedLineBackgroundColor addedTextBackgroundColor unchangedSideBackgroundColor connectorBackgroundColor borderColor editorBorderColor editorBackgroundColor selectedBorderColor labelForegroundColor)))
+	^ #(#(default #(appBackground contentBackground backdropBackground backdropEmphasisBackground navigationBackground defaultShadowColor focusedShadowColor primaryBorderColor strongBorderColor newsBackgroundColor subtleBorderColor expandCollapseTriangleBackgroundColor shadowColor)) #(header #(defaultBackgroundColor textMarkupColor disabledTextColor defaultTextColor secondaryBackgroundColor)) #(button #(disabledBackgroundColor defaultBackground disabledTextColor pressedBorderColor defaultBorderColor defaultTextColor hoveredBorderColor pressedTextColor hoveredTextColor textHighlightColor fadedBackgroundColor focusedFadedBackgroundColor disabledBorderColor)) #(editor #(pharoDeclaredVariableForeground pharoUndeclaredVariableForeground pharoSelfVariableForeground pharoSuperVariableForeground pharoThisContextVariableForeground pharoPragmaForeground pharoReturnArrowForeground pharoStringLiteralForeground pharoSymbolLiteralForeground pharoNumberLiteralForeground pharoNilLiteralForeground pharoBooleanLiteralForeground pharoCharacterLiteralForeground pharoCommentForeground pharoErrorTokenForeground enabledBreakpointForeground enabledBreakpointBackground disabledBreakpointForeground disabledBreakpointBackground borderColor focusedBorderColor focusedReadOnlyTextForeground completionPreviewBackground occurrenceHighlight sourceReferenceHighlight)) #(item #(selectedColor deselectedColor hoveredColor defaultColor focusedBorderColor pressedColor)) #(status #(successBackgroundColor successBorderColor neutralBackgroundColor neutralBorderColor errorBorderColor errorBackgroundColor failureBorderColor paleErrorBackgroundColor failureBackgroundColor changesBackgroundColor errorTextForeground successTextForeground)) #(link #(color errorColor hoveredColor hoveredErrorColor)) #(markup #(foreground background codeFenceForeground)) #(columnedList #(headerBackgroundColor sortableHeaderHoveredBackgroundColor)) #(diffElement #(deletedLineBackgroundColor deletedTextBackgroundColor addedLineBackgroundColor addedTextBackgroundColor unchangedSideBackgroundColor connectorBackgroundColor borderColor editorBorderColor editorBackgroundColor selectedBorderColor labelForegroundColor)))
 ]
 
 { #category : #private }
@@ -2379,7 +2376,7 @@ GtThemeExamples >> scripterSourceReferenceColorsWithTheme: aTheme [
 
 { #category : #examples }
 GtThemeExamples >> worldCoderWithTheme: aTheme [
-	| aScripter aWorldExamples aForeground |
+	| aScripter aWorldExamples aForeground aMethodTarget |
 	aScripter := self worldSpotterScripterWithTheme: aTheme.
 	aWorldExamples := GtWorldByScripterExamples new.
 	aWorldExamples
@@ -2447,6 +2444,43 @@ GtThemeExamples >> worldCoderWithTheme: aTheme [
 				// (GtFilterNameId indexed: 2);
 				// GtPagerClosePageButtonElementId ].
 	self assertClassCoderTitleFontUpdatesIn: aScripter.
+
+	aMethodTarget := [ :aStep | aStep on: GtExpandableMethodCoderElement index: 1 ].
+	aScripter
+		mouseMoveOverStep: [ :aStep | 
+			aStep label: 'Hover over the first Method Coder'.
+			aMethodTarget value: aStep ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep label: 'Check the Method Coder hover shadow'.
+			aMethodTarget value: aStep.
+			aStep
+				value: [ :aMethodCoder | 
+					| aShadow |
+					aShadow := aMethodCoder effect.
+					{aShadow class.
+						aShadow color} ]
+				equals: [ :aMethodCoder | 
+					{BrGlamorousShadowEffect.
+						aMethodCoder theme default defaultShadowColor} ] ].
+	aScripter
+		clickStep: [ :aStep | 
+			aStep label: 'Focus the first Method Coder'.
+			aMethodTarget value: aStep.
+			aStep onBreadthFirstChildOfClass: GtSourceCoderCollapsedContentElement ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep label: 'Check the focused Method Coder shadow'.
+			aMethodTarget value: aStep.
+			aStep
+				value: [ :aMethodCoder | 
+					| aShadow |
+					aShadow := aMethodCoder effect.
+					{aShadow class.
+						aShadow color} ]
+				equals: [ :aMethodCoder | 
+					{BrGlamorousFocusedShadowEffect.
+						aMethodCoder theme default focusedShadowColor} ] ].
 	^ aScripter
 ]
 

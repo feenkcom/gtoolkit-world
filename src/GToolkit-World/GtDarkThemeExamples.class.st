@@ -94,14 +94,14 @@ GtDarkThemeExamples >> customizedThemeableColorsAfterThemeModified [
 	self assert: aTheme link hoveredColor rawColor equals: aColor.
 	self assert: aTheme link hoveredErrorColor rawColor equals: aHoveredErrorColor.
 	aTheme item hoveredColor: aColor.
-	aTheme default primaryShadowColor: aColor.
+	aTheme default focusedShadowColor: aColor.
 	aTheme themeModified.
 	{aTheme status neutralBackgroundColor.
 		aTheme status neutralBorderColor.
 		aTheme link color.
 		aTheme link hoveredColor.
 		aTheme item hoveredColor.
-		aTheme default primaryShadowColor}
+		aTheme default focusedShadowColor}
 		do: [ :aPaint | 
 			self assert: (aPaint isKindOf: BlThemeableColor).
 			self assert: aPaint rawColor equals: aColor ].
@@ -130,7 +130,7 @@ GtDarkThemeExamples >> derivedThemeableColors [
 ]
 
 { #category : #'examples - lepiter' }
-GtDarkThemeExamples >> focusLepiterTextSnippetWithCustomPrimaryShadowColor [
+GtDarkThemeExamples >> focusLepiterTextSnippetWithCustomFocusedShadowColor [
 	<gtExample>
 	<return: #BlScripter>
 	| aScripter aTheme aShadowColor |
@@ -146,9 +146,7 @@ GtDarkThemeExamples >> focusLepiterTextSnippetWithCustomPrimaryShadowColor [
 		doStep: [ :aStep | 
 			aStep
 				label: 'Change the shadow color while the snippet has focus';
-				block: [ :anElement | 
-					anElement theme default primaryShadowColor: aShadowColor.
-					anElement theme themeModified ] ].
+				block: [ :anElement | anElement theme default focusedShadowColor: aShadowColor ] ].
 	aScripter
 		checkStep: [ :aStep | 
 			aStep
