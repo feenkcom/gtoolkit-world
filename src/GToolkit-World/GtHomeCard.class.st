@@ -87,33 +87,31 @@ GtHomeCard >> action: aBlock [
 { #category : #'view creation' }
 GtHomeCard >> cardElement [
 	| container |
-	container := BrFrame new
-			id: #'card-container';
-			size: self cardSize;
-			layout: BlLinearLayout vertical;
-			aptitude: (BrGlamorousButtonExteriorAptitude new
-					backgroundPaint: Color white;
-					borderPaint: Color transparent)
-					+ BrShadowAptitude new
-					+ (BrGlamorousWithExplicitTooltipAptitude
-							text: [ self description]);
-			padding: (BlInsets all: 1);
-			margin: (BlInsets
-					top: self spaceGap
-					left: 2 * self spaceGap
-					bottom: 2 * self spaceGap
-					right: 2 * self spaceGap);
-			when: BlClickEvent
-				do: [ :anEvent | 
-					self action
-						cull: container
-						cull: container viewModel
-						cull: anEvent ];
-			geometry: (BlRoundedRectangleGeometry cornerRadius: 2).
-	container
-		addAptitude: (GtPhlowBrowseDefinitionAptitude new definition: [ self definingMethod ]).
-
-	^ container
+	container := (BrFrame new)
+				id: #'card-container';
+				size: self cardSize;
+				layout: BlLinearLayout vertical;
+				aptitude: ((BrGlamorousButtonExteriorAptitude new)
+							backgroundPaint: BlTheme default default contentBackground;
+							borderPaint: Color transparent) + BrShadowAptitude new
+							+ (BrGlamorousWithExplicitTooltipAptitude text: [self description]);
+				padding: (BlInsets all: 1);
+				margin: (BlInsets
+							top: self spaceGap
+							left: 2 * self spaceGap
+							bottom: 2 * self spaceGap
+							right: 2 * self spaceGap);
+				when: BlClickEvent
+					do: 
+						[:anEvent |
+						self action
+							cull: container
+							cull: container viewModel
+							cull: anEvent];
+				geometry: (BlRoundedRectangleGeometry cornerRadius: 2).
+	container addAptitude: (GtPhlowBrowseDefinitionAptitude new
+				definition: [self definingMethod]).
+	^container
 		addChild: self cardLabel asScalableElement preventMeAndChildrenMouseEvents
 ]
 
