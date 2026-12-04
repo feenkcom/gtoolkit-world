@@ -173,7 +173,7 @@ GtThemeExamples >> assertLepiterCompositeToolSwitcherColorsIn: aScripter [
 				// #icon;
 				// BlTextElement;
 				value: [ :aGlyph | self resolvedTextForegroundOf: aGlyph ]
-					equals: (aTheme label defaultTextForeground blocResolveColorForTheme: aTheme) ].
+					equals: (aTheme button hoveredTextColor blocResolveColorForTheme: aTheme) ].
 	GtWorldByScripterExamples new
 		visitLepiterCompositeToolTabStatesIn: aScripter
 		afterEach: [ :aTarget :aColorSelector | 
