@@ -695,19 +695,84 @@ GtThemeExamples >> assertLepiterSnippetDecorationBackgroundsIn: aScripter [
 
 { #category : #assertions }
 GtThemeExamples >> assertLepiterTreePagerConfigurationColorsIn: aScripter [
-	| aTheme aForeground |
+	| aTheme aForeground aThumbColor thumbTarget previewTarget |
 	aTheme := aScripter element theme.
 	aForeground := aTheme label defaultTextForeground
 			blocResolveColorForTheme: aTheme.
+	aThumbColor := aTheme button fadedBackgroundColor
+			blocResolveColorForTheme: aTheme.
+	previewTarget := [ :aStep | 
+		aStep
+			// GtTreePagerScrollbarElement;
+			// GtTreePagerPaneScrollPreviewElement ].
 	aScripter
 		checkStep: [ :aStep | 
+			aStep label: 'Show the selected pane with the selection color'.
+			previewTarget value: aStep.
 			aStep
-				label: 'Check the pager scrollbar thumb color';
-				// GtTreePagerScrollbarElement;
-				// BlHorizontalScrollbarElement;
-				/ #thumb;
+				value: [ :aPreview | 
+					{aPreview states hasState: BlElementState selected.
+						aPreview background paint color blocResolveColorForTheme: aPreview theme} ]
+				equals: {true.
+						aTheme button focusedFadedBackgroundColor blocResolveColorForTheme: aTheme} ].
+	thumbTarget := [ :aStep | 
+		aStep
+			// GtTreePagerScrollbarElement;
+			// BlHorizontalScrollbarElement;
+			/ #thumb ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep label: 'Check the resting pager thumb color'.
+			thumbTarget value: aStep.
+			aStep
 				value: [ :aThumb | aThumb background paint color blocResolveColorForTheme: aThumb theme ]
-					equals: (aTheme button fadedBackgroundColor blocResolveColorForTheme: aTheme) ].
+				equals: aThumbColor ].
+	aScripter
+		mouseMoveOverStep: [ :aStep | 
+			aStep label: 'Hover over the pager thumb'.
+			thumbTarget value: aStep ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep label: 'Check the hovered pager thumb color'.
+			thumbTarget value: aStep.
+			aStep
+				value: [ :aThumb | 
+					{aThumb states hasState: BlElementState hovered.
+						aThumb background paint color blocResolveColorForTheme: aThumb theme} ]
+				equals: {true.
+						aTheme button hoveredFadedBackgroundColor blocResolveColorForTheme: aTheme} ].
+	aScripter mouseDown
+		label: 'Press the pager thumb';
+		play.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep label: 'Check the pressed pager thumb color'.
+			thumbTarget value: aStep.
+			aStep
+				value: [ :aThumb | 
+					{aThumb states hasState: BlElementState pressed.
+						aThumb background paint color blocResolveColorForTheme: aThumb theme} ]
+				equals: {true.
+						aTheme button pressedFadedBackgroundColor blocResolveColorForTheme: aTheme} ].
+	aScripter mouseUp
+		label: 'Release the pager thumb';
+		play.
+	aScripter
+		mouseMoveOverStep: [ :aStep | 
+			aStep label: 'Hover over the pane preview'.
+			previewTarget value: aStep ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep label: 'Show the selected pane color on hover'.
+			previewTarget value: aStep.
+			aStep
+				value: [ :aPreview | 
+					{aPreview states hasState: BlElementState selected.
+						aPreview states hasState: BlElementState hovered.
+						aPreview background paint color blocResolveColorForTheme: aPreview theme} ]
+				equals: {true.
+						true.
+						aTheme button focusedFadedBackgroundColor blocResolveColorForTheme: aTheme} ].
 	GtWorldByScripterExamples new openLepiterTreePagerConfigurationIn: aScripter.
 	self
 		assertLabels: #('Number of visible columns')
