@@ -97,6 +97,42 @@ GtThemeExamples >> assertCoderTitleFontsUpdateIn: aScripter targets: someTargets
 				block: [ aTheme header titleFont: aDefaultFont ] ]
 ]
 
+{ #category : #asserting }
+GtThemeExamples >> assertCollapsedMethodCoderCodeFontUpdatesIn: aScripter target: aTarget [
+	| aTheme aDefaultFont aLargerFont assertFont |
+	aTheme := aScripter element theme.
+	aDefaultFont := aTheme editor defaultCodeFont blocResolveFontForTheme: aTheme.
+	assertFont := [ :aFont | 
+		aScripter
+			checkStep: [ :aStep | 
+				aStep label: 'Check the theme code font on the collapsed Method Coder'.
+				aTarget value: aStep.
+				aStep
+					// GtSourceCoderCollapsedTextId;
+					value: [ :aLabel | 
+							| aStyle |
+							aStyle := self resolvedTextFontStyleOf: aLabel at: 1.
+							{aStyle resolvedFontFamilyName.
+								aStyle resolvedFontSize value} ]
+						equals: {aFont familyName.
+								aFont fontSize value} ] ].
+	assertFont value: aDefaultFont.
+	aLargerFont := self
+			editorCodeFontWithSize: aDefaultFont fontSize value + 5
+			in: aTheme.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Increase the code font size in the active theme';
+				block: [ aTheme editor defaultCodeFont: aLargerFont ] ].
+	assertFont value: aLargerFont.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Restore the default code font';
+				block: [ aTheme editor defaultCodeFont: aDefaultFont ] ]
+]
+
 { #category : #assertions }
 GtThemeExamples >> assertLabels: someLabels foreground: aColor in: aScripter [
 	someLabels
@@ -2421,7 +2457,9 @@ GtThemeExamples >> worldCoderWithTheme: aTheme [
 				label: 'Check the Coder definition expander';
 				// GtPharoBehaviorDefinitionCoderElement;
 				/ #sidebar;
-				value: [ :aSidebar | aSidebar background paint color blocResolveColorForTheme: aSidebar theme ]
+				// GtSourceCoderExpanderToggleId;
+				/ #mainBar;
+				value: [ :aBar | aBar background paint color blocResolveColorForTheme: aBar theme ]
 					equals: (aTheme button fadedBackgroundColor blocResolveColorForTheme: aTheme) ].
 	aScripter
 		checkStep: [ :aStep | 
@@ -2446,6 +2484,9 @@ GtThemeExamples >> worldCoderWithTheme: aTheme [
 	self assertClassCoderTitleFontUpdatesIn: aScripter.
 
 	aMethodTarget := [ :aStep | aStep on: GtExpandableMethodCoderElement index: 1 ].
+	self
+		assertCollapsedMethodCoderCodeFontUpdatesIn: aScripter
+		target: aMethodTarget.
 	aScripter
 		mouseMoveOverStep: [ :aStep | 
 			aStep label: 'Hover over the first Method Coder'.
