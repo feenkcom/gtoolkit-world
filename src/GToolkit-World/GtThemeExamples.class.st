@@ -29,6 +29,13 @@ GtThemeExamples >> assertBadgeColorsOf: aLabel in: aContainer [
 				equals: aTheme status notificationBadgeBackground rawColor ]
 ]
 
+{ #category : #'asserting - theme' }
+GtThemeExamples >> assertClassCoderTitleFontUpdatesIn: aScripter [
+	self
+		assertCoderTitleFontsUpdateIn: aScripter
+		targets: {[ :aStep | aStep // GtBehaviorCoderBehaviorNameId ]}
+]
+
 { #category : #assertions }
 GtThemeExamples >> assertCloseIconIn: aScripter target: aButtonTarget [
 	aScripter
@@ -46,6 +53,48 @@ GtThemeExamples >> assertCloseIconIn: aScripter target: aButtonTarget [
 				equals: {true.
 						BlSvgPath.
 						true} ]
+]
+
+{ #category : #'asserting - theme' }
+GtThemeExamples >> assertCoderTitleFontsUpdateIn: aScripter targets: someTargets [
+	| aTheme aDefaultFont aLargerFont assertFont |
+	aTheme := aScripter element theme.
+	aDefaultFont := aTheme header titleFont blocResolveFontForTheme: aTheme.
+	assertFont := [ :aFont | 
+		someTargets
+			do: [ :aTarget | 
+				aScripter
+					checkStep: [ :aStep | 
+						aStep
+							label: 'Use the theme title font for the Coder title';
+							onSpaceRoot.
+						aTarget value: aStep.
+						aStep
+							// BrTextEditorParagraphElement;
+							value: [ :aParagraph | 
+									| aStyle |
+									aStyle := self resolvedTextFontStyleOf: aParagraph at: 1.
+									{aStyle resolvedFontFamilyName.
+										aStyle resolvedFontSize value.
+										aStyle fontWeight value} ]
+								equals: {aFont familyName.
+										aFont fontSize value.
+										aFont fontWeight value} ] ] ].
+	assertFont value: aDefaultFont.
+	aLargerFont := aDefaultFont copy
+			fontSize: aDefaultFont fontSize value + 5;
+			yourself.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Change the title size in the active theme';
+				block: [ aTheme header titleFont: aLargerFont ] ].
+	assertFont value: aLargerFont.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Restore the default title font';
+				block: [ aTheme header titleFont: aDefaultFont ] ]
 ]
 
 { #category : #assertions }
@@ -103,8 +152,10 @@ GtThemeExamples >> assertLepiterBindingsTableColorsIn: aScripter [
 
 { #category : #'asserting - theme' }
 GtThemeExamples >> assertLepiterCompositeToolSwitcherColorsIn: aScripter [
-	| aTheme |
+	| aTheme anIconForeground |
 	aTheme := aScripter element theme.
+	anIconForeground := aTheme button defaultTextForeground
+			blocResolveColorForTheme: aTheme.
 	aScripter
 		checkStep: [ :aStep | 
 			aStep
@@ -124,23 +175,29 @@ GtThemeExamples >> assertLepiterCompositeToolSwitcherColorsIn: aScripter [
 				// #icon;
 				// BlTextElement;
 				value: [ :aGlyph | self resolvedTextForegroundOf: aGlyph ]
-					equals: (aTheme label defaultTextForeground blocResolveColorForTheme: aTheme) ].
+					equals: anIconForeground ].
 	GtWorldByScripterExamples new
 		visitLepiterCompositeToolTabStatesIn: aScripter
 		afterEach: [ :aTarget :aColorSelector | 
+			| anExpectedBackground |
+			anExpectedBackground := aColorSelector = #defaultBackground
+					ifTrue: [ aTheme button defaultBackground ]
+					ifFalse: [ aTheme item perform: aColorSelector ].
 			aScripter
 				checkStep: [ :aStep | 
 					aStep label: 'Check the composite tool tab background for ' , aColorSelector.
 					aTarget value: aStep.
 					aStep
-						value: [ :aTab | 
-							| aBackground |
-							aBackground := aTab background.
-							aBackground isTransparent
-								ifTrue: [ Color transparent ]
-								ifFalse: [ aBackground paint color blocResolveColorForTheme: aTab theme ] ]
-						equals: ((aTheme item perform: aColorSelector)
-								blocResolveColorForTheme: aTheme) ] ].
+						value: [ :aTab | aTab background paint color blocResolveColorForTheme: aTab theme ]
+						equals: (anExpectedBackground blocResolveColorForTheme: aTheme) ].
+			aScripter
+				checkStep: [ :aStep | 
+					aStep label: 'Check the Inspector tab glyph for ' , aColorSelector.
+					aTarget value: aStep.
+					aStep
+						// #icon;
+						value: [ :anIcon | anIcon background paint color blocResolveColorForTheme: anIcon theme ]
+							equals: anIconForeground ] ].
 	self assertLepiterInspectorDatabaseIconForegroundIn: aScripter
 ]
 
@@ -261,6 +318,35 @@ GtThemeExamples >> assertLepiterInspectorSnippetsTableColorsIn: aScripter [
 							aTheme default defaultShadowColor rawColor} ]
 ]
 
+{ #category : #asserting }
+GtThemeExamples >> assertLepiterLinkHover: aLabel defaultPaint: aDefaultPaint hoveredPaint: aHoveredPaint in: aScripter [
+	| aTheme aTarget aHoverStep |
+	aTheme := aScripter element theme.
+	aTarget := [ :aStep | 
+		aStep
+			// BrButton;
+			@ [ :aButton | aButton label asString = aLabel ] ].
+	aScripter
+		checkStep: [ :aStep | 
+			aTarget value: aStep.
+			aStep
+				label: 'Check the resting foreground of ' , aLabel;
+				// #label;
+				value: [ :aLabelElement | self resolvedTextForegroundOf: aLabelElement ]
+					equals: (aDefaultPaint blocResolveColorForTheme: aTheme) ].
+	aHoverStep := aScripter mouseMoveOver.
+	aTarget value: aHoverStep.
+	aHoverStep play.
+	aScripter
+		checkStep: [ :aStep | 
+			aTarget value: aStep.
+			aStep
+				label: 'Check the hovered foreground of ' , aLabel;
+				// #label;
+				value: [ :aLabelElement | self resolvedTextForegroundOf: aLabelElement ]
+					equals: (aHoveredPaint blocResolveColorForTheme: aTheme) ]
+]
+
 { #category : #'asserting - theme' }
 GtThemeExamples >> assertLepiterPageActionMenuItemColors: anItem [
 	| aLabel aTheme aSurface aForeground |
@@ -341,28 +427,127 @@ GtThemeExamples >> assertLepiterPageBackground: aBackgroundColor snippetForegrou
 ]
 
 { #category : #'asserting - theme' }
-GtThemeExamples >> assertLepiterPageTitleBackground: aColor focused: isFocused hovered: isHovered in: aScripter [
-	| aStateLabel |
-	aStateLabel := isFocused
-			ifTrue: [ 'focused' ]
-			ifFalse: [ isHovered ifTrue: [ 'hovered' ] ifFalse: [ 'at rest' ] ].
+GtThemeExamples >> assertLepiterPageTitleAddButtonColorsIn: aScripter [
+	| aTheme aMenuColor |
+	aTheme := aScripter element theme.
+	aMenuColor := aTheme header secondaryBackgroundColor
+			blocResolveColorForTheme: aTheme.
 	aScripter
 		checkStep: [ :aStep | 
 			aStep
-				label: 'Check the page title background ' , aStateLabel;
+				label: 'Check the add-snippet button colors';
 				// LePageEditableTitleElement;
-				// BrEditor;
-				value: [ :anEditor | 
-						{anEditor states hasState: BlElementState focused.
-							anEditor states hasState: BlElementState hovered.
-							anEditor background paint color blocResolveColorForTheme: anEditor theme} ]
-					equals: {isFocused.
-							isHovered.
-							aColor} ]
+				// #addButton;
+				do: [ :aButton | 
+					self
+						assert: (aButton background paint color blocResolveColorForTheme: aTheme)
+						equals: (aTheme default contentBackground blocResolveColorForTheme: aTheme).
+					self
+						assert: ((aButton childNamed: #icon) background paint color
+								blocResolveColorForTheme: aTheme)
+						equals: (aTheme button defaultTextForeground
+								blocResolveColorForTheme: aTheme) ] ].
+	aScripter
+		mouseMoveOverStep: [ :aStep | 
+			aStep
+				label: 'Hover over the add-snippet button';
+				// LePageEditableTitleElement;
+				// #addButton ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the hovered plus color';
+				// LePageEditableTitleElement;
+				// #addButton;
+				value: [ :aButton | 
+						(aButton childNamed: #icon) background paint color
+							blocResolveColorForTheme: aTheme ]
+					equals: (aTheme button hoveredTextColor blocResolveColorForTheme: aTheme) ].
+	aScripter
+		clickStep: [ :aStep | 
+			aStep
+				label: 'Open the add-snippet menu';
+				// LePageEditableTitleElement;
+				// #addButton ].
+	aScripter
+		mouseMoveOverStep: [ :aStep | 
+			aStep
+				label: 'Move the pointer into the add-snippet menu';
+				onSpaceRoot;
+				// GtStreamingSpotterElement ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the add-snippet menu and its handle colors';
+				onSpaceRoot;
+				// BrMenuSteppedElement;
+				do: [ :aMenu | 
+					| aHandle |
+					self assert: aMenu theme == aTheme.
+					self
+						assert: (aMenu background paint color blocResolveColorForTheme: aMenu theme)
+						equals: aMenuColor.
+					aHandle := (aMenu query / BrButton) anyOne.
+					self
+						assert: (aHandle background paint color blocResolveColorForTheme: aHandle theme)
+						equals: aMenuColor.
+					self
+						assert: ((aHandle childNamed: #icon) background paint color
+								blocResolveColorForTheme: aHandle theme)
+						equals: (aTheme button defaultTextForeground
+								blocResolveColorForTheme: aTheme) ] ].
+	aScripter
+		keyPressStep: [ :aStep | 
+			aStep
+				label: 'Close the add-snippet menu';
+				key: BlKeyboardKey escape ].
+	GtWorldByScripterExamples new
+		clickOnLepiterPageTitle: aScripter model page
+		atPagerPaneIndex: 1
+		scripter: aScripter
+]
+
+{ #category : #'asserting - theme' }
+GtThemeExamples >> assertLepiterPageTitleBackground: aColor focused: isFocused hovered: isHovered in: aScripter [
+	| aStateLabel aTheme aShadowColor |
+	aStateLabel := isFocused
+			ifTrue: [ 'focused' ]
+			ifFalse: [ isHovered ifTrue: [ 'hovered' ] ifFalse: [ 'at rest' ] ].
+	aTheme := aScripter element theme.
+	aShadowColor := isFocused
+			ifTrue: [ aTheme default focusedShadowColor ]
+			ifFalse: [ isHovered ifTrue: [ aTheme default defaultShadowColor ] ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the page title and add button ' , aStateLabel;
+				// LePageEditableTitleElement;
+				do: [ :aTitle | 
+					| anEditor |
+					anEditor := aTitle titleElement.
+					self
+						assert: (anEditor states hasState: BlElementState focused)
+						equals: isFocused.
+					self
+						assert: (anEditor states hasState: BlElementState hovered)
+						equals: isHovered.
+					self
+						assert: (anEditor background paint color blocResolveColorForTheme: anEditor theme)
+						equals: aColor.
+					self
+						assert: (aTitle childNamed: #addButton) isVisible
+						equals: (isFocused or: [ isHovered ]).
+					aShadowColor
+						ifNil: [ self assert: anEditor effect class equals: BlNullEffect ]
+						ifNotNil: [ self assert: anEditor effect class equals: BlGaussianShadowEffect.
+							self
+								assert: (anEditor effect color pixelValueForDepth: 32)
+								equals: (aShadowColor pixelValueForDepth: 32) ] ] ]
 ]
 
 { #category : #'asserting - theme' }
 GtThemeExamples >> assertLepiterPageTitleBackground: aColor in: aScripter [
+	| aTheme aDefaultFocusShadow |
 	GtWorldByScripterExamples new
 		visitLepiterPageTitleStatesIn: aScripter
 		afterEach: [ :isFocused :isHovered | 
@@ -370,7 +555,69 @@ GtThemeExamples >> assertLepiterPageTitleBackground: aColor in: aScripter [
 				assertLepiterPageTitleBackground: aColor
 				focused: isFocused
 				hovered: isHovered
-				in: aScripter ]
+				in: aScripter ].
+	aTheme := aScripter element theme.
+	aDefaultFocusShadow := aTheme default focusedShadowColor rawColor.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Change the shadow color while the title has focus';
+				block: [ aTheme default focusedShadowColor: Color magenta ] ].
+	self
+		assertLepiterPageTitleBackground: aColor
+		focused: true
+		hovered: false
+		in: aScripter.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Restore the theme shadow color';
+				block: [ aTheme default focusedShadowColor: aDefaultFocusShadow ] ]
+]
+
+{ #category : #'asserting - theme' }
+GtThemeExamples >> assertLepiterPageTitleFont: aFont in: aScripter [
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the page title font';
+				// LePageEditableTitleElement;
+				// BrTextEditorParagraphElement;
+				value: [ :aParagraph | 
+						| aStyle |
+						aStyle := BlTextFontAndStyleBuilder new.
+						(aParagraph text attributesAt: 1)
+							do: [ :anAttribute | anAttribute applyOnFontAndStyleBuilder: aStyle theme: aParagraph theme ].
+						{aStyle resolvedFontFamilyName.
+							aStyle resolvedFontSize value.
+							aStyle fontWeight value} ]
+					equals: {aFont familyName.
+							aFont fontSize value.
+							aFont fontWeight value} ]
+]
+
+{ #category : #'asserting - theme' }
+GtThemeExamples >> assertLepiterPageTitleFontUpdatesIn: aScripter [
+	| aTheme aDefaultFont aCustomFont |
+	aTheme := aScripter element theme.
+	aDefaultFont := aTheme header titleFont blocResolveFontForTheme: aTheme.
+	self assertLepiterPageTitleFont: aDefaultFont in: aScripter.
+	aCustomFont := BlFont new
+			familyName: 'Source Sans Pro';
+			fontSize: 31;
+			fontWeight: BlFontWeight normal;
+			yourself.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Change the title font in the active theme';
+				block: [ aTheme header titleFont: aCustomFont ] ].
+	self assertLepiterPageTitleFont: aCustomFont in: aScripter.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Restore the default title font';
+				block: [ aTheme header titleFont: aDefaultFont ] ]
 ]
 
 { #category : #assertions }
@@ -393,7 +640,7 @@ GtThemeExamples >> assertLepiterPharoSnippetExpanderColorsIn: aScripter [
 				// LePharoSnippetElement;
 				// BrEditor ].
 	self
-		assertPharoSnippetExpander: (aTheme default primaryBorderColor blocResolveColorForTheme: aTheme)
+		assertPharoSnippetExpander: (aTheme button focusedFadedBackgroundColor blocResolveColorForTheme: aTheme)
 		in: aScripter
 ]
 
@@ -413,8 +660,9 @@ GtThemeExamples >> assertLepiterSnippetBackground: aBackgroundColor shadowColor:
 				label: 'Check the shadow color of ' , aSnippetClass name;
 				// aSnippetClass;
 				// #snippetContainer;
-				value: [ :aContainer | aContainer effect color blocResolveColorForTheme: aContainer theme ]
-					equals: (aShadowColor blocResolveColorForTheme: aScripter element theme) ]
+				value: [ :aContainer | aContainer effect color pixelValueForDepth: 32 ]
+					equals: ((aShadowColor blocResolveColorForTheme: aScripter element theme)
+							pixelValueForDepth: 32) ]
 ]
 
 { #category : #'asserting - theme' }
@@ -452,19 +700,84 @@ GtThemeExamples >> assertLepiterSnippetDecorationBackgroundsIn: aScripter [
 
 { #category : #assertions }
 GtThemeExamples >> assertLepiterTreePagerConfigurationColorsIn: aScripter [
-	| aTheme aForeground |
+	| aTheme aForeground aThumbColor thumbTarget previewTarget |
 	aTheme := aScripter element theme.
 	aForeground := aTheme label defaultTextForeground
 			blocResolveColorForTheme: aTheme.
+	aThumbColor := aTheme button fadedBackgroundColor
+			blocResolveColorForTheme: aTheme.
+	previewTarget := [ :aStep | 
+		aStep
+			// GtTreePagerScrollbarElement;
+			// GtTreePagerPaneScrollPreviewElement ].
 	aScripter
 		checkStep: [ :aStep | 
+			aStep label: 'Show the selected pane with the selection color'.
+			previewTarget value: aStep.
 			aStep
-				label: 'Check the pager scrollbar thumb color';
-				// GtTreePagerScrollbarElement;
-				// BlHorizontalScrollbarElement;
-				/ #thumb;
+				value: [ :aPreview | 
+					{aPreview states hasState: BlElementState selected.
+						aPreview background paint color blocResolveColorForTheme: aPreview theme} ]
+				equals: {true.
+						aTheme button focusedFadedBackgroundColor blocResolveColorForTheme: aTheme} ].
+	thumbTarget := [ :aStep | 
+		aStep
+			// GtTreePagerScrollbarElement;
+			// BlHorizontalScrollbarElement;
+			/ #thumb ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep label: 'Check the resting pager thumb color'.
+			thumbTarget value: aStep.
+			aStep
 				value: [ :aThumb | aThumb background paint color blocResolveColorForTheme: aThumb theme ]
-					equals: (aTheme button fadedBackgroundColor blocResolveColorForTheme: aTheme) ].
+				equals: aThumbColor ].
+	aScripter
+		mouseMoveOverStep: [ :aStep | 
+			aStep label: 'Hover over the pager thumb'.
+			thumbTarget value: aStep ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep label: 'Check the hovered pager thumb color'.
+			thumbTarget value: aStep.
+			aStep
+				value: [ :aThumb | 
+					{aThumb states hasState: BlElementState hovered.
+						aThumb background paint color blocResolveColorForTheme: aThumb theme} ]
+				equals: {true.
+						aTheme button hoveredFadedBackgroundColor blocResolveColorForTheme: aTheme} ].
+	aScripter mouseDown
+		label: 'Press the pager thumb';
+		play.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep label: 'Check the pressed pager thumb color'.
+			thumbTarget value: aStep.
+			aStep
+				value: [ :aThumb | 
+					{aThumb states hasState: BlElementState pressed.
+						aThumb background paint color blocResolveColorForTheme: aThumb theme} ]
+				equals: {true.
+						aTheme button pressedFadedBackgroundColor blocResolveColorForTheme: aTheme} ].
+	aScripter mouseUp
+		label: 'Release the pager thumb';
+		play.
+	aScripter
+		mouseMoveOverStep: [ :aStep | 
+			aStep label: 'Hover over the pane preview'.
+			previewTarget value: aStep ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep label: 'Show the selected pane color on hover'.
+			previewTarget value: aStep.
+			aStep
+				value: [ :aPreview | 
+					{aPreview states hasState: BlElementState selected.
+						aPreview states hasState: BlElementState hovered.
+						aPreview background paint color blocResolveColorForTheme: aPreview theme} ]
+				equals: {true.
+						true.
+						aTheme button focusedFadedBackgroundColor blocResolveColorForTheme: aTheme} ].
 	GtWorldByScripterExamples new openLepiterTreePagerConfigurationIn: aScripter.
 	self
 		assertLabels: #('Number of visible columns')
@@ -525,19 +838,25 @@ GtThemeExamples >> assertPaneDropdownShadowsIn: aScripter triggerId: anId [
 
 { #category : #assertions }
 GtThemeExamples >> assertPharoSnippetExpander: aColor in: aScripter [
+	| aTheme anExpectedWidth |
+	aTheme := aScripter element theme.
+	anExpectedWidth := aTheme button expanderWidth
+			blocResolveNumberForTheme: aTheme.
 	aScripter
 		checkStep: [ :aStep | 
 			aStep
-				label: 'Check the Pharo snippet expander color';
+				label: 'Check the Pharo snippet expander width and color';
 				// LePharoSnippetElement;
 				/ #content;
 				/ #snippetContainer;
 				value: [ :aContainer | 
 						| anExpander |
 						anExpander := aContainer children first.
-						anExpander background paint color
-							blocResolveColorForTheme: anExpander theme ]
-					equals: aColor ]
+						{anExpander width.
+							anExpander background paint color
+								blocResolveColorForTheme: anExpander theme} ]
+					equals: {anExpectedWidth.
+							aColor} ]
 ]
 
 { #category : #'asserting - theme' }
@@ -762,9 +1081,354 @@ GtThemeExamples >> baselinePackageOccurrenceHighlightWithTheme: aTheme [
 	^ aScripter
 ]
 
+{ #category : #'examples - coder' }
+GtThemeExamples >> behaviorDefinitionSlotBackgroundWithTheme: aTheme [
+	| aScripter aFieldId aBackground slotTarget assertSlot |
+	aScripter := GtBehaviorDefinitionCoderByScripterExamples new
+			behaviorDefinitionScripter_ExpandHeader.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Apply the theme to the expanded class definition';
+				block: [ aScripter root
+						theme: aTheme;
+						background: aTheme default contentBackground ] ].
+	aFieldId := GtMagritteFieldElementId new
+			description: GtBehaviorCreationForm new slotsDescription.
+	aBackground := aTheme default contentBackground
+			blocResolveColorForTheme: aTheme.
+	slotTarget := [ :aStep | 
+		aStep
+			// aFieldId;
+			// BrEditor;
+			@ [ :anEditor | anEditor text asString = 'instVarA' ] ].
+	assertSlot := [ :aLabel :isFocused | 
+		aScripter
+			checkStep: [ :aStep | 
+				aStep label: aLabel.
+				slotTarget value: aStep.
+				aStep
+					value: [ :anEditor | 
+						{anEditor hasFocus.
+							anEditor background paint color blocResolveColorForTheme: anEditor theme} ]
+					equals: {isFocused.
+							aBackground} ] ].
+	assertSlot value: 'Check the instance slot background at rest' value: false.
+	aScripter
+		clickStep: [ :aStep | 
+			aStep label: 'Focus the instance slot'.
+			slotTarget value: aStep ].
+	assertSlot value: 'Check the focused instance slot background' value: true.
+	^ aScripter
+]
+
 { #category : #assertions }
 GtThemeExamples >> constantColorRoles [
-	^ #(#(default #(appBackground contentBackground backdropBackground backdropEmphasisBackground navigationBackground defaultShadowColor primaryShadowColor primaryBorderColor strongBorderColor newsBackgroundColor subtleBorderColor expandCollapseTriangleBackgroundColor shadowColor)) #(header #(defaultBackgroundColor textMarkupColor disabledTextColor defaultTextColor secondaryBackgroundColor)) #(button #(disabledBackgroundColor defaultBackground disabledTextColor pressedBorderColor defaultBorderColor defaultTextColor hoveredBorderColor pressedTextColor hoveredTextColor textHighlightColor fadedBackgroundColor focusedFadedBackgroundColor disabledBorderColor)) #(editor #(pharoDeclaredVariableForeground pharoUndeclaredVariableForeground pharoSelfVariableForeground pharoSuperVariableForeground pharoThisContextVariableForeground pharoPragmaForeground pharoReturnArrowForeground pharoStringLiteralForeground pharoSymbolLiteralForeground pharoNumberLiteralForeground pharoNilLiteralForeground pharoBooleanLiteralForeground pharoCharacterLiteralForeground pharoCommentForeground pharoErrorTokenForeground enabledBreakpointForeground enabledBreakpointBackground disabledBreakpointForeground disabledBreakpointBackground borderColor focusedBorderColor focusedReadOnlyTextForeground completionPreviewBackground occurrenceHighlight sourceReferenceHighlight)) #(item #(selectedColor deselectedColor hoveredColor defaultColor focusedBorderColor pressedColor)) #(status #(successBackgroundColor successBorderColor neutralBackgroundColor neutralBorderColor errorBorderColor errorBackgroundColor failureBorderColor paleErrorBackgroundColor failureBackgroundColor changesBackgroundColor errorTextForeground successTextForeground)) #(link #(color errorColor)) #(markup #(foreground background codeFenceForeground)) #(columnedList #(headerBackgroundColor sortableHeaderHoveredBackgroundColor)) #(diffElement #(deletedLineBackgroundColor deletedTextBackgroundColor addedLineBackgroundColor addedTextBackgroundColor unchangedSideBackgroundColor connectorBackgroundColor borderColor editorBorderColor editorBackgroundColor selectedBorderColor labelForegroundColor)))
+	^ #(#(default #(appBackground contentBackground backdropBackground backdropEmphasisBackground navigationBackground defaultShadowColor focusedShadowColor primaryBorderColor strongBorderColor newsBackgroundColor subtleBorderColor expandCollapseTriangleBackgroundColor shadowColor)) #(header #(defaultBackgroundColor textMarkupColor disabledTextColor defaultTextColor secondaryBackgroundColor)) #(button #(disabledBackgroundColor defaultBackground disabledTextColor pressedBorderColor defaultBorderColor defaultTextColor hoveredBorderColor pressedTextColor hoveredTextColor textHighlightColor fadedBackgroundColor focusedFadedBackgroundColor disabledBorderColor)) #(editor #(pharoDeclaredVariableForeground pharoUndeclaredVariableForeground pharoSelfVariableForeground pharoSuperVariableForeground pharoThisContextVariableForeground pharoPragmaForeground pharoReturnArrowForeground pharoStringLiteralForeground pharoSymbolLiteralForeground pharoNumberLiteralForeground pharoNilLiteralForeground pharoBooleanLiteralForeground pharoCharacterLiteralForeground pharoCommentForeground pharoErrorTokenForeground enabledBreakpointForeground enabledBreakpointBackground disabledBreakpointForeground disabledBreakpointBackground borderColor focusedBorderColor focusedReadOnlyTextForeground completionPreviewBackground occurrenceHighlight sourceReferenceHighlight)) #(item #(selectedColor deselectedColor hoveredColor defaultColor focusedBorderColor pressedColor)) #(status #(successBackgroundColor successBorderColor neutralBackgroundColor neutralBorderColor errorBorderColor errorBackgroundColor failureBorderColor paleErrorBackgroundColor failureBackgroundColor changesBackgroundColor errorTextForeground successTextForeground)) #(link #(color errorColor hoveredColor hoveredErrorColor)) #(markup #(foreground background codeFenceForeground)) #(columnedList #(headerBackgroundColor sortableHeaderHoveredBackgroundColor)) #(diffElement #(deletedLineBackgroundColor deletedTextBackgroundColor addedLineBackgroundColor addedTextBackgroundColor unchangedSideBackgroundColor connectorBackgroundColor borderColor editorBorderColor editorBackgroundColor selectedBorderColor labelForegroundColor)))
+]
+
+{ #category : #private }
+GtThemeExamples >> editorCodeFontWithSize: aSize in: aTheme [
+	^ (aTheme editor defaultCodeFont blocResolveFontForTheme: aTheme) copy
+		fontSize: aSize;
+		yourself
+]
+
+{ #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterAnnotationCodeFontsWithTheme: aTheme [
+	| someTexts someButtons aCodeFont aScripter |
+	someTexts := (#('{{gtFileReference:path=font-example.txt|label="File reference"}}' '{{gtObject:id=eehjmwhvkh4de3o55fyirb3fo|fallbackLabelString=''Object reference''}}')
+			collect: [ :aSource | 
+				| aSnippet aText |
+				aSnippet := LeTextSnippet new string: aSource.
+				aText := aSnippet text.
+				(LeSnippetStyler new snippetViewModel: aSnippet asSnippetViewModel)
+					style: aText
+					ast: (LeParser parse: aSource).
+				aText ])
+			, {LeObjectReferenceAnnotationStylerExamples new styledTextWithObject.
+					LePragmaAnnotationStylerExamples new textOfSnippetWithPragmaAnnotation.
+					LeSymbolAnnotationStylerExamples new textOfSnippetWithSymbolAnnotation.
+					LeWordAnnotationStylerExamples new textOfSnippetWithWordAnnotation}.
+	someButtons := someTexts
+			collect: [ :aText | 
+				| anIndex anAttribute |
+				anIndex := (1 to: aText size)
+						detect: [ :i | (aText attributesAt: i) anySatisfy: [ :each | each class = GtButtonAttribute ] ]
+						ifNone: [ self assert: false description: 'No annotation button for ' , aText asString ].
+				anAttribute := (aText attributesAt: anIndex)
+						detect: [ :each | each class = GtButtonAttribute ].
+				anAttribute stencil asElement ].
+	aCodeFont := self editorCodeFontWithSize: 20 in: aTheme.
+	aTheme editor defaultCodeFont: aCodeFont.
+	aScripter := BlScripter new
+			element: (BrVerticalPane new
+					fitContent;
+					addChildren: someButtons;
+					yourself).
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Apply the theme with a larger code font';
+				block: [ aScripter root
+						theme: aTheme;
+						background: aTheme default contentBackground ] ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Use the theme code font for all six annotation buttons';
+				value: [ :aPane | 
+						aPane children
+							collect: [ :aButton | 
+								| aLabel aStyle |
+								aLabel := (aButton query // BlAttributedTextElement) anyOne.
+								aStyle := self resolvedTextFontStyleOf: aLabel at: 1.
+								{aStyle resolvedFontFamilyName.
+									aStyle resolvedFontSize value} ] ]
+					equals: (someButtons
+							collect: [ :aButton | 
+								{aCodeFont familyName.
+									17} ]) ].
+	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterCreateExampleCodeFontWithTheme: aTheme [
+	| aForm someFields aScripter aCodeFont |
+	aForm := LePharoCreateExampleElement new.
+	someFields := (aForm query // BrEditableLabel) result.
+	self assert: someFields size equals: 3.
+	someFields
+		with: #('Object' 'example' 'Examples')
+		do: [ :aField :aString | aField text: aString ].
+	aCodeFont := self editorCodeFontWithSize: 20 in: aTheme.
+	aTheme editor defaultCodeFont: aCodeFont.
+	aScripter := BlScripter new element: aForm.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Apply the theme with a larger code font';
+				block: [ aScripter root
+						theme: aTheme;
+						background: aTheme default contentBackground ] ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Use the code font with the form’s 10 pt field size';
+				do: [ someFields
+						do: [ :aField | 
+							| aParagraph aStyle |
+							aParagraph := (aField query // BrTextEditorParagraphElement) anyOne.
+							aStyle := self resolvedTextFontStyleOf: aParagraph at: 1.
+							self assert: aStyle resolvedFontFamilyName equals: aCodeFont familyName.
+							self assert: aStyle resolvedDefaultFontSize equals: 20.
+							self assert: aStyle resolvedFontSize value equals: 10 ] ] ].
+	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterLinkHoverColorsWithTheme: aTheme [
+	| aPane aScripter |
+	aPane := BrVerticalPane new
+			matchParent;
+			padding: (BlInsets all: 12);
+			theme: aTheme;
+			background: aTheme default contentBackground.
+	aPane
+		addChild: ((LeSnippetStylerVisitor
+				textLinkButtonPadding: BlInsets empty
+				margin: BlInsets empty
+				valid: true) label: 'Valid link');
+		addChild: ((LeSnippetStylerVisitor
+				textLinkButtonPadding: BlInsets empty
+				margin: BlInsets empty
+				valid: false) label: 'Broken link').
+	aScripter := BlScripter new.
+	aScripter extent: 180 @ 90.
+	aScripter element: aPane.
+	self
+		assertLepiterLinkHover: 'Valid link'
+		defaultPaint: aTheme link color
+		hoveredPaint: aTheme link hoveredColor
+		in: aScripter.
+	self
+		assertLepiterLinkHover: 'Broken link'
+		defaultPaint: aTheme link errorColor
+		hoveredPaint: aTheme link hoveredErrorColor
+		in: aScripter.
+	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterRegisterDatabaseTextFontWithTheme: aTheme [
+	| aDropdown aScripter aTextFont |
+	aDropdown := LeRegisterDbDropdown directory: FileSystem memory root.
+	aTextFont := (aTheme editor defaultTextFont blocResolveFontForTheme: aTheme)
+			copy
+			fontSize: 20;
+			yourself.
+	aTheme editor defaultTextFont: aTextFont.
+	aScripter := BlScripter new element: aDropdown dropdownContent.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Apply the theme with a larger regular font';
+				block: [ aScripter root
+						theme: aTheme;
+						background: aTheme default contentBackground ] ].
+	#('Register this Lepiter database?' 'Name:' 'Directory:' 'Page count:')
+		do: [ :aPrefix | 
+			aScripter
+				checkStep: [ :aStep | 
+					aStep
+						label: 'Use the regular font for ' , aPrefix;
+						// BrTextEditorParagraphElement;
+						@ [ :aParagraph | aParagraph text asString beginsWith: aPrefix ];
+						value: [ :aParagraph | 
+								| aStyle |
+								aStyle := self resolvedTextFontStyleOf: aParagraph at: 1.
+								{aStyle resolvedFontFamilyName.
+									aStyle resolvedDefaultFontSize.
+									aStyle resolvedFontSize value} ]
+							equals: {aTextFont familyName.
+									20.
+									14} ] ].
+	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterTextSnippetColorsWithTheme: aTheme [
+	| aScripter aLinkColor aMarkupColor |
+	aLinkColor := aTheme link color blocResolveColorForTheme: aTheme.
+	aMarkupColor := aTheme markup foreground blocResolveColorForTheme: aTheme.
+	aScripter := LeTextSnippetByScripterExamples new
+			backspaceKeypressAfterAnnotation_fluentAPI_brickEditor.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Apply the theme to the Lepiter page';
+				block: [ :aPageElement | 
+					aPageElement theme: aTheme.
+					aScripter space root
+						theme: aTheme;
+						background: aTheme default contentBackground ] ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the focused text snippet background';
+				// LeTextCoderSnippetElement;
+				// #snippetContainer;
+				value: [ :aContainer | aContainer background paint color blocResolveColorForTheme: aContainer theme ]
+					equals: (aTheme default contentBackground blocResolveColorForTheme: aTheme) ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the regular text foreground';
+				// LeTextCoderSnippetElement;
+				// BrTextEditorParagraphElement;
+				value: [ :aParagraph | 
+						| aStyle |
+						aStyle := BlTextFontAndStyleBuilder new.
+						(aParagraph text attributesAt: 1)
+							do: [ :anAttribute | anAttribute applyOnFontAndStyleBuilder: aStyle theme: aParagraph theme ].
+						aStyle hasCustomColor
+							ifTrue: [ aStyle color ]
+							ifFalse: [ aParagraph defaultTextColor blocResolveColorForTheme: aParagraph theme ] ]
+					equals: (aTheme editor defaultTextForeground
+							blocResolveColorForTheme: aTheme) ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the external link foreground';
+				// LeTextCoderSnippetElement;
+				// BlTextElement;
+				@ [ :aLabel | aLabel text asString = 'gtoolkit.com' ];
+				value: [ :aLabel | self resolvedTextForegroundOf: aLabel ]
+					equals: aLinkColor ].
+
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the annotation and link markup foreground';
+				// LeTextCoderSnippetElement;
+				// GtSourceCoderEditorInnerId;
+				value: [ :anEditor | 
+						| aText |
+						aText := anEditor text.
+						#('Object' 'gtoolkit.com')
+							collect: [ :aString | 
+								| anAttribute anIndex |
+								anIndex := aText asString findString: aString.
+								anAttribute := (aText attributesAt: anIndex)
+										detect: [ :each | each isKindOf: BlTextForegroundAttribute ].
+								anAttribute paint blocResolveColorForTheme: anEditor theme ] ]
+					equals: {aMarkupColor.
+							aMarkupColor} ].
+	self
+		assertLepiterLinkHover: 'Object'
+		defaultPaint: aTheme link color
+		hoveredPaint: aTheme link hoveredColor
+		in: aScripter.
+	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterTextSnippetFontsWithTheme: aTheme [
+	| aScripter aTextFont aCodeFont resolveFont |
+	aTextFont := (aTheme editor defaultTextFont blocResolveFontForTheme: aTheme)
+			copy
+			fontSize: 19;
+			yourself.
+	aCodeFont := self editorCodeFontWithSize: 20 in: aTheme.
+	aTheme editor
+		defaultTextFont: aTextFont;
+		defaultCodeFont: aCodeFont.
+	resolveFont := [ :anElement | 
+		| aStyle |
+		aStyle := self resolvedTextFontStyleOf: anElement at: 1.
+		{aStyle resolvedFontFamilyName.
+			aStyle resolvedFontSize value} ].
+	aScripter := LeTextSnippetByScripterExamples new
+			backspaceKeypressAfterAnnotation_fluentAPI_brickEditor.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Apply the theme with custom text and code fonts';
+				block: [ :aPageElement | 
+					aPageElement theme: aTheme.
+					aScripter space root
+						theme: aTheme;
+						background: aTheme default contentBackground ] ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Regular snippet text uses the theme text font';
+				// LeTextCoderSnippetElement;
+				// BrTextEditorParagraphElement;
+				value: resolveFont
+					equals: {aTextFont familyName.
+							aTextFont fontSize value} ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The annotation label uses the theme code font';
+				// LeTextCoderSnippetElement;
+				// BlAttributedTextElement;
+				@ [ :aLabel | aLabel text asString = 'Object' ];
+				value: resolveFont
+					equals: {aCodeFont familyName.
+							aCodeFont fontSize value} ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The external link preview uses the theme text font';
+				// LeTextCoderSnippetElement;
+				// BlTextElement;
+				@ [ :aLabel | aLabel text asString = 'gtoolkit.com' ];
+				value: resolveFont
+					equals: {aTextFont familyName.
+							aTextFont fontSize value} ].
+	^ aScripter
 ]
 
 { #category : #magritte }
@@ -1604,6 +2268,47 @@ GtThemeExamples >> notificationBadgeAndCardColorsWithTheme: aTheme switchingTo: 
 	^ aScripter
 ]
 
+{ #category : #'examples - coder' }
+GtThemeExamples >> packageCoderTitleFontsWithTheme: aTheme [
+	| aPackage aTag aPackageElement aTagElement aScripter |
+	aPackage := GtPharoBehaviorCoder package.
+	aTag := GtPharoBehaviorCoder packageTag.
+	aPackageElement := (GtPharoPackageCoder forPackage: aPackage) asCoderViewModel
+			asElement.
+	aTagElement := (GtPharoPackageTagCoder forPackageTag: aTag) asElement.
+	aScripter := BlScripter new
+			element: (BrHorizontalPane new
+					matchParent;
+					addChildren: {aPackageElement.
+							aTagElement};
+					yourself).
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Apply the theme to the package and package tag coders';
+				block: [ aScripter root
+						theme: aTheme;
+						background: aTheme default contentBackground ] ].
+	self
+		assertCoderTitleFontsUpdateIn: aScripter
+		targets: {[ :aStep | aStep // GtPackageCoderPackageNameId ].
+				[ :aStep | 
+				aStep
+					// GtPharoPackageTagCoderElement;
+					// BrEditableLabel;
+					@ [ :aLabel | aLabel text asString = aTag name asString ] ]}.
+	^ aScripter
+]
+
+{ #category : #private }
+GtThemeExamples >> resolvedTextFontStyleOf: anElement at: anIndex [
+	| aStyle |
+	aStyle := BlTextFontAndStyleBuilder new.
+	(anElement text attributesAt: anIndex)
+		do: [ :anAttribute | anAttribute applyOnFontAndStyleBuilder: aStyle theme: anElement theme ].
+	^ aStyle
+]
+
 { #category : #'asserting - theme' }
 GtThemeExamples >> resolvedTextForegroundOf: aGlyph [
 	| aForeground |
@@ -1671,7 +2376,7 @@ GtThemeExamples >> scripterSourceReferenceColorsWithTheme: aTheme [
 
 { #category : #examples }
 GtThemeExamples >> worldCoderWithTheme: aTheme [
-	| aScripter aWorldExamples aForeground |
+	| aScripter aWorldExamples aForeground aMethodTarget |
 	aScripter := self worldSpotterScripterWithTheme: aTheme.
 	aWorldExamples := GtWorldByScripterExamples new.
 	aWorldExamples
@@ -1738,6 +2443,44 @@ GtThemeExamples >> worldCoderWithTheme: aTheme [
 				// GtFilterItemsElement;
 				// (GtFilterNameId indexed: 2);
 				// GtPagerClosePageButtonElementId ].
+	self assertClassCoderTitleFontUpdatesIn: aScripter.
+
+	aMethodTarget := [ :aStep | aStep on: GtExpandableMethodCoderElement index: 1 ].
+	aScripter
+		mouseMoveOverStep: [ :aStep | 
+			aStep label: 'Hover over the first Method Coder'.
+			aMethodTarget value: aStep ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep label: 'Check the Method Coder hover shadow'.
+			aMethodTarget value: aStep.
+			aStep
+				value: [ :aMethodCoder | 
+					| aShadow |
+					aShadow := aMethodCoder effect.
+					{aShadow class.
+						aShadow color} ]
+				equals: [ :aMethodCoder | 
+					{BrGlamorousShadowEffect.
+						aMethodCoder theme default defaultShadowColor} ] ].
+	aScripter
+		clickStep: [ :aStep | 
+			aStep label: 'Focus the first Method Coder'.
+			aMethodTarget value: aStep.
+			aStep onBreadthFirstChildOfClass: GtSourceCoderCollapsedContentElement ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep label: 'Check the focused Method Coder shadow'.
+			aMethodTarget value: aStep.
+			aStep
+				value: [ :aMethodCoder | 
+					| aShadow |
+					aShadow := aMethodCoder effect.
+					{aShadow class.
+						aShadow color} ]
+				equals: [ :aMethodCoder | 
+					{BrGlamorousFocusedShadowEffect.
+						aMethodCoder theme default focusedShadowColor} ] ].
 	^ aScripter
 ]
 

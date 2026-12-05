@@ -3253,7 +3253,7 @@ GtWorldByScripterExamples >> visitLepiterCompositeToolTabStatesIn: aScripter aft
 			/ #header;
 			// BrTab;
 			@ [ :aTab | aTab label asString = 'inspector' ] ].
-	aBlock value: aTarget value: #deselectedColor.
+	aBlock value: aTarget value: #defaultBackground.
 	aScripter
 		mouseMoveOverStep: [ :aStep | 
 			aStep label: 'Hover over the inspector tab'.

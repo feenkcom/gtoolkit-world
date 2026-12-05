@@ -18,6 +18,13 @@ GtLightThemeExamples >> baselinePackageOccurrenceHighlight [
 	^ self baselinePackageOccurrenceHighlightWithTheme: BrGlamorousLightTheme new
 ]
 
+{ #category : #'examples - coder' }
+GtLightThemeExamples >> behaviorDefinitionSlotBackground [
+	<gtExample>
+	<return: #BlScripter>
+	^ self behaviorDefinitionSlotBackgroundWithTheme: BrGlamorousLightTheme new
+]
+
 { #category : #'examples - lepiter' }
 GtLightThemeExamples >> hoverOverLepiterTextAndPharoSnippets [
 	<gtExample>
@@ -41,6 +48,13 @@ GtLightThemeExamples >> hoverOverLepiterTextAndPharoSnippets [
 ]
 
 { #category : #'examples - lepiter' }
+GtLightThemeExamples >> lepiterAnnotationCodeFonts [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterAnnotationCodeFontsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #'examples - lepiter' }
 GtLightThemeExamples >> lepiterBindingsButtonIconForeground [
 	<gtExample>
 	<return: #BlScripter>
@@ -58,6 +72,13 @@ GtLightThemeExamples >> lepiterCompositeToolSwitcherColors [
 	aScripter := self lepiterPageWithTextAndPharoSnippets.
 	self assertLepiterCompositeToolSwitcherColorsIn: aScripter.
 	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtLightThemeExamples >> lepiterCreateExampleCodeFont [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterCreateExampleCodeFontWithTheme: BrGlamorousLightTheme new
 ]
 
 { #category : #examples }
@@ -90,6 +111,13 @@ GtLightThemeExamples >> lepiterInspectorSnippetsTableColors [
 	^ aScripter
 ]
 
+{ #category : #'examples - lepiter' }
+GtLightThemeExamples >> lepiterLinkHoverColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterLinkHoverColorsWithTheme: BrGlamorousLightTheme new
+]
+
 { #category : #examples }
 GtLightThemeExamples >> lepiterPageBindingsTableColors [
 	<gtExample>
@@ -110,6 +138,8 @@ GtLightThemeExamples >> lepiterPageTitleBackground [
 	self
 		assertLepiterPageTitleBackground: (aTheme default contentBackground blocResolveColorForTheme: aTheme)
 		in: aScripter.
+	self assertLepiterPageTitleFontUpdatesIn: aScripter.
+	self assertLepiterPageTitleAddButtonColorsIn: aScripter.
 	^ aScripter
 ]
 
@@ -169,6 +199,13 @@ GtLightThemeExamples >> lepiterPharoSnippetExpanderColors [
 ]
 
 { #category : #'examples - lepiter' }
+GtLightThemeExamples >> lepiterRegisterDatabaseTextFont [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterRegisterDatabaseTextFontWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #'examples - lepiter' }
 GtLightThemeExamples >> lepiterSnippetDecorationButtonBackgrounds [
 	<gtExample>
 	<return: #BlScripter>
@@ -176,6 +213,20 @@ GtLightThemeExamples >> lepiterSnippetDecorationButtonBackgrounds [
 	aScripter := self lepiterPageWithTextAndPharoSnippets.
 	self assertLepiterSnippetDecorationBackgroundsIn: aScripter.
 	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtLightThemeExamples >> lepiterTextSnippetColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterTextSnippetColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #'examples - lepiter' }
+GtLightThemeExamples >> lepiterTextSnippetFonts [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterTextSnippetFontsWithTheme: BrGlamorousLightTheme new
 ]
 
 { #category : #examples }
@@ -316,6 +367,13 @@ GtLightThemeExamples >> notificationBadgeAndCardColors [
 	^ self
 		notificationBadgeAndCardColorsWithTheme: BrGlamorousLightTheme new
 		switchingTo: BrGlamorousDarkTheme new
+]
+
+{ #category : #'examples - coder' }
+GtLightThemeExamples >> packageCoderTitleFonts [
+	<gtExample>
+	<return: #BlScripter>
+	^ self packageCoderTitleFontsWithTheme: BrGlamorousLightTheme new
 ]
 
 { #category : #examples }

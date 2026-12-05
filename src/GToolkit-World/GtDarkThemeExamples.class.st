@@ -18,6 +18,13 @@ GtDarkThemeExamples >> baselinePackageOccurrenceHighlight [
 	^ self baselinePackageOccurrenceHighlightWithTheme: BrGlamorousDarkTheme new
 ]
 
+{ #category : #'examples - coder' }
+GtDarkThemeExamples >> behaviorDefinitionSlotBackground [
+	<gtExample>
+	<return: #BlScripter>
+	^ self behaviorDefinitionSlotBackgroundWithTheme: BrGlamorousDarkTheme new
+]
+
 { #category : #examples }
 GtDarkThemeExamples >> classDefinitionHistoryDiffColors [
 	<gtExample>
@@ -74,23 +81,33 @@ GtDarkThemeExamples >> classDefinitionHistoryDiffColors [
 GtDarkThemeExamples >> customizedThemeableColorsAfterThemeModified [
 	<gtExample>
 	<return: #BrGlamorousDarkTheme>
-	| aTheme aColor |
+	| aTheme aColor aHoveredErrorColor |
 	aTheme := BrGlamorousDarkTheme new.
 	aColor := BrAntColors cyan3.
+	aHoveredErrorColor := BrAntColors red2.
 	aTheme status neutralBackgroundColor: aColor.
 	aTheme status neutralBorderColor: aColor.
-	aTheme link color: aColor.
+	aTheme link
+		color: aColor;
+		hoveredColor: aTheme status neutralBackgroundColor;
+		hoveredErrorColor: aHoveredErrorColor.
+	self assert: aTheme link hoveredColor rawColor equals: aColor.
+	self assert: aTheme link hoveredErrorColor rawColor equals: aHoveredErrorColor.
 	aTheme item hoveredColor: aColor.
-	aTheme default primaryShadowColor: aColor.
+	aTheme default focusedShadowColor: aColor.
 	aTheme themeModified.
 	{aTheme status neutralBackgroundColor.
 		aTheme status neutralBorderColor.
 		aTheme link color.
+		aTheme link hoveredColor.
 		aTheme item hoveredColor.
-		aTheme default primaryShadowColor}
+		aTheme default focusedShadowColor}
 		do: [ :aPaint | 
 			self assert: (aPaint isKindOf: BlThemeableColor).
 			self assert: aPaint rawColor equals: aColor ].
+	self
+		assert: (aTheme link hoveredErrorColor isKindOf: BlThemeableColor);
+		assert: aTheme link hoveredErrorColor rawColor equals: aHoveredErrorColor.
 	^ aTheme
 ]
 
@@ -113,7 +130,7 @@ GtDarkThemeExamples >> derivedThemeableColors [
 ]
 
 { #category : #'examples - lepiter' }
-GtDarkThemeExamples >> focusLepiterTextSnippetWithCustomPrimaryShadowColor [
+GtDarkThemeExamples >> focusLepiterTextSnippetWithCustomFocusedShadowColor [
 	<gtExample>
 	<return: #BlScripter>
 	| aScripter aTheme aShadowColor |
@@ -121,17 +138,15 @@ GtDarkThemeExamples >> focusLepiterTextSnippetWithCustomPrimaryShadowColor [
 	aTheme := aScripter element theme.
 	aShadowColor := Color magenta.
 	aScripter
-		doStep: [ :aStep | 
-			aStep
-				label: 'Set the primary shadow color';
-				block: [ :anElement | 
-					anElement theme default primaryShadowColor: aShadowColor.
-					anElement theme themeModified ] ].
-	aScripter
 		clickStep: [ :aStep | 
 			aStep
 				label: 'Focus the text snippet';
 				// LeTextCoderSnippetElement ].
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Change the shadow color while the snippet has focus';
+				block: [ :anElement | anElement theme default focusedShadowColor: aShadowColor ] ].
 	aScripter
 		checkStep: [ :aStep | 
 			aStep
@@ -218,6 +233,13 @@ GtDarkThemeExamples >> iceNodeMethodDiffColors [
 ]
 
 { #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterAnnotationCodeFonts [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterAnnotationCodeFontsWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #'examples - lepiter' }
 GtDarkThemeExamples >> lepiterBindingsButtonIconForeground [
 	<gtExample>
 	<return: #BlScripter>
@@ -235,6 +257,13 @@ GtDarkThemeExamples >> lepiterCompositeToolSwitcherColors [
 	aScripter := self lepiterPageWithTextAndPharoSnippets.
 	self assertLepiterCompositeToolSwitcherColorsIn: aScripter.
 	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterCreateExampleCodeFont [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterCreateExampleCodeFontWithTheme: BrGlamorousDarkTheme new
 ]
 
 { #category : #examples }
@@ -265,6 +294,21 @@ GtDarkThemeExamples >> lepiterInspectorSnippetsTableColors [
 	aScripter := self lepiterPageWithTextAndPharoSnippets.
 	self assertLepiterInspectorSnippetsTableColorsIn: aScripter.
 	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterLinkHoverColors [
+	<gtExample>
+	<return: #BlScripter>
+	| aTheme |
+	aTheme := BrGlamorousDarkTheme new.
+	self
+		assert: aTheme link hoveredColor rawColor luminance
+				> aTheme link color rawColor luminance.
+	self
+		assert: aTheme link hoveredErrorColor rawColor luminance
+				> aTheme link errorColor rawColor luminance.
+	^ self lepiterLinkHoverColorsWithTheme: aTheme
 ]
 
 { #category : #'examples - lepiter' }
@@ -304,6 +348,8 @@ GtDarkThemeExamples >> lepiterPageTitleBackground [
 	self
 		assertLepiterPageTitleBackground: (aTheme default contentBackground blocResolveColorForTheme: aTheme)
 		in: aScripter.
+	self assertLepiterPageTitleFontUpdatesIn: aScripter.
+	self assertLepiterPageTitleAddButtonColorsIn: aScripter.
 	^ aScripter
 ]
 
@@ -405,6 +451,13 @@ GtDarkThemeExamples >> lepiterPharoSyntaxForegroundContrast [
 ]
 
 { #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterRegisterDatabaseTextFont [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterRegisterDatabaseTextFontWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #'examples - lepiter' }
 GtDarkThemeExamples >> lepiterSnippetDecorationButtonBackgrounds [
 	<gtExample>
 	<return: #BlScripter>
@@ -412,6 +465,20 @@ GtDarkThemeExamples >> lepiterSnippetDecorationButtonBackgrounds [
 	aScripter := self lepiterPageWithTextAndPharoSnippets.
 	self assertLepiterSnippetDecorationBackgroundsIn: aScripter.
 	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterTextSnippetColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterTextSnippetColorsWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterTextSnippetFonts [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterTextSnippetFontsWithTheme: BrGlamorousDarkTheme new
 ]
 
 { #category : #examples }
@@ -597,6 +664,13 @@ GtDarkThemeExamples >> notificationBadgeAndCardColors [
 	^ self
 		notificationBadgeAndCardColorsWithTheme: BrGlamorousDarkTheme new
 		switchingTo: BrGlamorousLightTheme new
+]
+
+{ #category : #'examples - coder' }
+GtDarkThemeExamples >> packageCoderTitleFonts [
+	<gtExample>
+	<return: #BlScripter>
+	^ self packageCoderTitleFontsWithTheme: BrGlamorousDarkTheme new
 ]
 
 { #category : #examples }
