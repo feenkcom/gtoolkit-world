@@ -2274,6 +2274,30 @@ GtThemeExamples >> methodCoderTimeLimitColorsWithTheme: aTheme [
 ]
 
 { #category : #examples }
+GtThemeExamples >> newWorldUsesDefaultTheme: aTheme after: anInitialTheme [
+	| previousDefault initialWorld newWorld |
+	previousDefault := BlTheme default.
+	BlElement new.
+	[ BlTheme default: anInitialTheme.
+	initialWorld := GtWorld new.
+	BlTheme default: aTheme.
+	newWorld := GtWorld new ] ensure: [ BlTheme default: previousDefault ].
+	self
+		assert: newWorld root theme == aTheme
+		description: [ 'The new world root should use the new default theme' ].
+	self
+		assert: newWorld root children first theme == aTheme
+		description: [ 'The new world content should use the new default theme' ].
+	self
+		assert: initialWorld root theme == anInitialTheme
+		description: [ 'The initial world root should retain its theme' ].
+	self
+		assert: (newWorld root background paint color blocResolveColorForTheme: aTheme)
+		equals: (aTheme default appBackground blocResolveColorForTheme: aTheme).
+	^ newWorld
+]
+
+{ #category : #examples }
 GtThemeExamples >> notificationBadgeAndCardColorsWithTheme: aTheme switchingTo: anotherTheme [
 	| aFixture aScripter themes aBadge |
 	aFixture := GtNotificationBadgeByScripterExamples new.

@@ -658,6 +658,15 @@ GtDarkThemeExamples >> methodHistoryDiffColors [
 ]
 
 { #category : #examples }
+GtDarkThemeExamples >> newWorldUsesDefaultTheme [
+	<gtExample>
+	<return: #GtWorld>
+	^ self
+		newWorldUsesDefaultTheme: BrGlamorousDarkTheme new
+		after: BrGlamorousLightTheme new
+]
+
+{ #category : #examples }
 GtDarkThemeExamples >> notificationBadgeAndCardColors [
 	<gtExample>
 	<return: #BlScripter>
@@ -678,6 +687,32 @@ GtDarkThemeExamples >> scripterSourceReferenceColors [
 	<gtExample>
 	<return: #BlScripter>
 	^ self scripterSourceReferenceColorsWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #examples }
+GtDarkThemeExamples >> spaceRootBackgroundFollowsTheme [
+	<gtExample>
+	<return: #BlSpace>
+	| aSpace previousDefault plainTheme darkTheme rootColor |
+	previousDefault := BlTheme default.
+	plainTheme := BlTheme new.
+	darkTheme := BrGlamorousDarkTheme new.
+	[ BlTheme default: plainTheme.
+	aSpace := BlSpace new ] ensure: [ BlTheme default: previousDefault ].
+	rootColor := [ aSpace root background paint color
+			blocResolveColorForTheme: aSpace root theme ].
+	self assert: rootColor value equals: Color white.
+	aSpace theme: darkTheme.
+	self
+		assert: rootColor value
+		equals: (darkTheme default appBackground blocResolveColorForTheme: darkTheme).
+	self assert: aSpace root background isOpaque.
+	aSpace theme: plainTheme.
+	self assert: rootColor value equals: Color white.
+	aSpace root background: Color white.
+	aSpace theme: darkTheme.
+	self assert: rootColor value equals: Color white.
+	^ aSpace
 ]
 
 { #category : #examples }

@@ -361,6 +361,15 @@ GtLightThemeExamples >> methodCoderTimeLimitColors [
 ]
 
 { #category : #examples }
+GtLightThemeExamples >> newWorldUsesDefaultTheme [
+	<gtExample>
+	<return: #GtWorld>
+	^ self
+		newWorldUsesDefaultTheme: BrGlamorousLightTheme new
+		after: BrGlamorousDarkTheme new
+]
+
+{ #category : #examples }
 GtLightThemeExamples >> notificationBadgeAndCardColors [
 	<gtExample>
 	<return: #BlScripter>
