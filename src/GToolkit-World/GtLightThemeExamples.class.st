@@ -261,6 +261,41 @@ GtLightThemeExamples >> magritteValidationColors [
 ]
 
 { #category : #examples }
+GtLightThemeExamples >> messageCodeFonts [
+	<gtExample>
+	<return: #BlScripter>
+	^ self messageCodeFontsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #examples }
+GtLightThemeExamples >> messageExampleErrorLinkColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self messageExampleErrorLinkColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #examples }
+GtLightThemeExamples >> messageLinkColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self messageLinkColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #examples }
+GtLightThemeExamples >> messageMarkupUnderlays [
+	<gtExample>
+	<return: #BlText>
+	^ self messageMarkupUnderlaysWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #examples }
+GtLightThemeExamples >> messageSymbolButtonCodeFont [
+	<gtExample>
+	<return: #BlScripter>
+	^ self messageSymbolButtonCodeFontWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #examples }
 GtLightThemeExamples >> methodCoderClassExpanderBackground [
 	<gtExample>
 	<return: #BlScripter>

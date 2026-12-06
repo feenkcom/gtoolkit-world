@@ -831,6 +831,54 @@ GtThemeExamples >> assertLepiterTreePagerConfigurationColorsIn: aScripter [
 ]
 
 { #category : #asserting }
+GtThemeExamples >> assertLink: aLabel defaultPaint: aDefaultPaint hoveredPaint: aHoveredPaint hasIcon: hasIcon in: aScripter [
+	| aTarget aHoverStep |
+	aTarget := [ :aStep | 
+		aStep
+			// BrButton;
+			@ [ :aButton | aButton label asString = aLabel ] ].
+	self
+		assertLink: aLabel
+		target: aTarget
+		paint: aDefaultPaint
+		hasIcon: hasIcon
+		in: aScripter.
+	aHoverStep := aScripter mouseMoveOver.
+	aTarget value: aHoverStep.
+	aHoverStep play.
+	self
+		assertLink: aLabel
+		target: aTarget
+		paint: aHoveredPaint
+		hasIcon: hasIcon
+		in: aScripter
+]
+
+{ #category : #asserting }
+GtThemeExamples >> assertLink: aLabel target: aTarget paint: anExpectedPaint hasIcon: hasIcon in: aScripter [
+	| anExpectedColor |
+	anExpectedColor := anExpectedPaint
+			blocResolveColorForTheme: aScripter element theme.
+	aScripter
+		checkStep: [ :aStep | 
+			aTarget value: aStep.
+			aStep
+				label: 'Check the foreground of ' , aLabel;
+				// #label;
+				value: [ :aLabelElement | self resolvedTextForegroundOf: aLabelElement ]
+					equals: anExpectedColor ].
+	hasIcon
+		ifTrue: [ aScripter
+				checkStep: [ :aStep | 
+					aTarget value: aStep.
+					aStep
+						label: 'Check the icon fill of ' , aLabel;
+						// #icon;
+						value: [ :anIcon | anIcon background paint color blocResolveColorForTheme: anIcon theme ]
+							equals: anExpectedColor ] ]
+]
+
+{ #category : #asserting }
 GtThemeExamples >> assertNotificationCardColorsIn: aScripter [
 	| aCard aTheme aBackground aBorder |
 	aCard := (aScripter root query // GtNotificationBorderElement) anyOne.
@@ -1664,6 +1712,195 @@ GtThemeExamples >> magritteValidationColorsWithTheme: aTheme [
 				value: [ :aCheckbox | aCheckbox background paint color blocResolveColorForTheme: aCheckbox theme ]
 					equals: aTheme button defaultBackground rawColor ].
 
+	^ aScripter
+]
+
+{ #category : #examples }
+GtThemeExamples >> messageCodeFontsWithTheme: aTheme [
+	| aCodeFont source aText resolveFont anEditor aScripter |
+	aCodeFont := (self editorCodeFontWithSize: 20 in: aTheme)
+			familyName: 'Inter';
+			yourself.
+	aTheme editor defaultCodeFont: aCodeFont.
+	source := String lf
+			join: #('`Point` {{gtExample:GtLMessageStylerExamples>>exampleAnnotationValue|label=#printString}}' '' '```text' 'Fenced example' '```' '' '| Column heading |' '| --- |' '| Cell |' '' '{{gtFileReference:path=font-example.txt}}').
+	aText := GtLMessageStyler new privateStyle: source asRopedText.
+	resolveFont := [ :aStyledText :anIndex :anEffectiveTheme | 
+		| aStyle |
+		aStyle := BlTextFontAndStyleBuilder new.
+		(aStyledText attributesAt: anIndex)
+			do: [ :anAttribute | anAttribute applyOnFontAndStyleBuilder: aStyle theme: anEffectiveTheme ].
+		{aStyle resolvedFontFamilyName.
+			aStyle resolvedFontSize value} ].
+	#('Fenced example' 'Column heading' 'font-example.txt')
+		do: [ :aMarker | 
+			self
+				assert: (resolveFont
+						value: aText
+						value: (source indexOfSubCollection: aMarker)
+						value: aTheme)
+				equals: {aCodeFont familyName.
+						20} ].
+	anEditor := BrEditor new
+			aptitude: BrGlamorousRegularEditorAptitude;
+			beReadOnlyWithSelection;
+			hExact: 800;
+			vFitContent;
+			theme: aTheme;
+			text: aText.
+	aScripter := BlScripter new element: anEditor.
+	#('Point' '(3@4)')
+		do: [ :aLabel | 
+			aScripter wait
+				forElementCondition: [ :anElement | 
+						(anElement query // BrButton) all
+							anySatisfy: [ :aButton | aButton label asString = aLabel and: [ aButton isEnabled ] ] ]
+					timeout: 5 seconds;
+				play.
+			aScripter
+				checkStep: [ :aStep | 
+					aStep
+						label: 'Use the editor theme code font for button ' , aLabel;
+						// BrButton;
+						@ [ :aButton | aButton label asString = aLabel ];
+						// #label;
+						value: [ :aLabelElement | 
+								resolveFont
+									value: aLabelElement text
+									value: 1
+									value: aLabelElement theme ]
+							equals: {aCodeFont familyName.
+									20} ] ].
+	^ aScripter
+]
+
+{ #category : #examples }
+GtThemeExamples >> messageExampleErrorLinkColorsWithTheme: aTheme [
+	| source text annotation styler attribute button pane scripter |
+	source := '{{gtExample:GtLMessageStylerExamples>>exampleAnnotationValue|label=#printString}}'.
+	text := source asRopedText.
+	styler := GtLMessageStyler new.
+	styler style: text.
+	text
+		clearAttributes: 1
+		to: text size
+		if: [ :each | true ].
+	(LeParser parseWithErrors: source)
+		withAllNodesDo: [ :node | (node isKindOf: LeExampleAnnotationNode) ifTrue: [ annotation := node ] ].
+	styler
+		styleButton: annotation
+		forValuable: [ Error signal: 'Example result unavailable' ]
+		defaultLabel: #printString
+		withTool: [ self error: 'An error link should inspect the error' ].
+	attribute := (text attributesAt: 1)
+			detect: [ :each | each isKindOf: GtButtonAttribute ].
+	button := attribute stencil build.
+	pane := BrVerticalPane new
+			theme: aTheme;
+			hExact: 400;
+			vFitContent;
+			addChild: button;
+			yourself.
+	scripter := BlScripter new element: pane.
+	scripter wait
+		// BrButton;
+		forElementCondition: [ :element | 
+				element isEnabled
+					and: [ element label asString includesSubstring: 'Example result unavailable' ] ]
+			timeout: 5 seconds;
+		play.
+	self
+		assertLink: 'Example result unavailable'
+		defaultPaint: aTheme link errorColor
+		hoveredPaint: aTheme link hoveredErrorColor
+		hasIcon: false
+		in: scripter.
+	^ scripter
+]
+
+{ #category : #examples }
+GtThemeExamples >> messageLinkColorsWithTheme: aTheme [
+	| editor missingFile source scripter |
+	missingFile := FileLocator temp / UUID new asString.
+	source := '[External link](https://example.com) [Missing file](file://'
+			, missingFile fullName , ') `Point`'.
+	editor := BrEditor new
+			aptitude: BrGlamorousRegularEditorAptitude;
+			beReadOnlyWithSelection;
+			hExact: 800;
+			vFitContent;
+			theme: aTheme;
+			background: aTheme default contentBackground;
+			text: (GtLMessageStyler new privateStyle: source asRopedText).
+	scripter := BlScripter new element: editor.
+	self
+		assertLink: 'External link'
+		defaultPaint: aTheme link color
+		hoveredPaint: aTheme link hoveredColor
+		hasIcon: true
+		in: scripter.
+	self
+		assertLink: 'Missing file'
+		defaultPaint: aTheme link errorColor
+		hoveredPaint: aTheme link hoveredErrorColor
+		hasIcon: true
+		in: scripter.
+	self
+		assertLink: 'Point'
+		defaultPaint: aTheme link color
+		hoveredPaint: aTheme link hoveredColor
+		hasIcon: false
+		in: scripter.
+	^ scripter
+]
+
+{ #category : #examples }
+GtThemeExamples >> messageMarkupUnderlaysWithTheme: aTheme [
+	| source aText |
+	source := '`1 + 2`' , String lf , String lf , '```text' , String lf
+			, 'some text' , String lf , '```'.
+	aText := GtLMessageStyler new privateStyle: source asRopedText.
+	#('1 + 2' 'some text')
+		do: [ :aCode | 
+			| anUnderlay aStyleBuilder |
+			anUnderlay := (aText attributesAt: (source indexOfSubCollection: aCode))
+					detect: [ :each | each isKindOf: BlTextUnderlayAttribute ].
+			aStyleBuilder := BlTextFontAndStyleBuilder new.
+			anUnderlay applyOnFontAndStyleBuilder: aStyleBuilder theme: aTheme.
+			self
+				assert: aStyleBuilder background
+				equals: aTheme markup background rawColor ].
+	^ aText
+]
+
+{ #category : #examples }
+GtThemeExamples >> messageSymbolButtonCodeFontWithTheme: aTheme [
+	| aCodeFont anEditor aScripter |
+	aCodeFont := (self editorCodeFontWithSize: 20 in: aTheme)
+			familyName: 'Inter';
+			yourself.
+	aTheme editor defaultCodeFont: aCodeFont.
+	anEditor := BrEditor new
+			aptitude: BrGlamorousRegularEditorAptitude;
+			beReadOnlyWithSelection;
+			hExact: 400;
+			vFitContent;
+			theme: aTheme;
+			text: GtLMessageStylerExamples new gtSymbolStyling.
+	aScripter := BlScripter new element: anEditor.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Use the editor theme code font for the symbol label';
+				// BrButton;
+				// #label;
+				value: [ :aLabel | 
+						| aStyle |
+						aStyle := self resolvedTextFontStyleOf: aLabel at: 1.
+						{aStyle resolvedFontFamilyName.
+							aStyle resolvedFontSize value} ]
+					equals: {aCodeFont familyName.
+							20} ].
 	^ aScripter
 ]
 
