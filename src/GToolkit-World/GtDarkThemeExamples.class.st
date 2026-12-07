@@ -99,6 +99,13 @@ GtDarkThemeExamples >> classDefinitionHistoryDiffColors [
 ]
 
 { #category : #examples }
+GtDarkThemeExamples >> credentialInputBordersInDarkTheme [
+	<gtExample>
+	<return: #BlScripter>
+	^ self credentialInputBordersWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #examples }
 GtDarkThemeExamples >> customizedThemeableColorsAfterThemeModified [
 	<gtExample>
 	<return: #BrGlamorousDarkTheme>
@@ -791,6 +798,15 @@ GtDarkThemeExamples >> notificationBadgeAndCardColors [
 	<return: #BlScripter>
 	^ self
 		notificationBadgeAndCardColorsWithTheme: BrGlamorousDarkTheme new
+		switchingTo: BrGlamorousLightTheme new
+]
+
+{ #category : #examples }
+GtDarkThemeExamples >> notificationListColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self
+		notificationListColorsWithTheme: BrGlamorousDarkTheme new
 		switchingTo: BrGlamorousLightTheme new
 ]
 

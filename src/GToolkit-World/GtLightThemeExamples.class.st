@@ -46,6 +46,13 @@ GtLightThemeExamples >> behaviorDefinitionSlotBackground [
 	^ self behaviorDefinitionSlotBackgroundWithTheme: BrGlamorousLightTheme new
 ]
 
+{ #category : #examples }
+GtLightThemeExamples >> credentialInputBordersInLightTheme [
+	<gtExample>
+	<return: #BlScripter>
+	^ self credentialInputBordersWithTheme: BrGlamorousLightTheme new
+]
+
 { #category : #'examples - debugger' }
 GtLightThemeExamples >> debuggerBreakpointMenuColors [
 	<gtExample>
@@ -494,6 +501,15 @@ GtLightThemeExamples >> notificationBadgeAndCardColors [
 	<return: #BlScripter>
 	^ self
 		notificationBadgeAndCardColorsWithTheme: BrGlamorousLightTheme new
+		switchingTo: BrGlamorousDarkTheme new
+]
+
+{ #category : #examples }
+GtLightThemeExamples >> notificationListColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self
+		notificationListColorsWithTheme: BrGlamorousLightTheme new
 		switchingTo: BrGlamorousDarkTheme new
 ]
 

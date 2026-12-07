@@ -1136,6 +1136,53 @@ GtThemeExamples >> assertNotificationCardColorsIn: aScripter [
 		equals: aTheme default subtleBorderColor rawColor
 ]
 
+{ #category : #asserting }
+GtThemeExamples >> assertNotificationDismissIconColorIn: aList [
+	| aDebugNotification aButton anIcon aForeground |
+	aDebugNotification := (aList query // GtNotificationDebugSessionElement) anyOne.
+	aButton := aDebugNotification borderElement childNamed: #closeButton.
+	anIcon := aButton childNamed: #icon.
+	self assert: (anIcon geometry isKindOf: BlSvgPath).
+	aForeground := anIcon background paint color.
+	self
+		assert: (aForeground blocResolveColorForTheme: anIcon theme)
+		equals: aButton theme button defaultTextForeground rawColor
+]
+
+{ #category : #asserting }
+GtThemeExamples >> assertNotificationProgressColorsIn: aList [
+	| progressElements |
+	progressElements := (aList query // BrProgress) all.
+	self assert: progressElements size equals: 6.
+	progressElements
+		do: [ :aProgress | 
+			| aTheme aLabel anAptitude aTrack aFill aBorder |
+			aTheme := aProgress theme.
+			aLabel := aProgress childNamed: #label.
+			self
+				assert: (self resolvedTextForegroundOf: aLabel)
+				equals: aTheme label defaultTextForeground rawColor.
+			anAptitude := aProgress aptitude looks
+					detect: [ :each | each isKindOf: BrGlamorousProgressBarAptitude ].
+			anAptitude updateContainerBackground.
+			aTrack := anAptitude container background paint.
+			self
+				assert: (aTrack stops allSatisfy: [ :each | each value isKindOf: BlThemeableColor ]).
+			self
+				assert: (aTrack stops collect: [ :each | each value rawColor ])
+				equals: {aTheme button defaultBackground rawColor.
+						aTheme button defaultBorderColor rawColor.
+						aTheme button defaultBackground rawColor}.
+			aFill := anAptitude bar background paint color.
+			aBorder := anAptitude container border paint color.
+			self
+				assert: (aFill blocResolveColorForTheme: aTheme)
+				equals: aTheme button defaultTextColor rawColor.
+			self
+				assert: (aBorder blocResolveColorForTheme: aTheme)
+				equals: aTheme button defaultBorderColor rawColor ]
+]
+
 { #category : #'asserting - theme' }
 GtThemeExamples >> assertPaneDropdownShadowsIn: aScripter triggerId: anId [
 	GtWorldByScripterExamples new
@@ -1450,6 +1497,27 @@ GtThemeExamples >> behaviorDefinitionSlotBackgroundWithTheme: aTheme [
 { #category : #assertions }
 GtThemeExamples >> constantColorRoles [
 	^ #(#(default #(appBackground contentBackground backdropBackground backdropEmphasisBackground navigationBackground defaultShadowColor focusedShadowColor primaryBorderColor strongBorderColor newsBackgroundColor subtleBorderColor expandCollapseTriangleBackgroundColor shadowColor)) #(header #(defaultBackgroundColor textMarkupColor disabledTextColor defaultTextColor secondaryBackgroundColor)) #(button #(disabledBackgroundColor defaultBackground disabledTextColor pressedBorderColor defaultBorderColor defaultTextColor hoveredBorderColor pressedTextColor hoveredTextColor textHighlightColor fadedBackgroundColor focusedFadedBackgroundColor disabledBorderColor)) #(editor #(pharoDeclaredVariableForeground pharoUndeclaredVariableForeground pharoSelfVariableForeground pharoSuperVariableForeground pharoThisContextVariableForeground pharoPragmaForeground pharoReturnArrowForeground pharoStringLiteralForeground pharoSymbolLiteralForeground pharoNumberLiteralForeground pharoNilLiteralForeground pharoBooleanLiteralForeground pharoCharacterLiteralForeground pharoCommentForeground pharoErrorTokenForeground enabledBreakpointForeground enabledBreakpointBackground disabledBreakpointForeground disabledBreakpointBackground borderColor focusedBorderColor focusedReadOnlyTextForeground completionPreviewBackground occurrenceHighlight sourceReferenceHighlight programCounterHighlight)) #(item #(selectedColor deselectedColor hoveredColor defaultColor focusedBorderColor pressedColor)) #(status #(successBackgroundColor successBorderColor neutralBackgroundColor incompleteBackgroundColor neutralBorderColor errorBorderColor errorBackgroundColor failureBorderColor paleErrorBackgroundColor notExecutedBackgroundColor failureBackgroundColor changesBackgroundColor errorTextForeground successTextForeground)) #(link #(color errorColor hoveredColor hoveredErrorColor)) #(markup #(foreground background codeFenceForeground)) #(columnedList #(headerBackgroundColor sortableHeaderHoveredBackgroundColor)) #(diffElement #(deletedLineBackgroundColor deletedTextBackgroundColor addedLineBackgroundColor addedTextBackgroundColor unchangedSideBackgroundColor connectorBackgroundColor borderColor editorBorderColor editorBackgroundColor selectedBorderColor labelForegroundColor)))
+]
+
+{ #category : #examples }
+GtThemeExamples >> credentialInputBordersWithTheme: aTheme [
+	| aScripter |
+	aScripter := BlScripter new extent: 520 @ 160.
+	aScripter root
+		theme: aTheme;
+		background: aTheme default contentBackground.
+	aScripter
+		element: GtNotificationIcebergCredentialsExamples new basicPlaintextCredentialsElement.
+	#(#usernameInput #passwordInput)
+		do: [ :anId | 
+			aScripter
+				checkStep: [ :aStep | 
+					aStep
+						label: 'Credential input uses the subtle border color';
+						id: anId;
+						value: [ :anInput | anInput border paint color blocResolveColorForTheme: anInput theme ]
+							equals: aTheme default subtleBorderColor rawColor ] ].
+	^ aScripter
 ]
 
 { #category : #'examples - debugger' }
@@ -3115,6 +3183,29 @@ GtThemeExamples >> notificationBadgeAndCardColorsWithTheme: aTheme switchingTo: 
 				assertBadgeColorsOf: aBadge dropdownBadgeElement
 				in: aBadge dropdownBadgeContainer.
 			self assertNotificationCardColorsIn: aScripter ].
+	^ aScripter
+]
+
+{ #category : #examples }
+GtThemeExamples >> notificationListColorsWithTheme: aTheme switchingTo: anotherTheme [
+	| aList aScripter |
+	aList := GtNotificationsListElementExamples new
+			notificationsListElement_FiveNotifications.
+	aScripter := BlScripter new extent: 520 @ 540.
+	aScripter root
+		theme: aTheme;
+		background: aTheme default contentBackground.
+	aScripter element: aList.
+	{aTheme.
+		anotherTheme.
+		aTheme}
+		do: [ :eachTheme | 
+			aScripter root
+				theme: eachTheme;
+				background: eachTheme default contentBackground.
+			aScripter pulseUntilReady.
+			self assertNotificationProgressColorsIn: aList.
+			self assertNotificationDismissIconColorIn: aList ].
 	^ aScripter
 ]
 
