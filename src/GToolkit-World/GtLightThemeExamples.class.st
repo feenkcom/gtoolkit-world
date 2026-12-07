@@ -46,6 +46,69 @@ GtLightThemeExamples >> behaviorDefinitionSlotBackground [
 	^ self behaviorDefinitionSlotBackgroundWithTheme: BrGlamorousLightTheme new
 ]
 
+{ #category : #'examples - debugger' }
+GtLightThemeExamples >> debuggerBreakpointMenuColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerBreakpointMenuColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #'examples - debugger' }
+GtLightThemeExamples >> debuggerDetailsPaneColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerDetailsPaneColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #'examples - debugger' }
+GtLightThemeExamples >> debuggerExecutionButtonColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerExecutionButtonColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #debugger }
+GtLightThemeExamples >> debuggerObjectStateComparisonPaints [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerObjectStateComparisonPaintsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #'examples - debugger' }
+GtLightThemeExamples >> debuggerProgramCounterHighlight [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerProgramCounterHighlightWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #debugger }
+GtLightThemeExamples >> debuggerRedirectInputPaints [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerRedirectInputPaintsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #'examples - debugger' }
+GtLightThemeExamples >> debuggerStackNavigation [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerStackNavigationWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #'examples - debugger' }
+GtLightThemeExamples >> debuggerVariableErrorColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerVariableErrorColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #debugger }
+GtLightThemeExamples >> debuggingStackSignalTextPaints [
+	<gtExample>
+	<return: #BrLabel>
+	^ self debuggingStackSignalTextPaintsWithTheme: BrGlamorousLightTheme new
+]
+
 { #category : #'examples - lepiter' }
 GtLightThemeExamples >> hoverOverLepiterTextAndPharoSnippets [
 	<gtExample>
@@ -446,6 +509,13 @@ GtLightThemeExamples >> scripterSourceReferenceColors [
 	<gtExample>
 	<return: #BlScripter>
 	^ self scripterSourceReferenceColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #debugger }
+GtLightThemeExamples >> stackDebuggerPanePaints [
+	<gtExample>
+	<return: #BlScripter>
+	^ self stackDebuggerPanePaintsWithTheme: BrGlamorousLightTheme new
 ]
 
 { #category : #examples }

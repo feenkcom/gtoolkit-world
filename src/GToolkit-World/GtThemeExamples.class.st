@@ -1449,7 +1449,321 @@ GtThemeExamples >> behaviorDefinitionSlotBackgroundWithTheme: aTheme [
 
 { #category : #assertions }
 GtThemeExamples >> constantColorRoles [
-	^ #(#(default #(appBackground contentBackground backdropBackground backdropEmphasisBackground navigationBackground defaultShadowColor focusedShadowColor primaryBorderColor strongBorderColor newsBackgroundColor subtleBorderColor expandCollapseTriangleBackgroundColor shadowColor)) #(header #(defaultBackgroundColor textMarkupColor disabledTextColor defaultTextColor secondaryBackgroundColor)) #(button #(disabledBackgroundColor defaultBackground disabledTextColor pressedBorderColor defaultBorderColor defaultTextColor hoveredBorderColor pressedTextColor hoveredTextColor textHighlightColor fadedBackgroundColor focusedFadedBackgroundColor disabledBorderColor)) #(editor #(pharoDeclaredVariableForeground pharoUndeclaredVariableForeground pharoSelfVariableForeground pharoSuperVariableForeground pharoThisContextVariableForeground pharoPragmaForeground pharoReturnArrowForeground pharoStringLiteralForeground pharoSymbolLiteralForeground pharoNumberLiteralForeground pharoNilLiteralForeground pharoBooleanLiteralForeground pharoCharacterLiteralForeground pharoCommentForeground pharoErrorTokenForeground enabledBreakpointForeground enabledBreakpointBackground disabledBreakpointForeground disabledBreakpointBackground borderColor focusedBorderColor focusedReadOnlyTextForeground completionPreviewBackground occurrenceHighlight sourceReferenceHighlight)) #(item #(selectedColor deselectedColor hoveredColor defaultColor focusedBorderColor pressedColor)) #(status #(successBackgroundColor successBorderColor neutralBackgroundColor incompleteBackgroundColor neutralBorderColor errorBorderColor errorBackgroundColor failureBorderColor paleErrorBackgroundColor notExecutedBackgroundColor failureBackgroundColor changesBackgroundColor errorTextForeground successTextForeground)) #(link #(color errorColor hoveredColor hoveredErrorColor)) #(markup #(foreground background codeFenceForeground)) #(columnedList #(headerBackgroundColor sortableHeaderHoveredBackgroundColor)) #(diffElement #(deletedLineBackgroundColor deletedTextBackgroundColor addedLineBackgroundColor addedTextBackgroundColor unchangedSideBackgroundColor connectorBackgroundColor borderColor editorBorderColor editorBackgroundColor selectedBorderColor labelForegroundColor)))
+	^ #(#(default #(appBackground contentBackground backdropBackground backdropEmphasisBackground navigationBackground defaultShadowColor focusedShadowColor primaryBorderColor strongBorderColor newsBackgroundColor subtleBorderColor expandCollapseTriangleBackgroundColor shadowColor)) #(header #(defaultBackgroundColor textMarkupColor disabledTextColor defaultTextColor secondaryBackgroundColor)) #(button #(disabledBackgroundColor defaultBackground disabledTextColor pressedBorderColor defaultBorderColor defaultTextColor hoveredBorderColor pressedTextColor hoveredTextColor textHighlightColor fadedBackgroundColor focusedFadedBackgroundColor disabledBorderColor)) #(editor #(pharoDeclaredVariableForeground pharoUndeclaredVariableForeground pharoSelfVariableForeground pharoSuperVariableForeground pharoThisContextVariableForeground pharoPragmaForeground pharoReturnArrowForeground pharoStringLiteralForeground pharoSymbolLiteralForeground pharoNumberLiteralForeground pharoNilLiteralForeground pharoBooleanLiteralForeground pharoCharacterLiteralForeground pharoCommentForeground pharoErrorTokenForeground enabledBreakpointForeground enabledBreakpointBackground disabledBreakpointForeground disabledBreakpointBackground borderColor focusedBorderColor focusedReadOnlyTextForeground completionPreviewBackground occurrenceHighlight sourceReferenceHighlight programCounterHighlight)) #(item #(selectedColor deselectedColor hoveredColor defaultColor focusedBorderColor pressedColor)) #(status #(successBackgroundColor successBorderColor neutralBackgroundColor incompleteBackgroundColor neutralBorderColor errorBorderColor errorBackgroundColor failureBorderColor paleErrorBackgroundColor notExecutedBackgroundColor failureBackgroundColor changesBackgroundColor errorTextForeground successTextForeground)) #(link #(color errorColor hoveredColor hoveredErrorColor)) #(markup #(foreground background codeFenceForeground)) #(columnedList #(headerBackgroundColor sortableHeaderHoveredBackgroundColor)) #(diffElement #(deletedLineBackgroundColor deletedTextBackgroundColor addedLineBackgroundColor addedTextBackgroundColor unchangedSideBackgroundColor connectorBackgroundColor borderColor editorBorderColor editorBackgroundColor selectedBorderColor labelForegroundColor)))
+]
+
+{ #category : #'examples - debugger' }
+GtThemeExamples >> debuggerBreakpointMenuColorsWithTheme: aTheme [
+	| aBreakpoint aMenu aScripter |
+	aBreakpoint := Breakpoint basicNew
+			once: true;
+			enabled: true.
+	aMenu := GtDebuggerBreakpointMenu on: aBreakpoint coderModel: nil.
+	aScripter := BlScripter new
+			element: (BrFrame new
+					matchParent;
+					addChild: aMenu;
+					theme: aTheme).
+	aScripter mouseMoveOver
+		// BrButton;
+		play.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The breakpoint marker uses the themed hover background';
+				// BrButton;
+				value: [ :aButton | aButton background paint color blocResolveColorForTheme: aButton theme ]
+					equals: (aTheme button hoveredFadedBackgroundColor blocResolveColorForTheme: aTheme) ].
+	aScripter mouseDown play.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The breakpoint marker uses the themed pressed background';
+				// BrButton;
+				value: [ :aButton | aButton background paint color blocResolveColorForTheme: aButton theme ]
+					equals: (aTheme button pressedFadedBackgroundColor blocResolveColorForTheme: aTheme) ].
+	aScripter mouseMove
+		to: 80 @ 50;
+		play.
+	aScripter mouseUp play.
+	aScripter mouseMoveOver
+		// BrButton;
+		play.
+	^ aScripter
+]
+
+{ #category : #'examples - debugger' }
+GtThemeExamples >> debuggerDetailsPaneColorsWithTheme: aTheme [
+	| aScripter |
+	aScripter := self debuggerLongMethodScripterWithTheme: aTheme.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The debugger details pane uses the content background';
+				// #detailsPane;
+				// #'phlow-composite--tab-group';
+				value: [ :aTabGroup | aTabGroup background paint color blocResolveColorForTheme: aTabGroup theme ]
+					equals: (aTheme default contentBackground blocResolveColorForTheme: aTheme) ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The variables group header uses the metadata foreground';
+				// #detailsPane;
+				// BrLabel;
+				@ [ :aLabel | aLabel text asString = 'implicit' ];
+				value: [ :aLabel | self resolvedTextForegroundOf: aLabel children first ]
+					equals: (aTheme label metadataTextForeground blocResolveColorForTheme: aTheme) ].
+	^ aScripter
+]
+
+{ #category : #'examples - debugger' }
+GtThemeExamples >> debuggerExecutionButtonColorsWithTheme: aTheme [
+	| aScripter |
+	aScripter := self debuggerLongMethodScripterWithTheme: aTheme.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Step Over uses the enabled button background';
+				// GtMoldableDebuggerToolbarElementId;
+				// #stepOver;
+				value: [ :aButton | 
+						{aButton debuggingAction canBeDirectlyRun.
+							aButton background paint color blocResolveColorForTheme: aButton theme} ]
+					equals: {true.
+							aTheme button defaultBackground blocResolveColorForTheme: aTheme} ].
+	^ aScripter
+]
+
+{ #category : #'examples - debugger' }
+GtThemeExamples >> debuggerLongMethodScripterWithTheme: aTheme [
+	| aScripter |
+	aScripter := GtScripterDebuggerExamples new scripterStepOverInALongMethod.
+	aScripter element theme: aTheme.
+	aScripter root theme: aTheme.
+	aScripter pulse.
+	^ aScripter
+]
+
+{ #category : #debugger }
+GtThemeExamples >> debuggerObjectStateComparisonPaintsWithTheme: aTheme [
+	| aPane aScripter aForeground aBorder |
+	aPane := (GtDebuggerDiffObjectStateComparisonStencil new
+			fromValue: 1;
+			toValue: 2;
+			create)
+			theme: aTheme;
+			background: aTheme default contentBackground.
+	aScripter := BlScripter new element: aPane.
+	aForeground := aTheme label defaultTextForeground
+			blocResolveColorForTheme: aTheme.
+	aBorder := aTheme default subtleBorderColor blocResolveColorForTheme: aTheme.
+	self
+		assertLabels: #('From: 1' 'To: 2')
+		foreground: aForeground
+		in: aScripter.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The comparison panes use the subtle border color';
+				value: [ :aComparison | 
+						| aStatePanes |
+						aStatePanes := aComparison children second children first children first
+								children.
+						aStatePanes asArray
+							collect: [ :each | each border paint color blocResolveColorForTheme: each theme ] ]
+					equals: {aBorder.
+							aBorder} ].
+	^ aScripter
+]
+
+{ #category : #'examples - debugger' }
+GtThemeExamples >> debuggerProgramCounterHighlightWithTheme: aTheme [
+	| aScripter |
+	aScripter := self debuggerLongMethodScripterWithTheme: aTheme.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The running expression uses the program counter highlight';
+				// (GtExpandableContextMethodCoderId indexed: 1);
+				// GtSourceCoderEditorId;
+				value: [ :anEditor | 
+						| aRange anAttribute |
+						aRange := anEditor textualCoderViewModel programCounterRange.
+						anAttribute := (anEditor text attributesAt: aRange first)
+								detect: [ :each | 
+									(each isKindOf: BlTextHighlightAttribute)
+										and: [ each id = GtSourceCoderViewModel debuggerTextHighlightId ] ].
+						anAttribute paint blocResolveColorForTheme: anEditor theme ]
+					equals: aTheme editor programCounterHighlight rawColor ].
+	^ aScripter
+]
+
+{ #category : #debugger }
+GtThemeExamples >> debuggerRedirectInputPaintsWithTheme: aTheme [
+	| aPane aScripter anEditor aBorder aFocusedBorder aForeground |
+	aPane := GtZnClientExceptionRetryElement new
+			theme: aTheme;
+			background: aTheme default contentBackground.
+	aScripter := BlScripter new element: aPane.
+	anEditor := (aPane query // BrEditor) result last.
+	aBorder := aTheme editor borderColor blocResolveColorForTheme: aTheme.
+	aFocusedBorder := aTheme editor focusedBorderColor
+			blocResolveColorForTheme: aTheme.
+	aForeground := aTheme label metadataTextForeground
+			blocResolveColorForTheme: aTheme.
+	self
+		assertLabels: {aPane editLabelText}
+		foreground: aForeground
+		in: aScripter.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The redirect count uses the editor border color';
+				// BrEditor;
+				@ [ :each | each == anEditor ];
+				value: [ :each | each border paint color blocResolveColorForTheme: each theme ]
+					equals: aBorder ].
+	aScripter mouseMoveOver
+		// BrEditor;
+		@ [ :each | each == anEditor ];
+		play.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Hover keeps the editor border color';
+				// BrEditor;
+				@ [ :each | each == anEditor ];
+				value: [ :each | each border paint color blocResolveColorForTheme: each theme ]
+					equals: aBorder ].
+	aScripter requestFocus
+		// BrEditor;
+		@ [ :each | each == anEditor ];
+		play.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Focus uses the focused editor border color';
+				// BrEditor;
+				@ [ :each | each == anEditor ];
+				value: [ :each | each border paint color blocResolveColorForTheme: each theme ]
+					equals: aFocusedBorder ].
+	^ aScripter
+]
+
+{ #category : #'examples - debugger' }
+GtThemeExamples >> debuggerStackNavigationWithTheme: aTheme [
+	| aScripter labelForeground isReceiverLabel |
+	aScripter := GtScripterDebuggerExamples new scripterOnALongMethod.
+	aScripter root theme: aTheme.
+	aScripter element theme: aTheme.
+	aScripter pulse.
+	labelForeground := [ :aLabel | 
+		self
+			resolvedTextForegroundOf: (aLabel children detect: [ :each | each isKindOf: BlAttributedTextElement ]) ].
+	isReceiverLabel := [ :aLabel | aLabel text asString = 'a GtPharoDummyOneObject' ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Sidebar and stack index use the navigation background';
+				// GtPharoStackElement;
+				value: [ :aStack | 
+						| aSidebar anIndex |
+						aSidebar := (aStack query // GtPhlowHorizontalSidebarElement) result first.
+						anIndex := aStack stackIndexList.
+						{aSidebar contentElement background paint color
+								blocResolveColorForTheme: aSidebar contentElement theme.
+							anIndex background paint color blocResolveColorForTheme: anIndex theme} ]
+					equals: {aTheme default navigationBackground rawColor.
+							aTheme default navigationBackground rawColor} ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Stack column title uses the metadata foreground';
+				// GtPharoStackElement;
+				value: [ :aStack | 
+						| aLabel |
+						aLabel := (aStack stackIndexList query // BrLabel) result
+								detect: [ :each | each text asString = 'Package' ].
+						labelForeground value: aLabel ]
+					equals: aTheme label metadataTextForeground rawColor ].
+	aScripter click
+		label: 'Open Receivers';
+		// GtPharoStackElement;
+		// BrTab;
+		@ [ :aTab | aTab label asString = 'Receivers' ];
+		play.
+	aScripter wait
+		forCondition: [ :aSpace | 
+				(aSpace root query // GtPharoStackElement // BrGroupedList // BrLabel) result
+					anySatisfy: isReceiverLabel ]
+			pulseDuring: 3 seconds;
+		play.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The receiver header uses the metadata foreground';
+				// GtPharoStackElement;
+				// BrGroupedList;
+				// BrLabel;
+				@ isReceiverLabel;
+				value: labelForeground equals: aTheme label metadataTextForeground rawColor ].
+	^ aScripter
+]
+
+{ #category : #'examples - debugger' }
+GtThemeExamples >> debuggerVariableErrorColorsWithTheme: aTheme [
+	| aDebugger aRow aNode aScripter |
+	aDebugger := GtPharoDebuggerElement new.
+	aRow := aDebugger createVariableRowElement theme: aTheme.
+	aNode := GtInspectorSlotNode
+			hostObject: Object new
+			slot: (GtPharoDummyOneObject slotNamed: #instA).
+	aScripter := BlScripter new element: aRow.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Bind a variable whose slot cannot be read';
+				block: [ :aRowElement | aDebugger updateRowElement: aRowElement withVariableNode: aNode ] ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The variable error uses the status error foreground';
+				// #valueLabelId;
+				value: [ :aLabel | 
+						{aLabel text asString.
+							self resolvedTextForegroundOf: aLabel children first} ]
+					equals: {aNode errorMessage.
+							aTheme status errorTextForeground blocResolveColorForTheme: aTheme} ].
+	^ aScripter
+]
+
+{ #category : #debugger }
+GtThemeExamples >> debuggingStackSignalTextPaintsWithTheme: aTheme [
+	| aSignal aView aContainer aLabel aVariable aRemoteText aDefaultTheme aRemoteForeground |
+	aSignal := GtDebuggerStackElementOnUpdateSessionSignal new.
+	aView := aSignal gtDebuggingSessionStackFor: GtPhlowView empty.
+	aContainer := (aView itemStencil value: nil)
+			theme: aTheme;
+			background: aTheme default contentBackground.
+	aVariable := thisContext gtVariables
+			detect: [ :each | each name asString = 'aTheme' ].
+	aView itemDataBinder
+		value: aContainer
+		value: aVariable
+		value: nil.
+	aLabel := aContainer content.
+	self
+		assert: (self resolvedTextForegroundOf: aLabel)
+		equals: (aTheme label metadataTextForeground blocResolveColorForTheme: aTheme).
+	aDefaultTheme := BlTheme default.
+	aRemoteText := aView itemText cull: aVariable cull: 1.
+	aRemoteForeground := (aRemoteText attributesAt: 1)
+			detect: [ :each | each isKindOf: BlTextForegroundAttribute ].
+	self
+		assert: aRemoteForeground asGtRemotePhlowTextAttribute color asColor
+		equals: (aDefaultTheme label metadataTextForeground
+				blocResolveColorForTheme: aDefaultTheme).
+	^ aLabel
 ]
 
 { #category : #private }
@@ -2909,6 +3223,38 @@ GtThemeExamples >> scripterSourceReferenceColorsWithTheme: aTheme [
 								aSearchDecoration thickness.
 								aTheme editor sourceReferenceHighlight rawColor}.
 							false} ].
+	^ aScripter
+]
+
+{ #category : #debugger }
+GtThemeExamples >> stackDebuggerPanePaintsWithTheme: aTheme [
+	| aDebugger aBytecodeDebugger aScripter aBorder |
+	aDebugger := GtStackDebuggerElement new.
+	aBytecodeDebugger := GtBytecodeDebugger new.
+	aScripter := BlScripter new
+			element: (BrHorizontalPane new
+					theme: aTheme;
+					background: aTheme default contentBackground;
+					matchParent;
+					addChildren: {aDebugger.
+							aBytecodeDebugger}).
+	aBorder := aTheme default subtleBorderColor blocResolveColorForTheme: aTheme.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Both debugger layouts use subtle pane borders';
+				value: [ :aRoot | 
+						| thePanes |
+						thePanes := {aDebugger stackPane.
+								aDebugger codePane.
+								aDebugger detailsPane.
+								aBytecodeDebugger stackPane.
+								aBytecodeDebugger codePane.
+								aBytecodeDebugger bytecodesPane.
+								aBytecodeDebugger detailsPane}.
+						thePanes
+							collect: [ :each | each border paint color blocResolveColorForTheme: each theme ] ]
+					equals: (Array new: 7 withAll: aBorder) ].
 	^ aScripter
 ]
 

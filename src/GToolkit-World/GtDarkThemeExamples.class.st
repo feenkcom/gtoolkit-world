@@ -132,6 +132,69 @@ GtDarkThemeExamples >> customizedThemeableColorsAfterThemeModified [
 	^ aTheme
 ]
 
+{ #category : #'examples - debugger' }
+GtDarkThemeExamples >> debuggerBreakpointMenuColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerBreakpointMenuColorsWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #'examples - debugger' }
+GtDarkThemeExamples >> debuggerDetailsPaneColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerDetailsPaneColorsWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #'examples - debugger' }
+GtDarkThemeExamples >> debuggerExecutionButtonColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerExecutionButtonColorsWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #debugger }
+GtDarkThemeExamples >> debuggerObjectStateComparisonPaints [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerObjectStateComparisonPaintsWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #'examples - debugger' }
+GtDarkThemeExamples >> debuggerProgramCounterHighlight [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerProgramCounterHighlightWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #debugger }
+GtDarkThemeExamples >> debuggerRedirectInputPaints [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerRedirectInputPaintsWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #'examples - debugger' }
+GtDarkThemeExamples >> debuggerStackNavigation [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerStackNavigationWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #'examples - debugger' }
+GtDarkThemeExamples >> debuggerVariableErrorColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerVariableErrorColorsWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #debugger }
+GtDarkThemeExamples >> debuggingStackSignalTextPaints [
+	<gtExample>
+	<return: #BrLabel>
+	^ self debuggingStackSignalTextPaintsWithTheme: BrGlamorousDarkTheme new
+]
+
 { #category : #examples }
 GtDarkThemeExamples >> derivedThemeableColors [
 	<gtExample>
@@ -769,6 +832,13 @@ GtDarkThemeExamples >> spaceRootBackgroundFollowsTheme [
 	aSpace theme: darkTheme.
 	self assert: rootColor value equals: Color white.
 	^ aSpace
+]
+
+{ #category : #debugger }
+GtDarkThemeExamples >> stackDebuggerPanePaints [
+	<gtExample>
+	<return: #BlScripter>
+	^ self stackDebuggerPanePaintsWithTheme: BrGlamorousDarkTheme new
 ]
 
 { #category : #examples }
