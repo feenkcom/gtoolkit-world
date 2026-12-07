@@ -2701,17 +2701,18 @@ GtThemeExamples >> worldCoderWithTheme: aTheme [
 				@ [ :aLabel | aLabel text asString = 'Magnitude' ];
 				value: [ :aLabel | self resolvedTextForegroundOf: aLabel ]
 					equals: (aTheme editor defaultTextForeground blocResolveColorForTheme: aTheme) ].
-	#('filter--name-1' 'filter--add')
-		do: [ :anId | 
+	{'filter--name-1' -> aTheme button fadedBackgroundColor.
+		'filter--add' -> aTheme status neutralBackgroundColor}
+		do: [ :anExpectation | 
 			aScripter
 				checkStep: [ :aStep | 
 					aStep
-						label: 'Check the Coder filter background';
+						label: 'Check the Coder filter background for ' , anExpectation key;
 						// GtFilterItemsElement;
 						// BlElement;
-						@ [ :anElement | anElement id asString includesSubstring: anId ];
+						@ [ :anElement | anElement id asString includesSubstring: anExpectation key ];
 						value: [ :anElement | anElement background paint color blocResolveColorForTheme: anElement theme ]
-							equals: (aTheme status neutralBackgroundColor blocResolveColorForTheme: aTheme) ] ].
+							equals: (anExpectation value blocResolveColorForTheme: aTheme) ] ].
 	aScripter
 		checkStep: [ :aStep | 
 			aStep
