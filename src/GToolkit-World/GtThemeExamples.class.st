@@ -2375,10 +2375,8 @@ GtThemeExamples >> messageExampleErrorLinkColorsWithTheme: aTheme [
 
 { #category : #examples }
 GtThemeExamples >> messageLinkColorsWithTheme: aTheme [
-	| editor missingFile source scripter |
-	missingFile := FileLocator temp / UUID new asString.
-	source := '[External link](https://example.com) [Missing file](file://'
-			, missingFile fullName , ') `Point`'.
+	| editor source scripter |
+	source := '[External link](https://example.com) [Missing file](file://someUnknownFile' , ') `Point`'.
 	editor := BrEditor new
 			aptitude: BrGlamorousRegularEditorAptitude;
 			beReadOnlyWithSelection;
