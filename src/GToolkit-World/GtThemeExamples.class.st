@@ -7,6 +7,247 @@ Class {
 	#category : #'GToolkit-World-Examples'
 }
 
+{ #category : #examples }
+GtThemeExamples >> acpInterfaceColorsWithTheme: aTheme [
+	| aSession anAssistant aConfiguration aReport aReportElement aPane aScripter aMetadataColor |
+	aSession := GtLACPExamples new session.
+	aSession prompt: 'Show a working conversation'.
+	anAssistant := aSession currentTurn assistantMessage asElement.
+	aConfiguration := GtLACPSessionConfigurationElement new
+			configOptions: GtLACPSessionConfigurationExamples new codexOptions;
+			yourself.
+	aReport := GtLACPToolCallExamples new bashCodeAndOutput.
+	aReportElement := (aReport gtCodeAndOutputFor: GtPhlowView empty) asElement.
+	aPane := BrVerticalPane new
+			matchParent;
+			theme: aTheme;
+			background: aTheme default contentBackground;
+			addChild: anAssistant;
+			addChild: aConfiguration;
+			addChild: aReportElement as: #bashReport;
+			yourself.
+	aScripter := BlScripter new
+			extent: 760 @ 620;
+			element: aPane.
+	aScripter
+		mouseMoveOverStep: [ :aStep | 
+			aStep
+				label: 'Hover over the ACP assistant message';
+				// GtLACPAssistantMessageElement ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the ACP message hover shadow';
+				// GtLACPAssistantMessageElement;
+				value: [ :aMessage | 
+						| aShadow |
+						aShadow := aMessage effect.
+						{aShadow class.
+							aShadow color class.
+							aShadow color blocResolveColorForTheme: aMessage theme} ]
+					equals: {BrGlamorousShadowEffect.
+							BlThemeableColor.
+							aTheme default defaultShadowColor blocResolveColorForTheme: aTheme} ].
+	aMetadataColor := aTheme label metadataTextForeground
+			blocResolveColorForTheme: aTheme.
+	#(#'acp-work-indicator' #'acp-timestamp')
+		do: [ :anId | 
+			aScripter
+				checkStep: [ :aStep | 
+					aStep
+						label: 'Check ACP message metadata';
+						id: anId;
+						// BlTextElement;
+						value: [ :aLabel | self resolvedTextForegroundOf: aLabel ]
+							equals: aMetadataColor ] ].
+	self
+		assertLabels: #('Model:' 'Reasoning effort:')
+		foreground: aMetadataColor
+		in: aScripter.
+	aScripter doStep: [ :aStep | aStep block: [ aConfiguration expand ] ].
+	self
+		assertLabels: #('Reasoning Effort:' 'Approval Preset:')
+		foreground: aMetadataColor
+		in: aScripter.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the shell report surfaces';
+				value: [ :aRoot | 
+						| aShell |
+						aShell := aRoot childNamed: #bashReport.
+						{aShell} , aShell children asArray
+							collect: [ :anElement | anElement background paint color blocResolveColorForTheme: anElement theme ] ]
+					equals: {aTheme default backdropBackground rawColor.
+							aTheme default contentBackground rawColor.
+							aTheme default contentBackground rawColor} ].
+	^ aScripter
+]
+
+{ #category : #examples }
+GtThemeExamples >> acpSessionBadgeColorsWithTheme: aTheme [
+	| cases aContext aRequest aPane aScripter anAttentionAccent |
+	cases := {{#ready.
+				GtLACPExamples new session.
+				aTheme status successBackgroundColor.
+				false}.
+			{#prompting.
+				GtLACPExamples new session
+					prompt: 'Show the running session';
+					yourself.
+				aTheme status activityBackgroundColor.
+				false}.
+			{#failed.
+				GtLACPExamples new session
+					state: GtLACPSessionFailedState new;
+					yourself.
+				aTheme status errorBackgroundColor.
+				false}.
+			{#disconnected.
+				GtLACPExamples new session
+					state: GtLACPSessionDisconnectedState new;
+					yourself.
+				aTheme status failureBackgroundColor.
+				true}}.
+	aContext := GtLACPAttentionExamples new questionContext.
+	aRequest := aContext at: 'request'.
+	anAttentionAccent := aTheme status notificationBadgeBackground rawColor.
+	cases := cases
+			, {{#inputNeeded.
+						aContext at: 'session'.
+						aTheme status notificationBadgeBackground.
+						false}}.
+	aPane := BrVerticalPane new
+			matchParent;
+			theme: aTheme;
+			background: aTheme default contentBackground;
+			cellSpacing: 8;
+			yourself.
+	cases
+		do: [ :aCase | 
+			aPane
+				addChild: (GtLACPSessionStateElement new
+						session: aCase second;
+						yourself)
+				as: aCase first ].
+	aPane
+		addChild: (GtLACPInputNeededElement new
+				forRequest: aRequest;
+				yourself)
+		as: #attention.
+	aPane addChild: aRequest inputNotification asElement as: #notification.
+	aScripter := BlScripter new
+			extent: 440 @ 260;
+			element: aPane.
+	cases
+		do: [ :aCase | 
+			| anAccent aBackground aForeground |
+			anAccent := aCase third blocResolveColorForTheme: aTheme.
+			aBackground := aCase fourth
+					ifTrue: [ Color transparent ]
+					ifFalse: [ anAccent ].
+			aForeground := aTheme label defaultTextForeground
+					blocResolveColorForTheme: aTheme.
+			aScripter
+				checkStep: [ :aStep | 
+					aStep
+						label: 'Check the ACP ' , aCase first asString , ' badge';
+						value: [ :aRoot | 
+								| aMarker aGlyph |
+								aMarker := (aRoot childNamed: aCase first)
+										childNamed: #'acp-session-state-marker'.
+								aGlyph := (aMarker query // BlTextElement) anyOne.
+								{aMarker background isTransparent
+										ifTrue: [ Color transparent ]
+										ifFalse: [ aMarker background paint color blocResolveColorForTheme: aMarker theme ].
+									aMarker border paint color blocResolveColorForTheme: aMarker theme.
+									self resolvedTextForegroundOf: aGlyph} ]
+							equals: {aBackground.
+									anAccent.
+									aForeground} ] ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the ACP attention badge';
+				value: [ :aRoot | 
+						| aMarker aGlyph |
+						aMarker := (aRoot childNamed: #attention) children first.
+						aGlyph := (aMarker query // BlTextElement) anyOne.
+						{aMarker background paint color blocResolveColorForTheme: aMarker theme.
+							aMarker border paint color blocResolveColorForTheme: aMarker theme.
+							self resolvedTextForegroundOf: aGlyph} ]
+					equals: {anAttentionAccent.
+							anAttentionAccent.
+							anAttentionAccent contrastingBlackAndWhiteColor} ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the ACP attention notification';
+				value: [ :aRoot | 
+						| aBorder |
+						aBorder := (aRoot childNamed: #notification) borderElement borderElement.
+						{aBorder background paint color blocResolveColorForTheme: aBorder theme.
+							aBorder border paint color blocResolveColorForTheme: aBorder theme} ]
+					equals: {anAttentionAccent alpha: 0.15.
+							anAttentionAccent} ].
+	^ aScripter
+]
+
+{ #category : #examples }
+GtThemeExamples >> acpWorkGraphColorsWithTheme: aTheme [
+	| graph graphElement scripter palette aForm |
+	graph := GtLACPWorkGraphExamples new nestedLanesAndReturns.
+	graphElement := graph asElement.
+	graphElement
+		theme: aTheme;
+		background: aTheme default contentBackground.
+	scripter := BlScripter new
+			extent: 1300 @ 700;
+			model: graph;
+			element: graphElement;
+			yourself.
+	scripter pulseUntilReady.
+	palette := aTheme default distinctTenStrongColors.
+	aForm := scripter root exportAsForm.
+	scripter
+		checkStep: [ :step | 
+			step
+				label: 'Draw the caller and agent lanes with the theme colors';
+				id: #'acp-work-graph-row-2';
+				value: [ :rowElement | 
+						{rowElement row graph callerLane.
+							rowElement row lane}
+							with: {aTheme status neutralBorderColor.
+									palette first}
+							collect: [ :lane :paint | 
+								| aPixel aColor |
+								aPixel := (rowElement localPointToGlobal: lane x @ 8) rounded.
+								aColor := paint blocResolveColorForTheme: aTheme.
+								((aForm colorAt: aPixel) diff: aColor) <= (2.0 / 255.0) ] ]
+					equals: #(true true) ].
+	scripter
+		checkStep: [ :step | 
+			step
+				label: 'Use the agent lane color for its connection';
+				id: #'acp-work-graph-row-1';
+				// #'acp-work-graph-connection';
+				value: [ :connection | connection border paint color blocResolveColorForTheme: connection theme ]
+					equals: (palette first blocResolveColorForTheme: aTheme) ].
+	scripter
+		checkStep: [ :step | 
+			step
+				label: 'Use the agent lane color for the tool marker';
+				id: #'acp-work-graph-row-4';
+				// #'acp-work-graph-marker';
+				value: [ :marker | 
+						{marker background paint color blocResolveColorForTheme: marker theme.
+							marker border paint color blocResolveColorForTheme: marker theme} ]
+					equals: ({palette second.
+							palette second}
+							collect: [ :paint | paint blocResolveColorForTheme: aTheme ]) ].
+	^ scripter
+]
+
 { #category : #asserting }
 GtThemeExamples >> assertBadgeColorsOf: aLabel in: aContainer [
 	| aTheme aGlyph aForeground |

@@ -5,6 +5,27 @@ Class {
 }
 
 { #category : #examples }
+GtDarkThemeExamples >> acpInterfaceColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self acpInterfaceColorsWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #examples }
+GtDarkThemeExamples >> acpSessionBadgeColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self acpSessionBadgeColorsWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #examples }
+GtDarkThemeExamples >> acpWorkGraphColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self acpWorkGraphColorsWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #examples }
 GtDarkThemeExamples >> baselinePackageExpanderBackground [
 	<gtExample>
 	<return: #BlScripter>
