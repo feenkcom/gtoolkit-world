@@ -39,6 +39,30 @@ Class >> gtAllReferencesFor: aView [
 ]
 
 { #category : #'*GToolkit-Extensions' }
+Class >> gtExamplesDependenciesFor: aView context: aPhlowContext [
+	<gtView>
+	<gtClassView>
+	self gtExamplesAll ifEmpty: [ ^ aView empty ].
+
+	^ aView forward
+		title: 'Examples map';
+		priority: 11;
+		object: [ 
+			| aCollection |
+			
+			"If it is an abstract class, collect examples of its subclasses."
+			aCollection := self isAbstract
+				ifTrue: [ (self allSubclasses reject: #isAbstract)
+					flatCollect: #gtExamplesAll ]
+				ifFalse: [ self gtExamplesAll ].
+				
+			aCollection := aCollection collect: #asCachedExampleWithResult.
+		
+			GtExampleGroup withAll: aCollection ];
+		view: #gtDependenciesFor:
+]
+
+{ #category : #'*GToolkit-Extensions' }
 Class >> gtExamplesFor: aView context: aPhlowContext [
 	<gtView>
 	<gtClassView>
@@ -72,30 +96,6 @@ Class >> gtExamplesFor: aView context: aPhlowContext [
 		actionStencil: [ :aBrTab | 
 			GtPharoCoderUIUtility newExamplesDropdownButtonForViewModel: anExampleViewModel ];
 		actionUpdateButtonTooltip: 'Update example list'
-]
-
-{ #category : #'*GToolkit-Extensions' }
-Class >> gtExamplesMapFor: aView context: aPhlowContext [
-	<gtView>
-	<gtClassView>
-	self gtExamplesAll ifEmpty: [ ^ aView empty ].
-
-	^ aView forward
-		title: 'Examples map';
-		priority: 11;
-		object: [ 
-			| aCollection |
-			
-			"If it is an abstract class, collect examples of its subclasses."
-			aCollection := self isAbstract
-				ifTrue: [ (self allSubclasses reject: #isAbstract)
-					flatCollect: #gtExamplesAll ]
-				ifFalse: [ self gtExamplesAll ].
-				
-			aCollection := aCollection collect: #asCachedExampleWithResult.
-		
-			GtExampleGroup withAll: aCollection ];
-		view: #gtMapFor:
 ]
 
 { #category : #'*GToolkit-Extensions' }

@@ -7,6 +7,247 @@ Class {
 	#category : #'GToolkit-World-Examples'
 }
 
+{ #category : #examples }
+GtThemeExamples >> acpInterfaceColorsWithTheme: aTheme [
+	| aSession anAssistant aConfiguration aReport aReportElement aPane aScripter aMetadataColor |
+	aSession := GtLACPExamples new session.
+	aSession prompt: 'Show a working conversation'.
+	anAssistant := aSession currentTurn assistantMessage asElement.
+	aConfiguration := GtLACPSessionConfigurationElement new
+			configOptions: GtLACPSessionConfigurationExamples new codexOptions;
+			yourself.
+	aReport := GtLACPToolCallExamples new bashCodeAndOutput.
+	aReportElement := (aReport gtCodeAndOutputFor: GtPhlowView empty) asElement.
+	aPane := BrVerticalPane new
+			matchParent;
+			theme: aTheme;
+			background: aTheme default contentBackground;
+			addChild: anAssistant;
+			addChild: aConfiguration;
+			addChild: aReportElement as: #bashReport;
+			yourself.
+	aScripter := BlScripter new
+			extent: 760 @ 620;
+			element: aPane.
+	aScripter
+		mouseMoveOverStep: [ :aStep | 
+			aStep
+				label: 'Hover over the ACP assistant message';
+				// GtLACPAssistantMessageElement ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the ACP message hover shadow';
+				// GtLACPAssistantMessageElement;
+				value: [ :aMessage | 
+						| aShadow |
+						aShadow := aMessage effect.
+						{aShadow class.
+							aShadow color class.
+							aShadow color blocResolveColorForTheme: aMessage theme} ]
+					equals: {BrGlamorousShadowEffect.
+							BlThemeableColor.
+							aTheme default defaultShadowColor blocResolveColorForTheme: aTheme} ].
+	aMetadataColor := aTheme label metadataTextForeground
+			blocResolveColorForTheme: aTheme.
+	#(#'acp-work-indicator' #'acp-timestamp')
+		do: [ :anId | 
+			aScripter
+				checkStep: [ :aStep | 
+					aStep
+						label: 'Check ACP message metadata';
+						id: anId;
+						// BlTextElement;
+						value: [ :aLabel | self resolvedTextForegroundOf: aLabel ]
+							equals: aMetadataColor ] ].
+	self
+		assertLabels: #('Model:' 'Reasoning effort:')
+		foreground: aMetadataColor
+		in: aScripter.
+	aScripter doStep: [ :aStep | aStep block: [ aConfiguration expand ] ].
+	self
+		assertLabels: #('Reasoning Effort:' 'Approval Preset:')
+		foreground: aMetadataColor
+		in: aScripter.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the shell report surfaces';
+				value: [ :aRoot | 
+						| aShell |
+						aShell := aRoot childNamed: #bashReport.
+						{aShell} , aShell children asArray
+							collect: [ :anElement | anElement background paint color blocResolveColorForTheme: anElement theme ] ]
+					equals: {aTheme default backdropBackground rawColor.
+							aTheme default contentBackground rawColor.
+							aTheme default contentBackground rawColor} ].
+	^ aScripter
+]
+
+{ #category : #examples }
+GtThemeExamples >> acpSessionBadgeColorsWithTheme: aTheme [
+	| cases aContext aRequest aPane aScripter anAttentionAccent |
+	cases := {{#ready.
+				GtLACPExamples new session.
+				aTheme status successBackgroundColor.
+				false}.
+			{#prompting.
+				GtLACPExamples new session
+					prompt: 'Show the running session';
+					yourself.
+				aTheme status activityBackgroundColor.
+				false}.
+			{#failed.
+				GtLACPExamples new session
+					state: GtLACPSessionFailedState new;
+					yourself.
+				aTheme status errorBackgroundColor.
+				false}.
+			{#disconnected.
+				GtLACPExamples new session
+					state: GtLACPSessionDisconnectedState new;
+					yourself.
+				aTheme status failureBackgroundColor.
+				true}}.
+	aContext := GtLACPAttentionExamples new questionContext.
+	aRequest := aContext at: 'request'.
+	anAttentionAccent := aTheme status notificationBadgeBackground rawColor.
+	cases := cases
+			, {{#inputNeeded.
+						aContext at: 'session'.
+						aTheme status notificationBadgeBackground.
+						false}}.
+	aPane := BrVerticalPane new
+			matchParent;
+			theme: aTheme;
+			background: aTheme default contentBackground;
+			cellSpacing: 8;
+			yourself.
+	cases
+		do: [ :aCase | 
+			aPane
+				addChild: (GtLACPSessionStateElement new
+						session: aCase second;
+						yourself)
+				as: aCase first ].
+	aPane
+		addChild: (GtLACPInputNeededElement new
+				forRequest: aRequest;
+				yourself)
+		as: #attention.
+	aPane addChild: aRequest inputNotification asElement as: #notification.
+	aScripter := BlScripter new
+			extent: 440 @ 260;
+			element: aPane.
+	cases
+		do: [ :aCase | 
+			| anAccent aBackground aForeground |
+			anAccent := aCase third blocResolveColorForTheme: aTheme.
+			aBackground := aCase fourth
+					ifTrue: [ Color transparent ]
+					ifFalse: [ anAccent ].
+			aForeground := aTheme label defaultTextForeground
+					blocResolveColorForTheme: aTheme.
+			aScripter
+				checkStep: [ :aStep | 
+					aStep
+						label: 'Check the ACP ' , aCase first asString , ' badge';
+						value: [ :aRoot | 
+								| aMarker aGlyph |
+								aMarker := (aRoot childNamed: aCase first)
+										childNamed: #'acp-session-state-marker'.
+								aGlyph := (aMarker query // BlTextElement) anyOne.
+								{aMarker background isTransparent
+										ifTrue: [ Color transparent ]
+										ifFalse: [ aMarker background paint color blocResolveColorForTheme: aMarker theme ].
+									aMarker border paint color blocResolveColorForTheme: aMarker theme.
+									self resolvedTextForegroundOf: aGlyph} ]
+							equals: {aBackground.
+									anAccent.
+									aForeground} ] ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the ACP attention badge';
+				value: [ :aRoot | 
+						| aMarker aGlyph |
+						aMarker := (aRoot childNamed: #attention) children first.
+						aGlyph := (aMarker query // BlTextElement) anyOne.
+						{aMarker background paint color blocResolveColorForTheme: aMarker theme.
+							aMarker border paint color blocResolveColorForTheme: aMarker theme.
+							self resolvedTextForegroundOf: aGlyph} ]
+					equals: {anAttentionAccent.
+							anAttentionAccent.
+							anAttentionAccent contrastingBlackAndWhiteColor} ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the ACP attention notification';
+				value: [ :aRoot | 
+						| aBorder |
+						aBorder := (aRoot childNamed: #notification) borderElement borderElement.
+						{aBorder background paint color blocResolveColorForTheme: aBorder theme.
+							aBorder border paint color blocResolveColorForTheme: aBorder theme} ]
+					equals: {anAttentionAccent alpha: 0.15.
+							anAttentionAccent} ].
+	^ aScripter
+]
+
+{ #category : #examples }
+GtThemeExamples >> acpWorkGraphColorsWithTheme: aTheme [
+	| graph graphElement scripter palette aForm |
+	graph := GtLACPWorkGraphExamples new nestedLanesAndReturns.
+	graphElement := graph asElement.
+	graphElement
+		theme: aTheme;
+		background: aTheme default contentBackground.
+	scripter := BlScripter new
+			extent: 1300 @ 700;
+			model: graph;
+			element: graphElement;
+			yourself.
+	scripter pulseUntilReady.
+	palette := aTheme default distinctTenStrongColors.
+	aForm := scripter root exportAsForm.
+	scripter
+		checkStep: [ :step | 
+			step
+				label: 'Draw the caller and agent lanes with the theme colors';
+				id: #'acp-work-graph-row-2';
+				value: [ :rowElement | 
+						{rowElement row graph callerLane.
+							rowElement row lane}
+							with: {aTheme status neutralBorderColor.
+									palette first}
+							collect: [ :lane :paint | 
+								| aPixel aColor |
+								aPixel := (rowElement localPointToGlobal: lane x @ 8) rounded.
+								aColor := paint blocResolveColorForTheme: aTheme.
+								((aForm colorAt: aPixel) diff: aColor) <= (2.0 / 255.0) ] ]
+					equals: #(true true) ].
+	scripter
+		checkStep: [ :step | 
+			step
+				label: 'Use the agent lane color for its connection';
+				id: #'acp-work-graph-row-1';
+				// #'acp-work-graph-connection';
+				value: [ :connection | connection border paint color blocResolveColorForTheme: connection theme ]
+					equals: (palette first blocResolveColorForTheme: aTheme) ].
+	scripter
+		checkStep: [ :step | 
+			step
+				label: 'Use the agent lane color for the tool marker';
+				id: #'acp-work-graph-row-4';
+				// #'acp-work-graph-marker';
+				value: [ :marker | 
+						{marker background paint color blocResolveColorForTheme: marker theme.
+							marker border paint color blocResolveColorForTheme: marker theme} ]
+					equals: ({palette second.
+							palette second}
+							collect: [ :paint | paint blocResolveColorForTheme: aTheme ]) ].
+	^ scripter
+]
+
 { #category : #asserting }
 GtThemeExamples >> assertBadgeColorsOf: aLabel in: aContainer [
 	| aTheme aGlyph aForeground |
@@ -831,6 +1072,54 @@ GtThemeExamples >> assertLepiterTreePagerConfigurationColorsIn: aScripter [
 ]
 
 { #category : #asserting }
+GtThemeExamples >> assertLink: aLabel defaultPaint: aDefaultPaint hoveredPaint: aHoveredPaint hasIcon: hasIcon in: aScripter [
+	| aTarget aHoverStep |
+	aTarget := [ :aStep | 
+		aStep
+			// BrButton;
+			@ [ :aButton | aButton label asString = aLabel ] ].
+	self
+		assertLink: aLabel
+		target: aTarget
+		paint: aDefaultPaint
+		hasIcon: hasIcon
+		in: aScripter.
+	aHoverStep := aScripter mouseMoveOver.
+	aTarget value: aHoverStep.
+	aHoverStep play.
+	self
+		assertLink: aLabel
+		target: aTarget
+		paint: aHoveredPaint
+		hasIcon: hasIcon
+		in: aScripter
+]
+
+{ #category : #asserting }
+GtThemeExamples >> assertLink: aLabel target: aTarget paint: anExpectedPaint hasIcon: hasIcon in: aScripter [
+	| anExpectedColor |
+	anExpectedColor := anExpectedPaint
+			blocResolveColorForTheme: aScripter element theme.
+	aScripter
+		checkStep: [ :aStep | 
+			aTarget value: aStep.
+			aStep
+				label: 'Check the foreground of ' , aLabel;
+				// #label;
+				value: [ :aLabelElement | self resolvedTextForegroundOf: aLabelElement ]
+					equals: anExpectedColor ].
+	hasIcon
+		ifTrue: [ aScripter
+				checkStep: [ :aStep | 
+					aTarget value: aStep.
+					aStep
+						label: 'Check the icon fill of ' , aLabel;
+						// #icon;
+						value: [ :anIcon | anIcon background paint color blocResolveColorForTheme: anIcon theme ]
+							equals: anExpectedColor ] ]
+]
+
+{ #category : #asserting }
 GtThemeExamples >> assertNotificationCardColorsIn: aScripter [
 	| aCard aTheme aBackground aBorder |
 	aCard := (aScripter root query // GtNotificationBorderElement) anyOne.
@@ -845,6 +1134,53 @@ GtThemeExamples >> assertNotificationCardColorsIn: aScripter [
 	self
 		assert: (aBorder blocResolveColorForTheme: aTheme)
 		equals: aTheme default subtleBorderColor rawColor
+]
+
+{ #category : #asserting }
+GtThemeExamples >> assertNotificationDismissIconColorIn: aList [
+	| aDebugNotification aButton anIcon aForeground |
+	aDebugNotification := (aList query // GtNotificationDebugSessionElement) anyOne.
+	aButton := aDebugNotification borderElement childNamed: #closeButton.
+	anIcon := aButton childNamed: #icon.
+	self assert: (anIcon geometry isKindOf: BlSvgPath).
+	aForeground := anIcon background paint color.
+	self
+		assert: (aForeground blocResolveColorForTheme: anIcon theme)
+		equals: aButton theme button defaultTextForeground rawColor
+]
+
+{ #category : #asserting }
+GtThemeExamples >> assertNotificationProgressColorsIn: aList [
+	| progressElements |
+	progressElements := (aList query // BrProgress) all.
+	self assert: progressElements size equals: 6.
+	progressElements
+		do: [ :aProgress | 
+			| aTheme aLabel anAptitude aTrack aFill aBorder |
+			aTheme := aProgress theme.
+			aLabel := aProgress childNamed: #label.
+			self
+				assert: (self resolvedTextForegroundOf: aLabel)
+				equals: aTheme label defaultTextForeground rawColor.
+			anAptitude := aProgress aptitude looks
+					detect: [ :each | each isKindOf: BrGlamorousProgressBarAptitude ].
+			anAptitude updateContainerBackground.
+			aTrack := anAptitude container background paint.
+			self
+				assert: (aTrack stops allSatisfy: [ :each | each value isKindOf: BlThemeableColor ]).
+			self
+				assert: (aTrack stops collect: [ :each | each value rawColor ])
+				equals: {aTheme button defaultBackground rawColor.
+						aTheme button defaultBorderColor rawColor.
+						aTheme button defaultBackground rawColor}.
+			aFill := anAptitude bar background paint color.
+			aBorder := anAptitude container border paint color.
+			self
+				assert: (aFill blocResolveColorForTheme: aTheme)
+				equals: aTheme button defaultTextColor rawColor.
+			self
+				assert: (aBorder blocResolveColorForTheme: aTheme)
+				equals: aTheme button defaultBorderColor rawColor ]
 ]
 
 { #category : #'asserting - theme' }
@@ -1160,7 +1496,342 @@ GtThemeExamples >> behaviorDefinitionSlotBackgroundWithTheme: aTheme [
 
 { #category : #assertions }
 GtThemeExamples >> constantColorRoles [
-	^ #(#(default #(appBackground contentBackground backdropBackground backdropEmphasisBackground navigationBackground defaultShadowColor focusedShadowColor primaryBorderColor strongBorderColor newsBackgroundColor subtleBorderColor expandCollapseTriangleBackgroundColor shadowColor)) #(header #(defaultBackgroundColor textMarkupColor disabledTextColor defaultTextColor secondaryBackgroundColor)) #(button #(disabledBackgroundColor defaultBackground disabledTextColor pressedBorderColor defaultBorderColor defaultTextColor hoveredBorderColor pressedTextColor hoveredTextColor textHighlightColor fadedBackgroundColor focusedFadedBackgroundColor disabledBorderColor)) #(editor #(pharoDeclaredVariableForeground pharoUndeclaredVariableForeground pharoSelfVariableForeground pharoSuperVariableForeground pharoThisContextVariableForeground pharoPragmaForeground pharoReturnArrowForeground pharoStringLiteralForeground pharoSymbolLiteralForeground pharoNumberLiteralForeground pharoNilLiteralForeground pharoBooleanLiteralForeground pharoCharacterLiteralForeground pharoCommentForeground pharoErrorTokenForeground enabledBreakpointForeground enabledBreakpointBackground disabledBreakpointForeground disabledBreakpointBackground borderColor focusedBorderColor focusedReadOnlyTextForeground completionPreviewBackground occurrenceHighlight sourceReferenceHighlight)) #(item #(selectedColor deselectedColor hoveredColor defaultColor focusedBorderColor pressedColor)) #(status #(successBackgroundColor successBorderColor neutralBackgroundColor incompleteBackgroundColor neutralBorderColor errorBorderColor errorBackgroundColor failureBorderColor paleErrorBackgroundColor notExecutedBackgroundColor failureBackgroundColor changesBackgroundColor errorTextForeground successTextForeground)) #(link #(color errorColor hoveredColor hoveredErrorColor)) #(markup #(foreground background codeFenceForeground)) #(columnedList #(headerBackgroundColor sortableHeaderHoveredBackgroundColor)) #(diffElement #(deletedLineBackgroundColor deletedTextBackgroundColor addedLineBackgroundColor addedTextBackgroundColor unchangedSideBackgroundColor connectorBackgroundColor borderColor editorBorderColor editorBackgroundColor selectedBorderColor labelForegroundColor)))
+	^ #(#(default #(appBackground contentBackground backdropBackground backdropEmphasisBackground navigationBackground defaultShadowColor focusedShadowColor primaryBorderColor strongBorderColor newsBackgroundColor subtleBorderColor expandCollapseTriangleBackgroundColor shadowColor)) #(header #(defaultBackgroundColor textMarkupColor disabledTextColor defaultTextColor secondaryBackgroundColor)) #(button #(disabledBackgroundColor defaultBackground disabledTextColor pressedBorderColor defaultBorderColor defaultTextColor hoveredBorderColor pressedTextColor hoveredTextColor textHighlightColor fadedBackgroundColor focusedFadedBackgroundColor disabledBorderColor)) #(editor #(pharoDeclaredVariableForeground pharoUndeclaredVariableForeground pharoSelfVariableForeground pharoSuperVariableForeground pharoThisContextVariableForeground pharoPragmaForeground pharoReturnArrowForeground pharoStringLiteralForeground pharoSymbolLiteralForeground pharoNumberLiteralForeground pharoNilLiteralForeground pharoBooleanLiteralForeground pharoCharacterLiteralForeground pharoCommentForeground pharoErrorTokenForeground enabledBreakpointForeground enabledBreakpointBackground disabledBreakpointForeground disabledBreakpointBackground borderColor focusedBorderColor focusedReadOnlyTextForeground completionPreviewBackground occurrenceHighlight sourceReferenceHighlight programCounterHighlight)) #(item #(selectedColor deselectedColor hoveredColor defaultColor focusedBorderColor pressedColor)) #(status #(successBackgroundColor successBorderColor neutralBackgroundColor incompleteBackgroundColor neutralBorderColor errorBorderColor errorBackgroundColor failureBorderColor paleErrorBackgroundColor notExecutedBackgroundColor failureBackgroundColor changesBackgroundColor errorTextForeground successTextForeground)) #(link #(color errorColor hoveredColor hoveredErrorColor)) #(markup #(foreground background codeFenceForeground)) #(columnedList #(headerBackgroundColor sortableHeaderHoveredBackgroundColor)) #(diffElement #(deletedLineBackgroundColor deletedTextBackgroundColor addedLineBackgroundColor addedTextBackgroundColor unchangedSideBackgroundColor connectorBackgroundColor borderColor editorBorderColor editorBackgroundColor selectedBorderColor labelForegroundColor)))
+]
+
+{ #category : #examples }
+GtThemeExamples >> credentialInputBordersWithTheme: aTheme [
+	| aScripter |
+	aScripter := BlScripter new extent: 520 @ 160.
+	aScripter root
+		theme: aTheme;
+		background: aTheme default contentBackground.
+	aScripter
+		element: GtNotificationIcebergCredentialsExamples new basicPlaintextCredentialsElement.
+	#(#usernameInput #passwordInput)
+		do: [ :anId | 
+			aScripter
+				checkStep: [ :aStep | 
+					aStep
+						label: 'Credential input uses the subtle border color';
+						id: anId;
+						value: [ :anInput | anInput border paint color blocResolveColorForTheme: anInput theme ]
+							equals: aTheme default subtleBorderColor rawColor ] ].
+	^ aScripter
+]
+
+{ #category : #'examples - debugger' }
+GtThemeExamples >> debuggerBreakpointMenuColorsWithTheme: aTheme [
+	| aBreakpoint aMenu aScripter |
+	aBreakpoint := Breakpoint basicNew
+			once: true;
+			enabled: true.
+	aMenu := GtDebuggerBreakpointMenu on: aBreakpoint coderModel: nil.
+	aScripter := BlScripter new
+			element: (BrFrame new
+					matchParent;
+					addChild: aMenu;
+					theme: aTheme).
+	aScripter mouseMoveOver
+		// BrButton;
+		play.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The breakpoint marker uses the themed hover background';
+				// BrButton;
+				value: [ :aButton | aButton background paint color blocResolveColorForTheme: aButton theme ]
+					equals: (aTheme button hoveredFadedBackgroundColor blocResolveColorForTheme: aTheme) ].
+	aScripter mouseDown play.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The breakpoint marker uses the themed pressed background';
+				// BrButton;
+				value: [ :aButton | aButton background paint color blocResolveColorForTheme: aButton theme ]
+					equals: (aTheme button pressedFadedBackgroundColor blocResolveColorForTheme: aTheme) ].
+	aScripter mouseMove
+		to: 80 @ 50;
+		play.
+	aScripter mouseUp play.
+	aScripter mouseMoveOver
+		// BrButton;
+		play.
+	^ aScripter
+]
+
+{ #category : #'examples - debugger' }
+GtThemeExamples >> debuggerDetailsPaneColorsWithTheme: aTheme [
+	| aScripter |
+	aScripter := self debuggerLongMethodScripterWithTheme: aTheme.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The debugger details pane uses the content background';
+				// #detailsPane;
+				// #'phlow-composite--tab-group';
+				value: [ :aTabGroup | aTabGroup background paint color blocResolveColorForTheme: aTabGroup theme ]
+					equals: (aTheme default contentBackground blocResolveColorForTheme: aTheme) ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The variables group header uses the metadata foreground';
+				// #detailsPane;
+				// BrLabel;
+				@ [ :aLabel | aLabel text asString = 'implicit' ];
+				value: [ :aLabel | self resolvedTextForegroundOf: aLabel children first ]
+					equals: (aTheme label metadataTextForeground blocResolveColorForTheme: aTheme) ].
+	^ aScripter
+]
+
+{ #category : #'examples - debugger' }
+GtThemeExamples >> debuggerExecutionButtonColorsWithTheme: aTheme [
+	| aScripter |
+	aScripter := self debuggerLongMethodScripterWithTheme: aTheme.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Step Over uses the enabled button background';
+				// GtMoldableDebuggerToolbarElementId;
+				// #stepOver;
+				value: [ :aButton | 
+						{aButton debuggingAction canBeDirectlyRun.
+							aButton background paint color blocResolveColorForTheme: aButton theme} ]
+					equals: {true.
+							aTheme button defaultBackground blocResolveColorForTheme: aTheme} ].
+	^ aScripter
+]
+
+{ #category : #'examples - debugger' }
+GtThemeExamples >> debuggerLongMethodScripterWithTheme: aTheme [
+	| aScripter |
+	aScripter := GtScripterDebuggerExamples new scripterStepOverInALongMethod.
+	aScripter element theme: aTheme.
+	aScripter root theme: aTheme.
+	aScripter pulse.
+	^ aScripter
+]
+
+{ #category : #debugger }
+GtThemeExamples >> debuggerObjectStateComparisonPaintsWithTheme: aTheme [
+	| aPane aScripter aForeground aBorder |
+	aPane := (GtDebuggerDiffObjectStateComparisonStencil new
+			fromValue: 1;
+			toValue: 2;
+			create)
+			theme: aTheme;
+			background: aTheme default contentBackground.
+	aScripter := BlScripter new element: aPane.
+	aForeground := aTheme label defaultTextForeground
+			blocResolveColorForTheme: aTheme.
+	aBorder := aTheme default subtleBorderColor blocResolveColorForTheme: aTheme.
+	self
+		assertLabels: #('From: 1' 'To: 2')
+		foreground: aForeground
+		in: aScripter.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The comparison panes use the subtle border color';
+				value: [ :aComparison | 
+						| aStatePanes |
+						aStatePanes := aComparison children second children first children first
+								children.
+						aStatePanes asArray
+							collect: [ :each | each border paint color blocResolveColorForTheme: each theme ] ]
+					equals: {aBorder.
+							aBorder} ].
+	^ aScripter
+]
+
+{ #category : #'examples - debugger' }
+GtThemeExamples >> debuggerProgramCounterHighlightWithTheme: aTheme [
+	| aScripter |
+	aScripter := self debuggerLongMethodScripterWithTheme: aTheme.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The running expression uses the program counter highlight';
+				// (GtExpandableContextMethodCoderId indexed: 1);
+				// GtSourceCoderEditorId;
+				value: [ :anEditor | 
+						| aRange anAttribute |
+						aRange := anEditor textualCoderViewModel programCounterRange.
+						anAttribute := (anEditor text attributesAt: aRange first)
+								detect: [ :each | 
+									(each isKindOf: BlTextHighlightAttribute)
+										and: [ each id = GtSourceCoderViewModel debuggerTextHighlightId ] ].
+						anAttribute paint blocResolveColorForTheme: anEditor theme ]
+					equals: aTheme editor programCounterHighlight rawColor ].
+	^ aScripter
+]
+
+{ #category : #debugger }
+GtThemeExamples >> debuggerRedirectInputPaintsWithTheme: aTheme [
+	| aPane aScripter anEditor aBorder aFocusedBorder aForeground |
+	aPane := GtZnClientExceptionRetryElement new
+			theme: aTheme;
+			background: aTheme default contentBackground.
+	aScripter := BlScripter new element: aPane.
+	anEditor := (aPane query // BrEditor) result last.
+	aBorder := aTheme editor borderColor blocResolveColorForTheme: aTheme.
+	aFocusedBorder := aTheme editor focusedBorderColor
+			blocResolveColorForTheme: aTheme.
+	aForeground := aTheme label metadataTextForeground
+			blocResolveColorForTheme: aTheme.
+	self
+		assertLabels: {aPane editLabelText}
+		foreground: aForeground
+		in: aScripter.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The redirect count uses the editor border color';
+				// BrEditor;
+				@ [ :each | each == anEditor ];
+				value: [ :each | each border paint color blocResolveColorForTheme: each theme ]
+					equals: aBorder ].
+	aScripter mouseMoveOver
+		// BrEditor;
+		@ [ :each | each == anEditor ];
+		play.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Hover keeps the editor border color';
+				// BrEditor;
+				@ [ :each | each == anEditor ];
+				value: [ :each | each border paint color blocResolveColorForTheme: each theme ]
+					equals: aBorder ].
+	aScripter requestFocus
+		// BrEditor;
+		@ [ :each | each == anEditor ];
+		play.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Focus uses the focused editor border color';
+				// BrEditor;
+				@ [ :each | each == anEditor ];
+				value: [ :each | each border paint color blocResolveColorForTheme: each theme ]
+					equals: aFocusedBorder ].
+	^ aScripter
+]
+
+{ #category : #'examples - debugger' }
+GtThemeExamples >> debuggerStackNavigationWithTheme: aTheme [
+	| aScripter labelForeground isReceiverLabel |
+	aScripter := GtScripterDebuggerExamples new scripterOnALongMethod.
+	aScripter root theme: aTheme.
+	aScripter element theme: aTheme.
+	aScripter pulse.
+	labelForeground := [ :aLabel | 
+		self
+			resolvedTextForegroundOf: (aLabel children detect: [ :each | each isKindOf: BlAttributedTextElement ]) ].
+	isReceiverLabel := [ :aLabel | aLabel text asString = 'a GtPharoDummyOneObject' ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Sidebar and stack index use the navigation background';
+				// GtPharoStackElement;
+				value: [ :aStack | 
+						| aSidebar anIndex |
+						aSidebar := (aStack query // GtPhlowHorizontalSidebarElement) result first.
+						anIndex := aStack stackIndexList.
+						{aSidebar contentElement background paint color
+								blocResolveColorForTheme: aSidebar contentElement theme.
+							anIndex background paint color blocResolveColorForTheme: anIndex theme} ]
+					equals: {aTheme default navigationBackground rawColor.
+							aTheme default navigationBackground rawColor} ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Stack column title uses the metadata foreground';
+				// GtPharoStackElement;
+				value: [ :aStack | 
+						| aLabel |
+						aLabel := (aStack stackIndexList query // BrLabel) result
+								detect: [ :each | each text asString = 'Package' ].
+						labelForeground value: aLabel ]
+					equals: aTheme label metadataTextForeground rawColor ].
+	aScripter click
+		label: 'Open Receivers';
+		// GtPharoStackElement;
+		// BrTab;
+		@ [ :aTab | aTab label asString = 'Receivers' ];
+		play.
+	aScripter wait
+		forCondition: [ :aSpace | 
+				(aSpace root query // GtPharoStackElement // BrGroupedList // BrLabel) result
+					anySatisfy: isReceiverLabel ]
+			pulseDuring: 3 seconds;
+		play.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The receiver header uses the metadata foreground';
+				// GtPharoStackElement;
+				// BrGroupedList;
+				// BrLabel;
+				@ isReceiverLabel;
+				value: labelForeground equals: aTheme label metadataTextForeground rawColor ].
+	^ aScripter
+]
+
+{ #category : #'examples - debugger' }
+GtThemeExamples >> debuggerVariableErrorColorsWithTheme: aTheme [
+	| aDebugger aRow aNode aScripter |
+	aDebugger := GtPharoDebuggerElement new.
+	aRow := aDebugger createVariableRowElement theme: aTheme.
+	aNode := GtInspectorSlotNode
+			hostObject: Object new
+			slot: (GtPharoDummyOneObject slotNamed: #instA).
+	aScripter := BlScripter new element: aRow.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Bind a variable whose slot cannot be read';
+				block: [ :aRowElement | aDebugger updateRowElement: aRowElement withVariableNode: aNode ] ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The variable error uses the status error foreground';
+				// #valueLabelId;
+				value: [ :aLabel | 
+						{aLabel text asString.
+							self resolvedTextForegroundOf: aLabel children first} ]
+					equals: {aNode errorMessage.
+							aTheme status errorTextForeground blocResolveColorForTheme: aTheme} ].
+	^ aScripter
+]
+
+{ #category : #debugger }
+GtThemeExamples >> debuggingStackSignalTextPaintsWithTheme: aTheme [
+	| aSignal aView aContainer aLabel aVariable aRemoteText aDefaultTheme aRemoteForeground |
+	aSignal := GtDebuggerStackElementOnUpdateSessionSignal new.
+	aView := aSignal gtDebuggingSessionStackFor: GtPhlowView empty.
+	aContainer := (aView itemStencil value: nil)
+			theme: aTheme;
+			background: aTheme default contentBackground.
+	aVariable := thisContext gtVariables
+			detect: [ :each | each name asString = 'aTheme' ].
+	aView itemDataBinder
+		value: aContainer
+		value: aVariable
+		value: nil.
+	aLabel := aContainer content.
+	self
+		assert: (self resolvedTextForegroundOf: aLabel)
+		equals: (aTheme label metadataTextForeground blocResolveColorForTheme: aTheme).
+	aDefaultTheme := BlTheme default.
+	aRemoteText := aView itemText cull: aVariable cull: 1.
+	aRemoteForeground := (aRemoteText attributesAt: 1)
+			detect: [ :each | each isKindOf: BlTextForegroundAttribute ].
+	self
+		assert: aRemoteForeground asGtRemotePhlowTextAttribute color asColor
+		equals: (aDefaultTheme label metadataTextForeground
+				blocResolveColorForTheme: aDefaultTheme).
+	^ aLabel
 ]
 
 { #category : #private }
@@ -1664,6 +2335,193 @@ GtThemeExamples >> magritteValidationColorsWithTheme: aTheme [
 				value: [ :aCheckbox | aCheckbox background paint color blocResolveColorForTheme: aCheckbox theme ]
 					equals: aTheme button defaultBackground rawColor ].
 
+	^ aScripter
+]
+
+{ #category : #examples }
+GtThemeExamples >> messageCodeFontsWithTheme: aTheme [
+	| aCodeFont source aText resolveFont anEditor aScripter |
+	aCodeFont := (self editorCodeFontWithSize: 20 in: aTheme)
+			familyName: 'Inter';
+			yourself.
+	aTheme editor defaultCodeFont: aCodeFont.
+	source := String lf
+			join: #('`Point` {{gtExample:GtLMessageStylerExamples>>exampleAnnotationValue|label=#printString}}' '' '```text' 'Fenced example' '```' '' '| Column heading |' '| --- |' '| Cell |' '' '{{gtFileReference:path=font-example.txt}}').
+	aText := GtLMessageStyler new privateStyle: source asRopedText.
+	resolveFont := [ :aStyledText :anIndex :anEffectiveTheme | 
+		| aStyle |
+		aStyle := BlTextFontAndStyleBuilder new.
+		(aStyledText attributesAt: anIndex)
+			do: [ :anAttribute | anAttribute applyOnFontAndStyleBuilder: aStyle theme: anEffectiveTheme ].
+		{aStyle resolvedFontFamilyName.
+			aStyle resolvedFontSize value} ].
+	#('Fenced example' 'Column heading' 'font-example.txt')
+		do: [ :aMarker | 
+			self
+				assert: (resolveFont
+						value: aText
+						value: (source indexOfSubCollection: aMarker)
+						value: aTheme)
+				equals: {aCodeFont familyName.
+						20} ].
+	anEditor := BrEditor new
+			aptitude: BrGlamorousRegularEditorAptitude;
+			beReadOnlyWithSelection;
+			hExact: 800;
+			vFitContent;
+			theme: aTheme;
+			text: aText.
+	aScripter := BlScripter new element: anEditor.
+	#('Point' '(3@4)')
+		do: [ :aLabel | 
+			aScripter wait
+				forElementCondition: [ :anElement | 
+						(anElement query // BrButton) all
+							anySatisfy: [ :aButton | aButton label asString = aLabel and: [ aButton isEnabled ] ] ]
+					timeout: 5 seconds;
+				play.
+			aScripter
+				checkStep: [ :aStep | 
+					aStep
+						label: 'Use the editor theme code font for button ' , aLabel;
+						// BrButton;
+						@ [ :aButton | aButton label asString = aLabel ];
+						// #label;
+						value: [ :aLabelElement | 
+								resolveFont
+									value: aLabelElement text
+									value: 1
+									value: aLabelElement theme ]
+							equals: {aCodeFont familyName.
+									20} ] ].
+	^ aScripter
+]
+
+{ #category : #examples }
+GtThemeExamples >> messageExampleErrorLinkColorsWithTheme: aTheme [
+	| source text annotation styler attribute button pane scripter |
+	source := '{{gtExample:GtLMessageStylerExamples>>exampleAnnotationValue|label=#printString}}'.
+	text := source asRopedText.
+	styler := GtLMessageStyler new.
+	styler style: text.
+	text
+		clearAttributes: 1
+		to: text size
+		if: [ :each | true ].
+	(LeParser parseWithErrors: source)
+		withAllNodesDo: [ :node | (node isKindOf: LeExampleAnnotationNode) ifTrue: [ annotation := node ] ].
+	styler
+		styleButton: annotation
+		forValuable: [ Error signal: 'Example result unavailable' ]
+		defaultLabel: #printString
+		withTool: [ self error: 'An error link should inspect the error' ].
+	attribute := (text attributesAt: 1)
+			detect: [ :each | each isKindOf: GtButtonAttribute ].
+	button := attribute stencil build.
+	pane := BrVerticalPane new
+			theme: aTheme;
+			hExact: 400;
+			vFitContent;
+			addChild: button;
+			yourself.
+	scripter := BlScripter new element: pane.
+	scripter wait
+		// BrButton;
+		forElementCondition: [ :element | 
+				element isEnabled
+					and: [ element label asString includesSubstring: 'Example result unavailable' ] ]
+			timeout: 5 seconds;
+		play.
+	self
+		assertLink: 'Example result unavailable'
+		defaultPaint: aTheme link errorColor
+		hoveredPaint: aTheme link hoveredErrorColor
+		hasIcon: false
+		in: scripter.
+	^ scripter
+]
+
+{ #category : #examples }
+GtThemeExamples >> messageLinkColorsWithTheme: aTheme [
+	| editor source scripter |
+	source := '[External link](https://example.com) [Missing file](file://someUnknownFile' , ') `Point`'.
+	editor := BrEditor new
+			aptitude: BrGlamorousRegularEditorAptitude;
+			beReadOnlyWithSelection;
+			hExact: 800;
+			vFitContent;
+			theme: aTheme;
+			background: aTheme default contentBackground;
+			text: (GtLMessageStyler new privateStyle: source asRopedText).
+	scripter := BlScripter new element: editor.
+	self
+		assertLink: 'External link'
+		defaultPaint: aTheme link color
+		hoveredPaint: aTheme link hoveredColor
+		hasIcon: true
+		in: scripter.
+	self
+		assertLink: 'Missing file'
+		defaultPaint: aTheme link errorColor
+		hoveredPaint: aTheme link hoveredErrorColor
+		hasIcon: true
+		in: scripter.
+	self
+		assertLink: 'Point'
+		defaultPaint: aTheme link color
+		hoveredPaint: aTheme link hoveredColor
+		hasIcon: false
+		in: scripter.
+	^ scripter
+]
+
+{ #category : #examples }
+GtThemeExamples >> messageMarkupUnderlaysWithTheme: aTheme [
+	| source aText |
+	source := '`1 + 2`' , String lf , String lf , '```text' , String lf
+			, 'some text' , String lf , '```'.
+	aText := GtLMessageStyler new privateStyle: source asRopedText.
+	#('1 + 2' 'some text')
+		do: [ :aCode | 
+			| anUnderlay aStyleBuilder |
+			anUnderlay := (aText attributesAt: (source indexOfSubCollection: aCode))
+					detect: [ :each | each isKindOf: BlTextUnderlayAttribute ].
+			aStyleBuilder := BlTextFontAndStyleBuilder new.
+			anUnderlay applyOnFontAndStyleBuilder: aStyleBuilder theme: aTheme.
+			self
+				assert: aStyleBuilder background
+				equals: aTheme markup background rawColor ].
+	^ aText
+]
+
+{ #category : #examples }
+GtThemeExamples >> messageSymbolButtonCodeFontWithTheme: aTheme [
+	| aCodeFont anEditor aScripter |
+	aCodeFont := (self editorCodeFontWithSize: 20 in: aTheme)
+			familyName: 'Inter';
+			yourself.
+	aTheme editor defaultCodeFont: aCodeFont.
+	anEditor := BrEditor new
+			aptitude: BrGlamorousRegularEditorAptitude;
+			beReadOnlyWithSelection;
+			hExact: 400;
+			vFitContent;
+			theme: aTheme;
+			text: GtLMessageStylerExamples new gtSymbolStyling.
+	aScripter := BlScripter new element: anEditor.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Use the editor theme code font for the symbol label';
+				// BrButton;
+				// #label;
+				value: [ :aLabel | 
+						| aStyle |
+						aStyle := self resolvedTextFontStyleOf: aLabel at: 1.
+						{aStyle resolvedFontFamilyName.
+							aStyle resolvedFontSize value} ]
+					equals: {aCodeFont familyName.
+							20} ].
 	^ aScripter
 ]
 
@@ -2328,6 +3186,29 @@ GtThemeExamples >> notificationBadgeAndCardColorsWithTheme: aTheme switchingTo: 
 	^ aScripter
 ]
 
+{ #category : #examples }
+GtThemeExamples >> notificationListColorsWithTheme: aTheme switchingTo: anotherTheme [
+	| aList aScripter |
+	aList := GtNotificationsListElementExamples new
+			notificationsListElement_FiveNotifications.
+	aScripter := BlScripter new extent: 520 @ 540.
+	aScripter root
+		theme: aTheme;
+		background: aTheme default contentBackground.
+	aScripter element: aList.
+	{aTheme.
+		anotherTheme.
+		aTheme}
+		do: [ :eachTheme | 
+			aScripter root
+				theme: eachTheme;
+				background: eachTheme default contentBackground.
+			aScripter pulseUntilReady.
+			self assertNotificationProgressColorsIn: aList.
+			self assertNotificationDismissIconColorIn: aList ].
+	^ aScripter
+]
+
 { #category : #'examples - coder' }
 GtThemeExamples >> packageCoderTitleFontsWithTheme: aTheme [
 	| aPackage aTag aPackageElement aTagElement aScripter |
@@ -2434,6 +3315,38 @@ GtThemeExamples >> scripterSourceReferenceColorsWithTheme: aTheme [
 	^ aScripter
 ]
 
+{ #category : #debugger }
+GtThemeExamples >> stackDebuggerPanePaintsWithTheme: aTheme [
+	| aDebugger aBytecodeDebugger aScripter aBorder |
+	aDebugger := GtStackDebuggerElement new.
+	aBytecodeDebugger := GtBytecodeDebugger new.
+	aScripter := BlScripter new
+			element: (BrHorizontalPane new
+					theme: aTheme;
+					background: aTheme default contentBackground;
+					matchParent;
+					addChildren: {aDebugger.
+							aBytecodeDebugger}).
+	aBorder := aTheme default subtleBorderColor blocResolveColorForTheme: aTheme.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Both debugger layouts use subtle pane borders';
+				value: [ :aRoot | 
+						| thePanes |
+						thePanes := {aDebugger stackPane.
+								aDebugger codePane.
+								aDebugger detailsPane.
+								aBytecodeDebugger stackPane.
+								aBytecodeDebugger codePane.
+								aBytecodeDebugger bytecodesPane.
+								aBytecodeDebugger detailsPane}.
+						thePanes
+							collect: [ :each | each border paint color blocResolveColorForTheme: each theme ] ]
+					equals: (Array new: 7 withAll: aBorder) ].
+	^ aScripter
+]
+
 { #category : #examples }
 GtThemeExamples >> worldCoderWithTheme: aTheme [
 	| aScripter aWorldExamples aForeground aMethodTarget |
@@ -2464,17 +3377,18 @@ GtThemeExamples >> worldCoderWithTheme: aTheme [
 				@ [ :aLabel | aLabel text asString = 'Magnitude' ];
 				value: [ :aLabel | self resolvedTextForegroundOf: aLabel ]
 					equals: (aTheme editor defaultTextForeground blocResolveColorForTheme: aTheme) ].
-	#('filter--name-1' 'filter--add')
-		do: [ :anId | 
+	{'filter--name-1' -> aTheme button fadedBackgroundColor.
+		'filter--add' -> aTheme status neutralBackgroundColor}
+		do: [ :anExpectation | 
 			aScripter
 				checkStep: [ :aStep | 
 					aStep
-						label: 'Check the Coder filter background';
+						label: 'Check the Coder filter background for ' , anExpectation key;
 						// GtFilterItemsElement;
 						// BlElement;
-						@ [ :anElement | anElement id asString includesSubstring: anId ];
+						@ [ :anElement | anElement id asString includesSubstring: anExpectation key ];
 						value: [ :anElement | anElement background paint color blocResolveColorForTheme: anElement theme ]
-							equals: (aTheme status neutralBackgroundColor blocResolveColorForTheme: aTheme) ] ].
+							equals: (anExpectation value blocResolveColorForTheme: aTheme) ] ].
 	aScripter
 		checkStep: [ :aStep | 
 			aStep

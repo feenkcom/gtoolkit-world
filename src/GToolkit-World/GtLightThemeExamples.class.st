@@ -5,6 +5,27 @@ Class {
 }
 
 { #category : #examples }
+GtLightThemeExamples >> acpInterfaceColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self acpInterfaceColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #examples }
+GtLightThemeExamples >> acpSessionBadgeColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self acpSessionBadgeColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #examples }
+GtLightThemeExamples >> acpWorkGraphColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self acpWorkGraphColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #examples }
 GtLightThemeExamples >> baselinePackageExpanderBackground [
 	<gtExample>
 	<return: #BlScripter>
@@ -23,6 +44,76 @@ GtLightThemeExamples >> behaviorDefinitionSlotBackground [
 	<gtExample>
 	<return: #BlScripter>
 	^ self behaviorDefinitionSlotBackgroundWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #examples }
+GtLightThemeExamples >> credentialInputBordersInLightTheme [
+	<gtExample>
+	<return: #BlScripter>
+	^ self credentialInputBordersWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #'examples - debugger' }
+GtLightThemeExamples >> debuggerBreakpointMenuColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerBreakpointMenuColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #'examples - debugger' }
+GtLightThemeExamples >> debuggerDetailsPaneColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerDetailsPaneColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #'examples - debugger' }
+GtLightThemeExamples >> debuggerExecutionButtonColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerExecutionButtonColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #debugger }
+GtLightThemeExamples >> debuggerObjectStateComparisonPaints [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerObjectStateComparisonPaintsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #'examples - debugger' }
+GtLightThemeExamples >> debuggerProgramCounterHighlight [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerProgramCounterHighlightWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #debugger }
+GtLightThemeExamples >> debuggerRedirectInputPaints [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerRedirectInputPaintsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #'examples - debugger' }
+GtLightThemeExamples >> debuggerStackNavigation [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerStackNavigationWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #'examples - debugger' }
+GtLightThemeExamples >> debuggerVariableErrorColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self debuggerVariableErrorColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #debugger }
+GtLightThemeExamples >> debuggingStackSignalTextPaints [
+	<gtExample>
+	<return: #BrLabel>
+	^ self debuggingStackSignalTextPaintsWithTheme: BrGlamorousLightTheme new
 ]
 
 { #category : #'examples - lepiter' }
@@ -261,6 +352,41 @@ GtLightThemeExamples >> magritteValidationColors [
 ]
 
 { #category : #examples }
+GtLightThemeExamples >> messageCodeFonts [
+	<gtExample>
+	<return: #BlScripter>
+	^ self messageCodeFontsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #examples }
+GtLightThemeExamples >> messageExampleErrorLinkColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self messageExampleErrorLinkColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #examples }
+GtLightThemeExamples >> messageLinkColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self messageLinkColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #examples }
+GtLightThemeExamples >> messageMarkupUnderlays [
+	<gtExample>
+	<return: #BlText>
+	^ self messageMarkupUnderlaysWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #examples }
+GtLightThemeExamples >> messageSymbolButtonCodeFont [
+	<gtExample>
+	<return: #BlScripter>
+	^ self messageSymbolButtonCodeFontWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #examples }
 GtLightThemeExamples >> methodCoderClassExpanderBackground [
 	<gtExample>
 	<return: #BlScripter>
@@ -378,6 +504,15 @@ GtLightThemeExamples >> notificationBadgeAndCardColors [
 		switchingTo: BrGlamorousDarkTheme new
 ]
 
+{ #category : #examples }
+GtLightThemeExamples >> notificationListColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self
+		notificationListColorsWithTheme: BrGlamorousLightTheme new
+		switchingTo: BrGlamorousDarkTheme new
+]
+
 { #category : #'examples - coder' }
 GtLightThemeExamples >> packageCoderTitleFonts [
 	<gtExample>
@@ -390,6 +525,13 @@ GtLightThemeExamples >> scripterSourceReferenceColors [
 	<gtExample>
 	<return: #BlScripter>
 	^ self scripterSourceReferenceColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #debugger }
+GtLightThemeExamples >> stackDebuggerPanePaints [
+	<gtExample>
+	<return: #BlScripter>
+	^ self stackDebuggerPanePaintsWithTheme: BrGlamorousLightTheme new
 ]
 
 { #category : #examples }
