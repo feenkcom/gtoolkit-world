@@ -139,62 +139,59 @@ GtHomeSection >> newDocCardForClass: aClass [
 { #category : #'instance creation' }
 GtHomeSection >> newHeaderCardWithTitle: aTitle description: aDescription size: aPoint content: anElement action: aBlock [
 	| container |
-	container := BrButton new
-			size: aPoint;
-			layout: BlLinearLayout vertical;
-			aptitude: (BrGlamorousButtonExteriorAptitude new
-					backgroundPaint: Color white;
-					borderPaint: Color transparent)
-					+ BrGlamorousButtonWithLabelTooltipAptitude2 new
-					+ BrShadowAptitude new;
-			label: aDescription;
-			padding: (BlInsets all: 1);
-			margin: (BlInsets
-					top: self spaceGap
-					left: 2 * self spaceGap
-					bottom: 2 * self spaceGap
-					right: 2 * self spaceGap);
-			geometry: (BlRoundedRectangleGeometry cornerRadius: 2);
-			action: aBlock.
-
-	^ container addChild: anElement preventMeAndChildrenMouseEvents
+	container := (BrButton new)
+				size: aPoint;
+				layout: BlLinearLayout vertical;
+				aptitude: ((BrGlamorousButtonExteriorAptitude new)
+							backgroundPaint: BlTheme default default contentBackground;
+							borderPaint: Color transparent)
+								+ BrGlamorousButtonWithLabelTooltipAptitude2 new + BrShadowAptitude new;
+				label: aDescription;
+				padding: (BlInsets all: 1);
+				margin: (BlInsets
+							top: self spaceGap
+							left: 2 * self spaceGap
+							bottom: 2 * self spaceGap
+							right: 2 * self spaceGap);
+				geometry: (BlRoundedRectangleGeometry cornerRadius: 2);
+				action: aBlock.
+	^container addChild: anElement preventMeAndChildrenMouseEvents
 ]
 
 { #category : #'instance creation' }
 GtHomeSection >> newHeaderCardWithTitle: aTitle description: aDescription width: aWidth content: anElement action: aBlock [
 	| container headerContainer |
-	container := BrButton new
-			constraintsDo: [ :c | 
-				c vertical fitContent.
-				c horizontal exact: aWidth ];
-			layout: BlLinearLayout vertical;
-			background: Color red;
-			aptitude: (BrGlamorousButtonExteriorAptitude new
-					backgroundPaint: Color white;
-					borderPaint: Color transparent)
-					+ BrGlamorousButtonWithLabelTooltipAptitude2 new
-					+ BrShadowAptitude new;
-			label: aDescription;
-			padding: (BlInsets all: 1);
-			margin: (BlInsets
-					top: self spaceGap
-					left: 2 * self spaceGap
-					bottom: self spaceGap * 2
-					right: 2 * self spaceGap);
-			geometry: (BlRoundedRectangleGeometry cornerRadius: 2);
-			action: aBlock.
-
-	headerContainer := BlElement new
-			constraintsDo: [ :c | 
-				c horizontal fitContent.
-				c vertical fitContent ];
-			layout: BlLinearLayout vertical;
-			background: BrGlamorousColors defaultButtonBorderColor;
-			addChild: (BrLabel new
-					aptitude: (BrGlamorousLabelAptitude new fontSize: 10);
-					text: aTitle).
-
-	^ container addChild: anElement preventMeAndChildrenMouseEvents	"
+	container := (BrButton new)
+				constraintsDo: 
+						[:c |
+						c vertical fitContent.
+						c horizontal exact: aWidth];
+				layout: BlLinearLayout vertical;
+				background: BlTheme default status errorBackgroundColor;
+				aptitude: ((BrGlamorousButtonExteriorAptitude new)
+							backgroundPaint: BlTheme default default contentBackground;
+							borderPaint: Color transparent)
+								+ BrGlamorousButtonWithLabelTooltipAptitude2 new + BrShadowAptitude new;
+				label: aDescription;
+				padding: (BlInsets all: 1);
+				margin: (BlInsets
+							top: self spaceGap
+							left: 2 * self spaceGap
+							bottom: self spaceGap * 2
+							right: 2 * self spaceGap);
+				geometry: (BlRoundedRectangleGeometry cornerRadius: 2);
+				action: aBlock.
+	headerContainer := (BlElement new)
+				constraintsDo: 
+						[:c |
+						c horizontal fitContent.
+						c vertical fitContent];
+				layout: BlLinearLayout vertical;
+				background: BrGlamorousColors defaultButtonBorderColor;
+				addChild: ((BrLabel new)
+							aptitude: (BrGlamorousLabelAptitude new fontSize: 10);
+							text: aTitle).
+	^container addChild: anElement preventMeAndChildrenMouseEvents	"
 		addChild: headerContainer preventMeAndChildrenMouseEvents; "
 ]
 
