@@ -527,6 +527,27 @@ GtLightThemeExamples >> scripterSourceReferenceColors [
 	^ self scripterSourceReferenceColorsWithTheme: BrGlamorousLightTheme new
 ]
 
+{ #category : #examples }
+GtLightThemeExamples >> spotterBrokenSearchColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self spotterBrokenSearchColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #examples }
+GtLightThemeExamples >> spotterIconPreviewColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self spotterIconPreviewColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #examples }
+GtLightThemeExamples >> spotterLegacyDropdownBackground [
+	<gtExample>
+	<return: #BlScripter>
+	^ self spotterLegacyDropdownBackgroundWithTheme: BrGlamorousLightTheme new
+]
+
 { #category : #debugger }
 GtLightThemeExamples >> stackDebuggerPanePaints [
 	<gtExample>

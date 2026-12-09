@@ -3315,6 +3315,90 @@ GtThemeExamples >> scripterSourceReferenceColorsWithTheme: aTheme [
 	^ aScripter
 ]
 
+{ #category : #examples }
+GtThemeExamples >> spotterBrokenSearchColorsWithTheme: aTheme [
+	| aScripter anErrorForeground |
+	aScripter := GtSpotterByScripterExamples new
+			spotterElementOnStartWithExceptionsInSearch.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Apply the Spotter theme';
+				block: [ :aSpotter | aSpotter theme: aTheme ] ].
+	anErrorForeground := aTheme status errorTextForeground
+			blocResolveColorForTheme: aTheme.
+	{true.
+		false}
+		withIndexDo: [ :isSelected :anIndex | 
+			aScripter
+				checkStep: [ :aStep | 
+					aStep
+						label: (isSelected
+								ifTrue: [ 'Check the selected error row foreground' ]
+								ifFalse: [ 'Check the unselected error row foreground' ]);
+						id: GtSpotterBrokenSearchElementId index: anIndex;
+						value: [ :aRow | 
+								{aRow states hasState: BlElementState selected.
+									self resolvedTextForegroundOf: aRow children first aptitude label} ]
+							equals: {isSelected.
+									anErrorForeground} ] ].
+	^ aScripter
+]
+
+{ #category : #examples }
+GtThemeExamples >> spotterIconPreviewColorsWithTheme: aTheme [
+	| aScripter |
+	aScripter := GtSpotterByScripterExamples new
+			spotterElementOnStart: BrGlamorousVectorIcons.
+	aScripter element theme: aTheme.
+	aScripter space root theme: aTheme.
+	aScripter
+		assertStep: [ :aStep | 
+			aStep
+				label: 'Show the selected Vector Icons result';
+				// GtSpotterPreviewElementId;
+				// BrEditor;
+				satisfies: [ :anEditor | anEditor text asString beginsWith: 'BrGlamorousVectorIcons ' ] ];
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the icon preview code editor background';
+				// GtSpotterPreviewElementId;
+				// BrEditor;
+				value: [ :anEditor | anEditor background paint color blocResolveColorForTheme: anEditor theme ]
+					equals: (aTheme default contentBackground blocResolveColorForTheme: aTheme) ].
+	^ aScripter
+]
+
+{ #category : #examples }
+GtThemeExamples >> spotterLegacyDropdownBackgroundWithTheme: aTheme [
+	| aScripter |
+	aScripter := BlScripter new
+			element: (BrFrame new
+					matchParent;
+					addChild: GtSpotterDropdownButtonStencil new createOld;
+					yourself).
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Apply the theme to the dropdown root';
+				onSpaceRoot;
+				block: [ :aRoot | aRoot theme: aTheme ] ].
+	aScripter
+		clickStep: [ :aStep | 
+			aStep
+				label: 'Open the legacy Spotter dropdown';
+				// BrButton ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'The dropdown uses the secondary header background';
+				onSpaceRoot;
+				// BrAnchoredElement;
+				value: [ :anElement | anElement background paint color blocResolveColorForTheme: anElement theme ]
+					equals: (aTheme header secondaryBackgroundColor blocResolveColorForTheme: aTheme) ].
+	^ aScripter
+]
+
 { #category : #debugger }
 GtThemeExamples >> stackDebuggerPanePaintsWithTheme: aTheme [
 	| aDebugger aBytecodeDebugger aScripter aBorder |

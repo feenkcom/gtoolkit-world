@@ -850,6 +850,27 @@ GtDarkThemeExamples >> spaceRootBackgroundFollowsTheme [
 	^ aSpace
 ]
 
+{ #category : #examples }
+GtDarkThemeExamples >> spotterBrokenSearchColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self spotterBrokenSearchColorsWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #examples }
+GtDarkThemeExamples >> spotterIconPreviewColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self spotterIconPreviewColorsWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #examples }
+GtDarkThemeExamples >> spotterLegacyDropdownBackground [
+	<gtExample>
+	<return: #BlScripter>
+	^ self spotterLegacyDropdownBackgroundWithTheme: BrGlamorousDarkTheme new
+]
+
 { #category : #debugger }
 GtDarkThemeExamples >> stackDebuggerPanePaints [
 	<gtExample>
