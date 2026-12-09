@@ -3464,77 +3464,50 @@ GtWorldByScripterExamples >> worldElementInScripter_updateToolbarActions [
 GtWorldByScripterExamples >> worldElement_openChatRegistryDropdown [
 	<gtExample>
 	<return: #BlScripter>
-	| registry world scripter |
-	
-	registry := GtLChatRegistry new.
-	registry newChatWithProvider: GtLOpenAIProviderStub new.
-	registry newChatWithProvider: GtLOpenAIProviderStub new.
-
-	world := GtWorldElement new
-		llmChatRegistry: registry.
-	"The toolbar actions are computed when the world element is created, using the global
-	chat registry. Recompute them so that the chat registry action is shown because the
-	example registry has chats, even when no LLM connection is configured (e.g., on the CI)."
-	world updateToolbarActions.
-
-	scripter := BlScripter new
-		model: registry;
-		element: world.
-
-	scripter click
-		label: 'Open chats registry';
-		onSpaceRoot;
-		// GtLWorldChatRegistryDropdown;
-		// BrButton;
-		onChildAt: 1;
-		play.
-
-	scripter assert
-		label: 'List shows two chats';
-		value: [ :aList | aList items size ] equals: 2;
-		onPopover;
-		// BrColumnedList;
-		play.
-
-	^ scripter
+	^ GtLWorldConversationOverviewDropdownExamples new openedDropdown
 ]
 
 { #category : #'examples - world' }
 GtWorldByScripterExamples >> worldElement_openChatRegistryDropdown_addChatOpensOneTab [
 	<gtExample>
 	<return: #BlScripter>
-	| scripter |
-
+	| scripter dropdown connections |
 	scripter := self worldElement_openChatRegistryDropdown.
-
-	scripter doStep: [ :s |
-		s
-			label: 'Select a stub connection';
-			block: [ :anElement |
-				anElement registryViewModel
-					selectedConnection: self stubChatConnection
-					source: self ];
-			onPopover;
-			// GtLChatRegistryAddNewChatElement ].
-
-	scripter clickStep: [ :s | 
-		s
-			label: 'Click Add chat';
-			onPopover;
-			// GtLChatRegistryAddNewChatElement;
-			// BrButton;
-			@ [ :each | each label asString = 'Add chat' ] ].
-
-	scripter checkStep: [ :s | 
-		s
-			label: 'Assert only one new tab was opened';
-			value: [ :aWorld | aWorld tabs tabs size ] equals: 2 ].
-
+	dropdown := (scripter element query // GtLWorldConversationOverviewDropdown)
+			anyOne.
+	connections := GtLConnectionRegistry new.
+	connections clearConnections.
+	connections
+		addConnection: (GtLConnection new
+				label: 'In-memory';
+				providerClass: GtLModelProvider;
+				yourself).
+	dropdown overview sources first connectionRegistry: connections.
+	scripter menuStep
+		openDropdownWithId: #'conversation-overview-new';
+		onPopover;
+		play.
+	scripter menuStep
+		hoverMenuItemWithId: #'conversation-overview-new-internal-chat';
+		onPopover;
+		play.
+	scripter
+		clickStep: [ :aStep | 
+			aStep
+				label: 'Click Add chat';
+				onSpaceRoot;
+				// GtLChatRegistryAddNewChatElement;
+				// BrButton;
+				@ [ :each | each label asString = 'Add chat' ] ].
+	scripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Assert only one new tab was opened';
+				value: [ :aWorld | aWorld tabs tabs size ] equals: 2 ].
 	scripter worldStep
 		label: 'Check the new chat tab';
 		assertTabAtIndex: 2 hasLabel: 'Chat';
 		play.
-
 	^ scripter
 ]
 

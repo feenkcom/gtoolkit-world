@@ -3627,8 +3627,8 @@ GtThemeExamples >> worldSpotterWithTheme: aTheme [
 	aScripter
 		checkStep: [ :aStep | 
 			aStep
-				label: 'Check the World chat icon outline';
-				// GtLWorldChatRegistryDropdown;
+				label: 'Check the World conversations icon outline';
+				// #'world-conversations-button';
 				// #icon;
 				value: [ :anIcon | anIcon border paint color blocResolveColorForTheme: anIcon theme ]
 					equals: (aTheme label defaultTextForeground blocResolveColorForTheme: aTheme) ].
