@@ -8,24 +8,64 @@ Class {
 }
 
 { #category : #examples }
+GtPackageDependencyStatusesComparisonExamples >> changeColorsFollowTheTheme [
+	<gtExample>
+	<return: #GtPackageDependencyStatusChange>
+	| theChanges aStatusTheme anAdded aRemoved aChanged anUnchanged |
+	theChanges := self comparisonWithAddedRemovedAndChanged changes.
+	aStatusTheme := BlElement new theme status.
+	anAdded := theChanges detect: [ :each | each isAdded ].
+	aRemoved := theChanges detect: [ :each | each isRemoved ].
+	aChanged := theChanges detect: [ :each | each isChanged ].
+	anUnchanged := theChanges detect: [ :each | each isUnchanged ].
+	self
+		assert: (anAdded kindBackgroundColorIn: aStatusTheme)
+		equals: aStatusTheme successBackgroundColor.
+	self
+		assert: (aRemoved kindBackgroundColorIn: aStatusTheme)
+		equals: aStatusTheme errorBackgroundColor.
+	self
+		assert: (aChanged kindBackgroundColorIn: aStatusTheme)
+		equals: aStatusTheme changesBackgroundColor.
+	self
+		assert: (anUnchanged kindBackgroundColorIn: aStatusTheme)
+		equals: aStatusTheme neutralBackgroundColor.
+	self
+		assert: (anAdded kindBorderColorIn: aStatusTheme)
+		equals: aStatusTheme successBorderColor.
+	self
+		assert: (aRemoved kindBorderColorIn: aStatusTheme)
+		equals: aStatusTheme errorBorderColor.
+	self
+		assert: (aChanged kindBorderColorIn: aStatusTheme)
+		equals: aStatusTheme failureBorderColor.
+	self
+		assert: (anUnchanged kindBorderColorIn: aStatusTheme)
+		equals: aStatusTheme neutralBorderColor.
+	^ anAdded
+]
+
+{ #category : #examples }
 GtPackageDependencyStatusesComparisonExamples >> changeIcons [
 	<gtExample>
 	<return: #Array>
-	| theChanges theIcons |
+	| theChanges theStatusTheme theIcons |
 	theChanges := self comparisonWithAddedRemovedAndChanged changes.
+	theStatusTheme := BlElement new theme status.
 	theIcons := #(isAdded isRemoved isChanged isUnchanged)
-			collect: [ :eachTest | (theChanges detect: [ :each | each perform: eachTest ]) iconElement ].
+			collect: [ :eachTest | 
+				(theChanges detect: [ :each | each perform: eachTest ])
+					iconElementIn: theStatusTheme ].
 	self assert: (theIcons allSatisfy: [ :each | each isKindOf: BlElement ]).
 	self
 		assert: theIcons first background paint color
-		equals: Color green muchDarker.
-	self assert: theIcons second background paint color equals: Color red darker.
+		equals: theStatusTheme successBorderColor.
+	self
+		assert: theIcons second background paint color
+		equals: theStatusTheme errorBorderColor.
 	self
 		assert: theIcons third border paint color
-		equals: (Color
-				r: 0.9
-				g: 0.7
-				b: 0.0).
+		equals: theStatusTheme failureBorderColor.
 	^ theIcons
 ]
 

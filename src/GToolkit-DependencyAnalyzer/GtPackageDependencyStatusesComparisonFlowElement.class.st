@@ -24,12 +24,13 @@ GtPackageDependencyStatusesComparisonFlowElement class >> comparison: aCompariso
 
 { #category : #building }
 GtPackageDependencyStatusesComparisonFlowElement >> addDotFor: aChange [
-	| aDot |
+	| aDot aStatusTheme |
+	aStatusTheme := self theme status.
 	aDot := BlElement new
 			size: 12 @ 12;
 			geometry: BlCircleGeometry new;
-			background: aChange kindColor;
-			border: (BlBorder paint: aChange kindColor darker width: 1);
+			background: (aChange kindBackgroundColorIn: aStatusTheme);
+			border: (BlBorder paint: (aChange kindBorderColorIn: aStatusTheme) width: 1);
 			constraintsDo: [ :c | 
 				c grid horizontal alignCenter.
 				c grid vertical alignCenter ];
@@ -189,14 +190,19 @@ GtPackageDependencyStatusesComparisonFlowElement >> initialize [
 
 { #category : #building }
 GtPackageDependencyStatusesComparisonFlowElement >> lineFrom: aSourceDot to: aTargetDot for: aChange [
+	| aStatusTheme aColor |
+	aStatusTheme := self theme status.
+	aColor := aChange isUnchanged
+			ifTrue: [ aStatusTheme neutralBackgroundColor ]
+			ifFalse: [ aChange kindBorderColorIn: aStatusTheme ].
 	^ BlParabollaArcElement new
 		curvatureFraction: 0.05;
 		fromAnchor: (BlElementCenterRightAnchor referenceElement: aSourceDot relatedTo: aTargetDot);
 		toAnchor: (BlElementCenterLeftAnchor referenceElement: aTargetDot relatedTo: aSourceDot);
 		zIndex: -1;
-		constraintsDo: [ :c | c ignoreByLayout ];
+		constraintsDo: [ :constraints | constraints ignoreByLayout ];
 		border: (BlBorder
-				paint: aChange kindColor
+				paint: aColor
 				width: (aChange isUnchanged ifTrue: [ 1 ] ifFalse: [ 2 ]))
 ]
 
