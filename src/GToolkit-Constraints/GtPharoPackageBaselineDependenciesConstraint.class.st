@@ -30,7 +30,6 @@ GtPharoPackageBaselineDependenciesConstraint >> name [
 { #category : #'private - dependencies' }
 GtPharoPackageBaselineDependenciesConstraint >> packageIssuesOf: aPackageName [
 	| aPackage aPackageManifest |
-
 	aPackage := aPackageName
 			asPackageIfAbsent: [ ^ {'Package named {1} does not exist'
 						format: {aPackageName asString printString}} ].
@@ -41,7 +40,8 @@ GtPharoPackageBaselineDependenciesConstraint >> packageIssuesOf: aPackageName [
 		onDNU: #shouldValidateBaseline
 		do: [ :ex | ^ #() ].
 
-	^ aPackage gtDependenciesStatusByAnalyzer reject: [ :eachDependency | eachDependency isOkay ]
+	^ aPackage gtDependenciesStatusByAnalyzer dependencies
+		reject: [ :eachDependency | eachDependency isOkay ]
 ]
 
 { #category : #accessing }
