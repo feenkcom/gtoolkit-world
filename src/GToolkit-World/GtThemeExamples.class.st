@@ -3462,7 +3462,7 @@ GtThemeExamples >> worldCoderWithTheme: aTheme [
 				value: [ :aLabel | self resolvedTextForegroundOf: aLabel ]
 					equals: (aTheme editor defaultTextForeground blocResolveColorForTheme: aTheme) ].
 	{'filter--name-1' -> aTheme button fadedBackgroundColor.
-		'filter--add' -> aTheme status neutralBackgroundColor}
+		'filter--add' -> aTheme button defaultBackground}
 		do: [ :anExpectation | 
 			aScripter
 				checkStep: [ :aStep | 
