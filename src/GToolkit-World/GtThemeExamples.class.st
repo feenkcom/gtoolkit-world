@@ -1318,6 +1318,61 @@ GtThemeExamples >> assertWorldMenuIconColorsIn: aScripter [
 							collect: [ :aCase | aCase key -> (Array new: aCase value withAll: aForeground) ]) ]
 ]
 
+{ #category : #asserting }
+GtThemeExamples >> assertWorldSpotterSearchFieldIn: aScripter [
+	| aTheme |
+	aTheme := aScripter element theme.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the focused Spotter search editor';
+				onSpaceRoot;
+				// GtStreamingSpotterSearchField;
+				value: [ :anEditor | 
+						{anEditor text isEmpty.
+							anEditor geometry class.
+							anEditor border paint color blocResolveColorForTheme: anEditor theme.
+							anEditor effect class.
+							anEditor effect color blocResolveColorForTheme: anEditor theme} ]
+					equals: {true.
+							BlRoundedRectangleGeometry.
+							aTheme editor focusedBorderColor blocResolveColorForTheme: aTheme.
+							BlGaussianShadowEffect.
+							aTheme default focusedShadowColor blocResolveColorForTheme: aTheme} ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the Spotter ghost text foreground';
+				onSpaceRoot;
+				// GtStreamingSpotterSearchField;
+				// BlAttributedTextElement;
+				@ [ :aGlyph | aGlyph text asString = 'Search…' ];
+				value: [ :aGlyph | self resolvedTextForegroundOf: aGlyph ]
+					equals: (aTheme label metadataTextForeground blocResolveColorForTheme: aTheme) ].
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Move focus away from the Spotter search editor';
+				onSpaceRoot;
+				// GtStreamingSpotterSearchField;
+				block: [ :anEditor | anEditor loseFocus ] ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the unfocused Spotter search editor border and shadow';
+				onSpaceRoot;
+				// GtStreamingSpotterSearchField;
+				value: [ :anEditor | 
+						{anEditor border paint color blocResolveColorForTheme: anEditor theme.
+							anEditor effect color blocResolveColorForTheme: anEditor theme} ]
+					equals: {aTheme editor borderColor blocResolveColorForTheme: aTheme.
+							aTheme default defaultShadowColor blocResolveColorForTheme: aTheme} ].
+	aScripter requestFocus
+		onSpaceRoot;
+		// GtStreamingSpotterSearchField;
+		play
+]
+
 { #category : #assertions }
 GtThemeExamples >> assertWorldTabColorsIn: aScripter [
 	| aTheme aForeground aPageTitle |
@@ -1861,6 +1916,23 @@ GtThemeExamples >> editorCodeFontWithSize: aSize in: aTheme [
 	^ (aTheme editor defaultCodeFont blocResolveFontForTheme: aTheme) copy
 		fontSize: aSize;
 		yourself
+]
+
+{ #category : #'examples - world' }
+GtThemeExamples >> emptyWorldSpotterScripterWithTheme: aTheme [
+	| aScripter |
+	aScripter := GtWorldByScripterExamples new worldElementInScripter.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Apply the World theme';
+				block: [ :aWorld | aWorld theme: aTheme ] ].
+	aScripter
+		clickStep: [ :aStep | 
+			aStep
+				label: 'Open the World Spotter';
+				// GtWorldSpotterSearchElementId ].
+	^ aScripter
 ]
 
 { #category : #'examples - lepiter' }
@@ -3830,50 +3902,57 @@ GtThemeExamples >> worldSectionCardColorsWithTheme: aTheme [
 
 { #category : #examples }
 GtThemeExamples >> worldSpotterScripterWithTheme: aTheme [
-	| aWorldExamples aScripter |
-	aWorldExamples := GtWorldByScripterExamples new.
-	aScripter := aWorldExamples worldElementInScripter.
+	| aScripter |
+	aScripter := self emptyWorldSpotterScripterWithTheme: aTheme.
 	aScripter
-		doStep: [ :aStep | 
+		typeStep: [ :aStep | 
 			aStep
-				label: 'Apply the World theme';
-				block: [ :aWorld | aWorld theme: aTheme ] ].
-	aWorldExamples openWorldSpotterIn: aScripter query: 'Character'.
+				label: 'Type the search query';
+				text: 'Character' ].
 	^ aScripter
 ]
 
 { #category : #examples }
 GtThemeExamples >> worldSpotterWithTheme: aTheme [
-	| aScripter aHeaderColor |
-	aScripter := self worldSpotterScripterWithTheme: aTheme.
-	aHeaderColor := aTheme header secondaryBackgroundColor
+	| aScripter aContentColor aMetadataColor |
+	aScripter := self emptyWorldSpotterScripterWithTheme: aTheme.
+	aContentColor := aTheme default contentBackground
+			blocResolveColorForTheme: aTheme.
+	aMetadataColor := aTheme label metadataTextForeground
 			blocResolveColorForTheme: aTheme.
 	self
 		assertLabels: #('Spotter')
-		foreground: (aTheme button defaultTextForeground
-				blocResolveColorForTheme: aTheme)
+		foreground: aMetadataColor
 		in: aScripter.
-	{GtStreamingSpotterBreadcrumb.
-		BrMenuSteppedElement}
+	{GtStreamingSpotterHeaderElement.
+		GtStreamingSpotterBreadcrumb}
 		do: [ :anElementClass | 
 			aScripter
 				checkStep: [ :aStep | 
 					aStep
-						label: 'Check the Spotter header or popover surface';
+						label: 'Check the Spotter header content background';
 						onSpaceRoot;
 						// anElementClass;
 						value: [ :anElement | anElement background paint color blocResolveColorForTheme: anElement theme ]
-							equals: aHeaderColor ] ].
+							equals: aContentColor ] ].
+	self assertWorldSpotterSearchFieldIn: aScripter.
+	aScripter
+		typeStep: [ :aStep | 
+			aStep
+				label: 'Type the search query';
+				text: 'Character' ].
 	aScripter
 		checkStep: [ :aStep | 
 			aStep
-				label: 'Check the Spotter popover shadow and border';
+				label: 'Check the Spotter popover surface, shadow and border';
 				onSpaceRoot;
 				// BrMenuSteppedElement;
 				value: [ :aPopover | 
-						{aPopover effect color blocResolveColorForTheme: aPopover theme.
+						{aPopover background paint color blocResolveColorForTheme: aPopover theme.
+							aPopover effect color blocResolveColorForTheme: aPopover theme.
 							aPopover border paint color blocResolveColorForTheme: aPopover theme} ]
-					equals: {aTheme default defaultShadowColor blocResolveColorForTheme: aTheme.
+					equals: {aContentColor.
+							aTheme default defaultShadowColor blocResolveColorForTheme: aTheme.
 							aTheme button defaultBorderColor blocResolveColorForTheme: aTheme} ].
 	aScripter
 		checkStep: [ :aStep | 

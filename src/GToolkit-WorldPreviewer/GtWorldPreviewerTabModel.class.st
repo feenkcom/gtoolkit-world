@@ -139,6 +139,20 @@ GtWorldPreviewerTabModel >> pagerPagePreviews [
 		ifFalse: [ {GtWorldPreviewerTabContentSpaceModel new tabModelWithSpace: tabModelWithSpace} ]
 ]
 
+{ #category : #accessing }
+GtWorldPreviewerTabModel >> paneForObject: anObject matchingTool: aBlock [
+	| findPane |
+	findPane := [ :aTabContent | 
+		(aTabContent paneForObject: anObject matchingTool: aBlock)
+			ifNotNil: [ :aPane | ^ aPane ] ].
+	self queries
+		do: [ :aQuery | 
+			(aQuery respondsTo: #tabItemsForTabModel:do:)
+				ifTrue: [ aQuery tabItemsForTabModel: tabModelWithSpace do: findPane ]
+				ifFalse: [ (aQuery tabItemForTabModel: tabModelWithSpace) ifNotNil: findPane ] ].
+	^ nil
+]
+
 { #category : #queries }
 GtWorldPreviewerTabModel >> queries [
 	| somePragmas someQueries |

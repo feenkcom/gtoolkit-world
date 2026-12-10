@@ -13,6 +13,15 @@ GtWorldPreviewerTabExplicitQuery >> elementClass: aClass [
 	self queryStencil: [ :aRootElement | aRootElement query // aClass ]
 ]
 
+{ #category : #private }
+GtWorldPreviewerTabExplicitQuery >> elementsForTabModel: aTabModel [
+	| anElementQuery |
+	anElementQuery := queryStencilBuilder
+			rootElement: aTabModel model root;
+			build.
+	^ anElementQuery ifNil: [ #() ] ifNotNil: [ anElementQuery all ]
+]
+
 { #category : #'as yet unclassified' }
 GtWorldPreviewerTabExplicitQuery >> initialize [
 	super initialize.
@@ -33,18 +42,24 @@ GtWorldPreviewerTabExplicitQuery >> stencil: aStencilBuilder [
 ]
 
 { #category : #'api - converting' }
-GtWorldPreviewerTabExplicitQuery >> tabItemForTabModel: aTabModelWithSpace [
+GtWorldPreviewerTabExplicitQuery >> tabItemForTabModel: aTabModel [
 	<return: #GtWorldPreviewerTabContentModel or: nil>
-	| anElementQuery |
-	anElementQuery := queryStencilBuilder
-			rootElement: aTabModelWithSpace model root;
-			build.
-	anElementQuery ifNil: [ ^ nil ].
-	anElementQuery isEmpty ifTrue: [ ^ nil ].
-	anElementQuery all size = 1 ifFalse: [ ^ nil ]. 
+	| elements |
+	elements := self elementsForTabModel: aTabModel.
+	elements size = 1 ifFalse: [ ^ nil ].
+	^ self tabItemForTabModel: aTabModel element: elements first
+]
 
+{ #category : #private }
+GtWorldPreviewerTabExplicitQuery >> tabItemForTabModel: aTabModel element: anElement [
 	^ itemModelStencilBuilder
-		tabModelWithSpace: aTabModelWithSpace;
-		element: anElementQuery anyOne;
+		tabModelWithSpace: aTabModel;
+		element: anElement;
 		build
+]
+
+{ #category : #accessing }
+GtWorldPreviewerTabExplicitQuery >> tabItemsForTabModel: aTabModel do: aBlock [
+	(self elementsForTabModel: aTabModel)
+		do: [ :anElement | (self tabItemForTabModel: aTabModel element: anElement) ifNotNil: aBlock ]
 ]

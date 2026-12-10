@@ -35,6 +35,38 @@ GtWorldPreviewerTabContentTreePagerModel >> computeScreenshot [
 ]
 
 { #category : #accessing }
+GtWorldPreviewerTabContentTreePagerModel >> paneForObject: anObject matchingTool: aBlock [
+	| matches paneModel |
+	matches := [ :aPaneModel | 
+		aPaneModel phlowTool
+			ifNil: [ false ]
+			ifNotNil: [ :aTool | 
+				aTool object == anObject
+					and: [ aBlock ifNil: [ true ] ifNotNil: [ aBlock value: aTool ] ] ] ].
+	treePagerElement
+		childrenNodesDo: [ :aPane | 
+			(matches value: aPane paneModel)
+				ifTrue: [ ^ self targetForPaneModel: aPane paneModel ] ].
+	paneModel := treePagerElement pagerModel
+			detectPaneModel: matches
+			ifNone: [ ^ nil ].
+	^ self targetForPaneModel: paneModel
+]
+
+{ #category : #private }
+GtWorldPreviewerTabContentTreePagerModel >> targetForPaneModel: aPaneModel [
+	^ GtWorldPreviewerTreePagerPaneModel new
+		tabModelWithSpace: self tabModelWithSpace;
+		treePager: treePagerElement;
+		paneModel: aPaneModel;
+		paneElement: (treePagerElement
+				childNodeForPaneModel: aPaneModel
+				ifFound: #yourself
+				ifNone: [ nil ]);
+		yourself
+]
+
+{ #category : #accessing }
 GtWorldPreviewerTabContentTreePagerModel >> treePagerElement [
 	^ treePagerElement
 ]
