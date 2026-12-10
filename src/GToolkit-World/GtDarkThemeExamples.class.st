@@ -26,6 +26,13 @@ GtDarkThemeExamples >> acpWorkGraphColors [
 ]
 
 { #category : #examples }
+GtDarkThemeExamples >> asyncWidgetRenderingForeground [
+	<gtExample>
+	<return: #BlScripter>
+	^ self asyncWidgetRenderingForegroundWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #examples }
 GtDarkThemeExamples >> baselinePackageExpanderBackground [
 	<gtExample>
 	<return: #BlScripter>
@@ -375,6 +382,13 @@ GtDarkThemeExamples >> lepiterEvaluatedRawIconColors [
 	aScripter := self lepiterPageWithTextAndPharoSnippets.
 	self assertLepiterEvaluatedRawIconsIn: aScripter.
 	^ aScripter
+]
+
+{ #category : #examples }
+GtDarkThemeExamples >> lepiterExampleRenderingForeground [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterExampleRenderingForegroundWithTheme: BrGlamorousDarkTheme new
 ]
 
 { #category : #examples }
@@ -818,6 +832,13 @@ GtDarkThemeExamples >> packageCoderTitleFonts [
 ]
 
 { #category : #examples }
+GtDarkThemeExamples >> phlowForwarderRenderingForeground [
+	<gtExample>
+	<return: #BlScripter>
+	^ self phlowForwarderRenderingForegroundWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #examples }
 GtDarkThemeExamples >> scripterSourceReferenceColors [
 	<gtExample>
 	<return: #BlScripter>
@@ -869,6 +890,13 @@ GtDarkThemeExamples >> spotterLegacyDropdownBackground [
 	<gtExample>
 	<return: #BlScripter>
 	^ self spotterLegacyDropdownBackgroundWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #examples }
+GtDarkThemeExamples >> spotterRenderingForeground [
+	<gtExample>
+	<return: #BlScripter>
+	^ self spotterRenderingForegroundWithTheme: BrGlamorousDarkTheme new
 ]
 
 { #category : #debugger }
