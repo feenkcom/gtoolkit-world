@@ -3502,7 +3502,7 @@ GtThemeExamples >> worldCoderWithTheme: aTheme [
 			aStep
 				// GtFilterItemsElement;
 				// (GtFilterNameId indexed: 2);
-				// GtPagerClosePageButtonElementId ].
+				// GtFilterRemoveItemElementId ].
 	self assertClassCoderTitleFontUpdatesIn: aScripter.
 
 	aMethodTarget := [ :aStep | aStep on: GtExpandableMethodCoderElement index: 1 ].
@@ -3627,8 +3627,8 @@ GtThemeExamples >> worldSpotterWithTheme: aTheme [
 	aScripter
 		checkStep: [ :aStep | 
 			aStep
-				label: 'Check the World chat icon outline';
-				// GtLWorldChatRegistryDropdown;
+				label: 'Check the World conversations icon outline';
+				// #'world-conversations-button';
 				// #icon;
 				value: [ :anIcon | anIcon border paint color blocResolveColorForTheme: anIcon theme ]
 					equals: (aTheme label defaultTextForeground blocResolveColorForTheme: aTheme) ].
