@@ -22,6 +22,23 @@ GtHomeMultiCardGetStartedSection >> aboutThisBookCard [
 		yourself
 ]
 
+{ #category : #cards }
+GtHomeMultiCardGetStartedSection >> conversationOverviewCardFor: anOverviewBlock [
+	^ GtHomeCard explicit
+		title: 'Conversations';
+		priority: 50;
+		stencil: [ GtLHomeConversationOverviewElement new
+				overview: anOverviewBlock value;
+				addAptitude: (GtPhlowBrowseDefinitionAptitude new
+						definition: [ GtHomeMultiCardGetStartedSection >> #gtLlmCard ]);
+				margin: (BlInsets
+						top: self spaceGap
+						left: 2 * self spaceGap
+						bottom: 2 * self spaceGap
+						right: 2 * self spaceGap);
+				yourself ]
+]
+
 { #category : #initialization }
 GtHomeMultiCardGetStartedSection >> defaultPriority [
 	^ 30
