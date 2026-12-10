@@ -54,7 +54,7 @@ GtHomeLepiterVerticalBaseCard >> create [
 GtHomeLepiterVerticalBaseCard >> createContainer [
 	^ BrButton new
 		layout: BlLinearLayout horizontal;
-		exact: 350 @ 400;
+		exact: 300 @ 400;
 		background: BlTheme default default contentBackground;
 		aptitude: BrShadowAptitude new + BrGlamorousButtonWithLabelTooltipAptitude2 new;
 		label: self description;
@@ -90,11 +90,13 @@ GtHomeLepiterVerticalBaseCard >> createTabGroup [
 
 { #category : #'private - widgets' }
 GtHomeLepiterVerticalBaseCard >> createTitleElement [
-	^ BrEditor new
+	| editor |
+	editor := BrEditor new.
+	^ editor
 		hMatchParent
 		vFitContent;
 		padding: (BlInsets top: 10 left: 10 bottom: 0 right: 10);
-		aptitude: (BrGlamorousRegularEditorAptitude new bold; fontSize: 18);
+		aptitude: (BrGlamorousRegularEditorAptitude new defaultFont: editor theme header titleFont);
 		text: self title
 ]
 
