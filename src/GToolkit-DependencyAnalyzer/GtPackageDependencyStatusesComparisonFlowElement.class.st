@@ -194,7 +194,7 @@ GtPackageDependencyStatusesComparisonFlowElement >> lineFrom: aSourceDot to: aTa
 		fromAnchor: (BlElementCenterRightAnchor referenceElement: aSourceDot relatedTo: aTargetDot);
 		toAnchor: (BlElementCenterLeftAnchor referenceElement: aTargetDot relatedTo: aSourceDot);
 		zIndex: -1;
-		constraintsDo: [ :constraints | constraints ignoreByLayout ];
+		constraintsDo: [ :c | c ignoreByLayout ];
 		border: (BlBorder
 				paint: aChange kindColor
 				width: (aChange isUnchanged ifTrue: [ 1 ] ifFalse: [ 2 ]))
