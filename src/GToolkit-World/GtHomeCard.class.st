@@ -91,12 +91,9 @@ GtHomeCard >> cardElement [
 			id: #'card-container';
 			size: self cardSize;
 			layout: BlLinearLayout vertical;
-			aptitude: (BrGlamorousButtonExteriorAptitude new
-					backgroundPaint: Color white;
-					borderPaint: Color transparent)
+			aptitude: (BrGlamorousButtonExteriorAptitude new borderPaint: Color transparent)
 					+ BrShadowAptitude new
-					+ (BrGlamorousWithExplicitTooltipAptitude
-							text: [ self description]);
+					+ (BrGlamorousWithExplicitTooltipAptitude text: [ self description ]);
 			padding: (BlInsets all: 1);
 			margin: (BlInsets
 					top: self spaceGap
