@@ -29,7 +29,7 @@ GtLWorldConversationActivityIconExamples >> iconShowing: someStates [
 	button := dropdown childNamed: #'world-conversations-button'.
 	dropdown updateActivityOn: button counts: (Bag withAll: someStates).
 	icon := button icon.
-	self assert: icon border width equals: 2.
+	self assert: icon border width equals: 1.5.
 	self assert: icon background isTransparent equals: someStates isEmpty.
 	someStates
 		ifNotEmpty: [ | expectedColor status |
