@@ -964,6 +964,13 @@ GtDarkThemeExamples >> themeableDistinctColorPalettes [
 ]
 
 { #category : #examples }
+GtDarkThemeExamples >> worldCardColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self worldCardColorsWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #examples }
 GtDarkThemeExamples >> worldCoderColors [
 	<gtExample>
 	<return: #BlScripter>
@@ -1022,6 +1029,13 @@ GtDarkThemeExamples >> worldMenuIconColors [
 	^ self
 		worldMenuIconColorsWithTheme: BrGlamorousDarkTheme new
 		switchingTo: BrGlamorousLightTheme new
+]
+
+{ #category : #examples }
+GtDarkThemeExamples >> worldSectionCardColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self worldSectionCardColorsWithTheme: BrGlamorousDarkTheme new
 ]
 
 { #category : #examples }

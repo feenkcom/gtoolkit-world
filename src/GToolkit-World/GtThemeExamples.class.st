@@ -3553,6 +3553,44 @@ GtThemeExamples >> stackDebuggerPanePaintsWithTheme: aTheme [
 ]
 
 { #category : #examples }
+GtThemeExamples >> worldCardColorsWithTheme: aTheme [
+	| aScripter aCard aTarget |
+	aScripter := GtWorldByScripterExamples new worldElementInScripter.
+	aCard := (GtHomeCard new
+			title: 'World card';
+			description: 'World card colors') cardElement.
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Show a card on the World home';
+				block: [ :aWorld | 
+					(aWorld query // GtHome) anyOne addChildFirst: aCard.
+					aWorld theme: aTheme ] ].
+	aTarget := [ :aStep | 
+		aStep
+			// GtHome;
+			// #'card-container';
+			@ [ :anElement | anElement == aCard ] ].
+	aScripter
+		checkStep: [ :aStep | 
+			aTarget value: aStep.
+			aStep
+				label: 'Check the World card background';
+				value: [ :anElement | anElement background paint color blocResolveColorForTheme: anElement theme ]
+					equals: (aTheme button defaultBackground blocResolveColorForTheme: aTheme) ];
+		mouseMoveOverStep: [ :aStep | 
+			aStep label: 'Hover over the World card'.
+			aTarget value: aStep ];
+		checkStep: [ :aStep | 
+			aTarget value: aStep.
+			aStep
+				label: 'Check the World card hover border';
+				value: [ :anElement | anElement border paint color blocResolveColorForTheme: anElement theme ]
+					equals: (aTheme button hoveredBorderColor blocResolveColorForTheme: aTheme) ].
+	^ aScripter
+]
+
+{ #category : #examples }
 GtThemeExamples >> worldCoderWithTheme: aTheme [
 	| aScripter aWorldExamples aForeground aMethodTarget |
 	aScripter := self worldSpotterScripterWithTheme: aTheme.
@@ -3695,6 +3733,98 @@ GtThemeExamples >> worldMenuIconColorsWithTheme: aTheme switchingTo: anotherThem
 								theme: aLocalTheme;
 								background: aLocalTheme default contentBackground ] ].
 			self assertWorldMenuIconColorsIn: aScripter ].
+	^ aScripter
+]
+
+{ #category : #examples }
+GtThemeExamples >> worldSectionCardColorsWithTheme: aTheme [
+	| aSection aScripter aHeading aToolCard anAddCard aWidthCard aSizeCard aUrlCard aRoot aKnowledgeBaseTabs |
+	aSection := GtHomeToolsSection new.
+	aHeading := aSection newSectionTitle: 'Example section'.
+	aToolCard := (aSection
+			newToolCardWithTitle: 'Browse'
+			icon: BrGlamorousVectorIcons browse asElement
+			action: [  ]
+			description: 'Open a browser') id: #'tool-card'.
+	anAddCard := (aSection
+			newAddCardWithTooltip: 'Add a card'
+			size: 135 @ 100
+			action: [  ]) id: #'add-card'.
+	aKnowledgeBaseTabs := GtHomeLepiterKnowledgeBaseTabGroupElement new.
+	aWidthCard := (aSection
+			newHeaderCardWithTitle: 'Width card'
+			description: 'A fixed-width card'
+			width: 210
+			content: (BrHorizontalPane new
+					hFitContent;
+					vFitContent;
+					addChildren: {aKnowledgeBaseTabs createTableOfContentsTabElement.
+							aKnowledgeBaseTabs createDailyNotesTabElement})
+			action: [  ]) id: #'width-card'.
+	aSizeCard := (aSection
+			newHeaderCardWithTitle: 'Size card'
+			description: 'A fixed-size card'
+			size: 140 @ 80
+			content: (BrLabel new
+					aptitude: BrGlamorousLabelAptitude;
+					text: 'Fixed size')
+			action: [  ]) id: #'size-card'.
+	aUrlCard := (aSection
+			newUrlCardWithTitle: 'Documentation'
+			description: 'Read the documentation'
+			url: 'https://gtoolkit.com') id: #'url-card'.
+	aRoot := BrVerticalPane new
+			matchParent;
+			background: aTheme default appBackground;
+			addChild: aHeading;
+			addChild: (BrHorizontalPane new
+					hMatchParent;
+					vFitContent;
+					addChildren: {aToolCard.
+							anAddCard});
+			addChild: (BrHorizontalPane new
+					hMatchParent;
+					vFitContent;
+					addChildren: {aWidthCard.
+							aSizeCard.
+							aUrlCard}).
+	aScripter := BlScripter new extent: 740 @ 340.
+	aScripter root theme: aTheme.
+	aScripter element: aRoot.
+	self
+		assertLabels: #('Example section' 'Read the documentation')
+			foreground: (aTheme label metadataTextForeground
+					blocResolveColorForTheme: aTheme)
+			in: aScripter;
+		assertLabels: #('Table of contents' 'Pages')
+			foreground: (aTheme label defaultTextForeground
+					blocResolveColorForTheme: aTheme)
+			in: aScripter.
+	{#'width-card' -> aTheme button defaultBackground.
+		#'size-card' -> aTheme button defaultBackground.
+		#'url-card' -> aTheme button defaultBackground}
+		do: [ :anExpectation | 
+			aScripter
+				checkStep: [ :aStep | 
+					aStep
+						label: 'Check the surface of ' , anExpectation key;
+						id: anExpectation key;
+						value: [ :aCard | aCard background paint color blocResolveColorForTheme: aCard theme ]
+							equals: (anExpectation value blocResolveColorForTheme: aTheme) ] ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the tool card shadow';
+				id: #'tool-card';
+				value: [ :aCard | aCard effect color blocResolveColorForTheme: aCard theme ]
+					equals: (aTheme default defaultShadowColor blocResolveColorForTheme: aTheme) ];
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the add card icon foreground';
+				id: #'add-card';
+				// BrButton;
+				value: [ :aButton | aButton icon background paint color blocResolveColorForTheme: aButton theme ]
+					equals: (aTheme button defaultTextForeground blocResolveColorForTheme: aTheme) ].
 	^ aScripter
 ]
 

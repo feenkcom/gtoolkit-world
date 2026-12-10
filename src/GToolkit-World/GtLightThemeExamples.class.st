@@ -584,6 +584,13 @@ GtLightThemeExamples >> stackDebuggerPanePaints [
 ]
 
 { #category : #examples }
+GtLightThemeExamples >> worldCardColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self worldCardColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #examples }
 GtLightThemeExamples >> worldCoderColors [
 	<gtExample>
 	<return: #BlScripter>
@@ -597,6 +604,13 @@ GtLightThemeExamples >> worldMenuIconColors [
 	^ self
 		worldMenuIconColorsWithTheme: BrGlamorousLightTheme new
 		switchingTo: BrGlamorousDarkTheme new
+]
+
+{ #category : #examples }
+GtLightThemeExamples >> worldSectionCardColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self worldSectionCardColorsWithTheme: BrGlamorousLightTheme new
 ]
 
 { #category : #examples }

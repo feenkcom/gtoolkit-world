@@ -32,82 +32,25 @@ GtHomeSection >> isEmptySection [
 { #category : #'instance creation' }
 GtHomeSection >> newAddCardWithTooltip: aTooltip size: aPoint action: aBlock [
 	| anAddButton |
-		
 	anAddButton := BrButton new
-		aptitude: BrGlamorousButtonWithIconCircularAptitude;
-		icon: (BrGlamorousVectorIcons add asElement 
-			background: BrGlamorousColors defaultButtonBorderColor);
-		label: aTooltip;
-		beHuge;
-		constraintsDo: [ :c | 
-			c frame horizontal alignCenter.
-			c frame vertical alignCenter ];
-		action: aBlock.
-	
-	^ 	BrFrame new
-			exact: aPoint;
-			padding: (BlInsets all: 1);
-			margin: (BlInsets top: self spaceGap left: 2 * self spaceGap bottom: self spaceGap right: 2 * self spaceGap);
-			addChild: anAddButton
-]
+			aptitude: BrGlamorousButtonWithIconCircularAptitude;
+			icon: BrGlamorousVectorIcons add asElement;
+			label: aTooltip;
+			beHugeSize;
+			constraintsDo: [ :c | 
+				c frame horizontal alignCenter.
+				c frame vertical alignCenter ];
+			action: aBlock.
 
-{ #category : #'instance creation' }
-GtHomeSection >> newCard [
-	self deprecated: 'not used'.
-	^ self newCardWithoutIcon
-		addAptitude: BrIconAptitude new +(BrShadowAptitude new width: 8; offset: 1@1; color: (Color r: 200 g: 200 b: 200 range: 255));
-		yourself
-]
-
-{ #category : #'instance creation' }
-GtHomeSection >> newCardWithTitle: aTitle description: aDescription action: aBlock [ 
-	| cardElement |	
-	self deprecated: 'not used'.
-	cardElement := self newCardWithoutIcon
-		title: aTitle;
-		description: ((aTitle asRopedText fontSize: 16) 
-			append: ((String cr, String cr) asRopedText); 
-			append: (aDescription asRopedText "foreground: Color gray; "fontSize: 14)).
-	cardElement action: aBlock.
-		
-	^ cardElement
-]
-
-{ #category : #'instance creation' }
-GtHomeSection >> newCardWithTitle: aTitle description: aDescription picture: anElementOrStencil action: aBlock [ 
-	self deprecated: 'not used'.
-	^ self newCard
-		title: aTitle;
-		description: ((aTitle asRopedText fontSize: 18) 
-			append: ((String cr, String cr) asRopedText); 
-			append: (aDescription asRopedText "foreground: Color gray; "fontSize: 14));
-		picture: (BlElement new 
-			constraintsDo: [ :c |
-				c horizontal matchParent.
-				c vertical matchParent ];
-			layout: BlLinearLayout new;
-			addChild: (anElementOrStencil asElement background: Color white; size: 300@300; asScalableElement);
-			margin: (BlInsets all: 10);
-			background: Color white;
-			geometry: (BlRoundedRectangleGeometry cornerRadius: 4);
-			aptitude:" BrGlamorousButtonExteriorLook new + "BrShadowAptitude new;
-"			border: (BlBorder paint: BrGlamorousColors defaultButtonBorderColor); "
-			preventMeAndChildrenMouseEvents);
-		action: aBlock
-]
-
-{ #category : #'instance creation' }
-GtHomeSection >> newCardWithoutIcon [
-	^ BrCard new
-		aptitude: (BrShadowAptitude new beLarge)+
-			(BrDescriptionAptitude new readonly glamorousRegularFont descriptionDo: [:e | e padding: (BlInsets all: 10)]) +
-			(BrGlamorousButtonExteriorAptitude new backgroundPaint: BrGlamorousColors secondaryHeaderBackgroundColor);
-		layout: (BlLinearLayout horizontal alignCenter cellSpacing: 0);
-		geometry: (BlRoundedRectangleGeometry cornerRadius: 2);
-		constraintsDo: [ :c |
-			c horizontal exact: 250.
-			c vertical exact: 100 ];
-		margin: (BlInsets top: self spaceGap left: self spaceGap * 2 bottom: self spaceGap right: self spaceGap * 2)
+	^ BrFrame new
+		exact: aPoint;
+		padding: (BlInsets all: 1);
+		margin: (BlInsets
+				top: self spaceGap
+				left: 2 * self spaceGap
+				bottom: self spaceGap
+				right: 2 * self spaceGap);
+		addChild: anAddButton
 ]
 
 { #category : #'instance creation' }
@@ -142,11 +85,8 @@ GtHomeSection >> newHeaderCardWithTitle: aTitle description: aDescription size: 
 	container := BrButton new
 			size: aPoint;
 			layout: BlLinearLayout vertical;
-			aptitude: (BrGlamorousButtonExteriorAptitude new
-					backgroundPaint: Color white;
-					borderPaint: Color transparent)
-					+ BrGlamorousButtonWithLabelTooltipAptitude2 new
-					+ BrShadowAptitude new;
+			aptitude: (BrGlamorousButtonExteriorAptitude new borderPaint: Color transparent)
+					+ BrGlamorousButtonWithLabelTooltipAptitude2 new + BrShadowAptitude new;
 			label: aDescription;
 			padding: (BlInsets all: 1);
 			margin: (BlInsets
@@ -162,18 +102,14 @@ GtHomeSection >> newHeaderCardWithTitle: aTitle description: aDescription size: 
 
 { #category : #'instance creation' }
 GtHomeSection >> newHeaderCardWithTitle: aTitle description: aDescription width: aWidth content: anElement action: aBlock [
-	| container headerContainer |
+	| container |
 	container := BrButton new
 			constraintsDo: [ :c | 
 				c vertical fitContent.
 				c horizontal exact: aWidth ];
 			layout: BlLinearLayout vertical;
-			background: Color red;
-			aptitude: (BrGlamorousButtonExteriorAptitude new
-					backgroundPaint: Color white;
-					borderPaint: Color transparent)
-					+ BrGlamorousButtonWithLabelTooltipAptitude2 new
-					+ BrShadowAptitude new;
+			aptitude: (BrGlamorousButtonExteriorAptitude new borderPaint: Color transparent)
+					+ BrGlamorousButtonWithLabelTooltipAptitude2 new + BrShadowAptitude new;
 			label: aDescription;
 			padding: (BlInsets all: 1);
 			margin: (BlInsets
@@ -183,19 +119,7 @@ GtHomeSection >> newHeaderCardWithTitle: aTitle description: aDescription width:
 					right: 2 * self spaceGap);
 			geometry: (BlRoundedRectangleGeometry cornerRadius: 2);
 			action: aBlock.
-
-	headerContainer := BlElement new
-			constraintsDo: [ :c | 
-				c horizontal fitContent.
-				c vertical fitContent ];
-			layout: BlLinearLayout vertical;
-			background: BrGlamorousColors defaultButtonBorderColor;
-			addChild: (BrLabel new
-					aptitude: (BrGlamorousLabelAptitude new fontSize: 10);
-					text: aTitle).
-
-	^ container addChild: anElement preventMeAndChildrenMouseEvents	"
-		addChild: headerContainer preventMeAndChildrenMouseEvents; "
+	^ container addChild: anElement preventMeAndChildrenMouseEvents
 ]
 
 { #category : #'instance creation' }
@@ -282,10 +206,7 @@ GtHomeSection >> newSectionContainer [
 { #category : #'instance creation' }
 GtHomeSection >> newSectionTitle: aString [
 	^ BrLabel new
-		aptitude:
-			(BrGlamorousLabelAptitude new
-				foreground: Color gray;
-				fontSize: 14);
+		aptitude: (BrGlamorousMetadataLabelAptitude new fontSize: 14);
 		padding: self newSectionTitlePaddingInsets;
 		text: aString
 ]
@@ -343,12 +264,7 @@ GtHomeSection >> newToolCardWithTitle: aString icon: anElement action: aBlock de
 				+ BrGlamorousButtonWithLabelTooltipAptitude2 new
 				+ (BrShadowAptitude new
 						width: 8;
-						offset: 1 @ 1;
-						color: (Color
-								r: 200
-								g: 200
-								b: 200
-								range: 255));
+						offset: 1 @ 1);
 		geometry: (BlRoundedRectangleGeometry cornerRadius: 4);
 		layout: BlLinearLayout vertical alignCenter;
 		addChild: iconElement;
@@ -361,23 +277,17 @@ GtHomeSection >> newUrlCardWithTitle: aTitle description: aDescription url: aUrl
 		newHeaderCardWithTitle: 'www'
 		description: aDescription
 		size: 200 @ 80
-		content:
-			(BlElement new
+		content: (BlElement new
 				constraintsDo: [ :c | 
 					c horizontal matchParent.
 					c vertical matchParent ];
 				layout: BlLinearLayout vertical alignCenter;
-				addChild:
-					(BrLabel new
+				addChild: (BrLabel new
 						text: aTitle;
 						aptitude: BrGlamorousLabelAptitude);
-				addChild:
-					(BrLabel new
+				addChild: (BrLabel new
 						text: aDescription;
-						aptitude:
-							(BrGlamorousLabelAptitude new
-								fontSize: 10;
-								foreground: Color gray)))
+						aptitude: (BrGlamorousMetadataLabelAptitude new fontSize: 10)))
 		action: [ :card | WebBrowser openOn: aUrl ]
 ]
 
