@@ -77,27 +77,32 @@ GtPackageDependencyStatusesComparisonExamples >> comparisonWithAddedRemovedAndCh
 { #category : #examples }
 GtPackageDependencyStatusesComparisonExamples >> flowElement [
 	<gtExample>
-	<return: #BlElement>
-	| aFlow theLines theDots |
-	aFlow := (GtPackageDependencyStatusesComparisonFlow
-			on: self comparisonWithAddedRemovedAndChanged) create.
-	theLines := aFlow children
-			select: [ :each | each isKindOf: BlParabollaArcElement ].
-	theDots := aFlow children
-			select: [ :each | each geometry isKindOf: BlCircleGeometry ].
-	self assert: theLines size equals: 31.
-	self assert: theDots size equals: 64.
+	<return: #GtPackageDependencyStatusesComparisonFlowElement>
+	| aFlow |
+	aFlow := GtPackageDependencyStatusesComparisonFlowElement
+			comparison: self comparisonWithAddedRemovedAndChanged
+			showsUnchanged: true.
+	self assert: (aFlow layout isKindOf: BlGridLayout).
+	self assert: (aFlow children at: 1) text asString equals: 'Before'.
+	self assert: (aFlow children at: 5) text asString equals: 'After'.
+	self
+		assert: (aFlow children select: [ :each | each isKindOf: BlParabollaArcElement ]) size
+		equals: 31.
+	self
+		assert: (aFlow children select: [ :each | each geometry isKindOf: BlCircleGeometry ])
+				size
+		equals: 64.
 	^ aFlow
 ]
 
 { #category : #examples }
 GtPackageDependencyStatusesComparisonExamples >> flowElementOfIdenticalReportsWithoutUnchanged [
 	<gtExample>
-	<return: #BlElement>
+	<return: #GtPackageDependencyStatusesComparisonFlowElement>
 	| aFlow |
-	aFlow := (GtPackageDependencyStatusesComparisonFlow on: self identicalReports)
-			showsUnchanged: false;
-			create.
+	aFlow := GtPackageDependencyStatusesComparisonFlowElement
+			comparison: self identicalReports
+			showsUnchanged: false.
 	self
 		assert: (aFlow children select: [ :each | each geometry isKindOf: BlCircleGeometry ])
 				isEmpty.
@@ -107,12 +112,11 @@ GtPackageDependencyStatusesComparisonExamples >> flowElementOfIdenticalReportsWi
 { #category : #examples }
 GtPackageDependencyStatusesComparisonExamples >> flowElementWithoutUnchanged [
 	<gtExample>
-	<return: #BlElement>
+	<return: #GtPackageDependencyStatusesComparisonFlowElement>
 	| aFlow |
-	aFlow := (GtPackageDependencyStatusesComparisonFlow
-			on: self comparisonWithAddedRemovedAndChanged)
-			showsUnchanged: false;
-			create.
+	aFlow := GtPackageDependencyStatusesComparisonFlowElement
+			comparison: self comparisonWithAddedRemovedAndChanged
+			showsUnchanged: false.
 	self
 		assert: (aFlow children select: [ :each | each isKindOf: BlParabollaArcElement ]) size
 		equals: 1.

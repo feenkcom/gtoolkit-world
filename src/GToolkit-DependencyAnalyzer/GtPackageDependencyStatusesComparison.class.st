@@ -93,9 +93,9 @@ GtPackageDependencyStatusesComparison >> gtFlowFor: aView [
 		title: 'Flow';
 		priority: 2;
 		question: 'Which dependencies moved between status groups?';
-		stencil: [ (GtPackageDependencyStatusesComparisonFlow on: self)
-				showsUnchanged: aShowsUnchanged;
-				create ];
+		stencil: [ GtPackageDependencyStatusesComparisonFlowElement
+				comparison: self
+				showsUnchanged: aShowsUnchanged ];
 		actionToggleDo: [ :aToggle | 
 			aToggle
 				label: 'Show unchanged';
