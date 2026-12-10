@@ -70,3 +70,10 @@ GtWorldPreviewerTabContentPagerModel >> pagerPagePreviews [
 				pager: self pagerElement;
 				pageIndex: index ]
 ]
+
+{ #category : #accessing }
+GtWorldPreviewerTabContentPagerModel >> paneForObject: anObject matchingTool: aBlock [
+	^ self pagerPagePreviews
+		detect: [ :aPage | aPage representsObject: anObject matchingTool: aBlock ]
+		ifNone: [ nil ]
+]

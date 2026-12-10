@@ -63,8 +63,51 @@ GtWorldPreviewerPagerPageModel >> pager: aPager [
 	pager := aPager.
 ]
 
+{ #category : #testing }
+GtWorldPreviewerPagerPageModel >> representsObject: anObject matchingTool: aBlock [
+	self
+		toolElementDo: [ :anElement | 
+			(self
+				tool: anElement phlow entity
+				representsObject: anObject
+				matching: aBlock) ifTrue: [ ^ true ].
+			anElement phlow toolViewModel
+				ifNotNil: [ :aViewModel | 
+					(aViewModel isKindOf: GtPhlowToolCompositeViewModel)
+						ifTrue: [ aViewModel tabGroup tabs
+								do: [ :aTab | 
+									aTab
+										widgetDo: [ :aTabWidget | 
+											(self
+												tool: aTabWidget phlow entity
+												representsObject: anObject
+												matching: aBlock) ifTrue: [ ^ true ] ] ] ].
+					(aBlock isNil and: [ aViewModel object == anObject ]) ifTrue: [ ^ true ] ] ].
+	^ false
+]
+
 { #category : #accessing }
 GtWorldPreviewerPagerPageModel >> select [
+	| index |
+	index := pager pages identityIndexOf: page.
+	index = 0 ifTrue: [ ^ self ].
 	tabModelWithSpace select.
-	pager scrollTo: pageIndex
+	pager scrollTo: index
+]
+
+{ #category : #private }
+GtWorldPreviewerPagerPageModel >> tool: aTool representsObject: anObject matching: aBlock [
+	^ (aTool isKindOf: GtPhlowAbstractTool)
+		and: [ aTool object == anObject
+				and: [ aBlock ifNil: [ true ] ifNotNil: [ aBlock value: aTool ] ] ]
+]
+
+{ #category : #accessing }
+GtWorldPreviewerPagerPageModel >> toolElementDo: aBlock [
+	| anElement |
+	anElement := page contentElement.
+	(anElement isKindOf: GtPagerWrapperElement)
+		ifTrue: [ anElement hasTool ifFalse: [ ^ self ].
+			anElement := anElement tool ].
+	anElement ifNotNil: aBlock
 ]

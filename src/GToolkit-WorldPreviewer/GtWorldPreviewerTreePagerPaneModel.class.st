@@ -25,6 +25,14 @@ GtWorldPreviewerTreePagerPaneModel >> asElementScaled: aScale [
 ]
 
 { #category : #accessing }
+GtWorldPreviewerTreePagerPaneModel >> currentPaneElement [
+	^ treePager
+		childNodeForPaneModel: paneModel
+		ifFound: [ :anElement | paneElement := anElement ]
+		ifNone: [ nil ]
+]
+
+{ #category : #accessing }
 GtWorldPreviewerTreePagerPaneModel >> paneElement [
 	^ paneElement
 ]
@@ -46,8 +54,30 @@ GtWorldPreviewerTreePagerPaneModel >> paneModel: anObject [
 
 { #category : #'api - actions' }
 GtWorldPreviewerTreePagerPaneModel >> select [
+	| link |
 	tabModelWithSpace select.
-	treePager smoothScrollToColumn: paneElement constraints horizontalTreeFlow depth
+	self currentPaneElement
+		ifNotNil: [ :anElement | ^ treePager smoothScrollToColumn: anElement constraints horizontalTreeFlow depth ].
+	link := paneModel previousLink.
+	(link isKindOf: GtTreePagerLinkModel)
+		ifTrue: [ link withAllPreviousLinks
+				reverseDo: [ :eachLink | 
+					((eachLink isKindOf: GtTreePagerLinkModel) and: [ eachLink isSpawned not ])
+						ifTrue: [ eachLink expand ] ] ].
+	BlTaskAction
+		enqueueElement: treePager
+		action: [ self currentPaneElement
+				ifNotNil: [ :anElement | treePager smoothScrollToColumn: anElement constraints horizontalTreeFlow depth ] ]
+]
+
+{ #category : #accessing }
+GtWorldPreviewerTreePagerPaneModel >> toolElementDo: aBlock [
+	self currentPaneElement
+		ifNotNil: [ :anElement | ^ anElement realToolElementDo: aBlock ].
+	BlTaskAction
+		enqueueElement: treePager
+		action: [ self currentPaneElement
+				ifNotNil: [ :anElement | anElement realToolElementDo: aBlock ] ]
 ]
 
 { #category : #accessing }
