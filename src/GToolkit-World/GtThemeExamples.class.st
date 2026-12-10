@@ -1365,6 +1365,28 @@ GtThemeExamples >> assertWorldTabColorsIn: aScripter [
 ]
 
 { #category : #examples }
+GtThemeExamples >> asyncWidgetRenderingForegroundWithTheme: aTheme [
+	| aScripter aWidget |
+	aWidget := BrAsyncWidgetExamples new basicAsyncWidget.
+	aWidget
+		matchParent;
+		strategy: BrAsyncElementFutureNeverUpdateStrategy new;
+		stencil: [ BlElement new ].
+	aScripter := BlScripter new extent: 360 @ 120.
+	aScripter root theme: aTheme.
+	aScripter element: aWidget.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the async widget rendering label foreground';
+				// BrLabel;
+				@ [ :aLabel | aLabel text asString beginsWith: 'Rendering' ];
+				value: [ :aLabel | self resolvedTextForegroundOf: aLabel aptitude label ]
+					equals: (aTheme label metadataTextForeground blocResolveColorForTheme: aTheme) ].
+	^ aScripter
+]
+
+{ #category : #examples }
 GtThemeExamples >> baselinePackageExpanderBackgroundWithTheme: aTheme [
 	| aCoder aPane aScripter |
 	aCoder := GtPharoMethodCoder
@@ -1930,6 +1952,27 @@ GtThemeExamples >> lepiterCreateExampleCodeFontWithTheme: aTheme [
 							self assert: aStyle resolvedFontFamilyName equals: aCodeFont familyName.
 							self assert: aStyle resolvedDefaultFontSize equals: 20.
 							self assert: aStyle resolvedFontSize value equals: 10 ] ] ].
+	^ aScripter
+]
+
+{ #category : #examples }
+GtThemeExamples >> lepiterExampleRenderingForegroundWithTheme: aTheme [
+	| aSnippet aSnippetElement aScripter |
+	aSnippet := LeExampleSnippetViewModelExamples new instanceSideExampleSnippet.
+	aSnippetElement := LeExampleSnippetElement new
+			snippetViewModel: aSnippet asSnippetViewModel.
+	aScripter := BlScripter new.
+	aScripter space root theme: aTheme.
+	aScripter element: aSnippetElement snippetContent.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the pending example snippet label foreground';
+				// #example;
+				// BlAttributedTextElement;
+				@ [ :aGlyph | aGlyph text asString beginsWith: 'Rendering' ];
+				value: [ :aGlyph | self resolvedTextForegroundOf: aGlyph ]
+					equals: (aTheme label metadataTextForeground blocResolveColorForTheme: aTheme) ].
 	^ aScripter
 ]
 
@@ -3241,6 +3284,36 @@ GtThemeExamples >> packageCoderTitleFontsWithTheme: aTheme [
 	^ aScripter
 ]
 
+{ #category : #examples }
+GtThemeExamples >> phlowForwarderRenderingForegroundWithTheme: aTheme [
+	| aView aForwarder aScripter |
+	aView := GtPhlowForwarderView new
+			object: AsyncPendingFuture new;
+			view: #gtPrintFor:.
+	aForwarder := aView asElementDo: [ :anElement | anElement ].
+	aScripter := BlScripter new.
+	aScripter space root theme: aTheme.
+	[ aScripter setElement: aForwarder.
+	aScripter wait
+		forCondition: [ aForwarder
+					childWithId: #'phlow--forwarder-container'
+					ifFound: [ :aContainer | 
+						aContainer children
+							anySatisfy: [ :aChild | aChild visibility = BlVisibility visible ] ]
+					ifNone: [ false ] ]
+			pulseDuring: 5 seconds;
+		playNoPulse.
+	aScripter check
+		label: 'Check the pending forwarder label foreground';
+		// #'phlow--forwarder-container';
+		// BlAttributedTextElement;
+		@ [ :aGlyph | aGlyph text asString beginsWith: 'Rendering' ];
+		value: [ :aGlyph | self resolvedTextForegroundOf: aGlyph ]
+			equals: (aTheme label metadataTextForeground blocResolveColorForTheme: aTheme);
+		playNoPulse ] ensure: [ aForwarder cancelHard interrupt ].
+	^ aScripter
+]
+
 { #category : #private }
 GtThemeExamples >> resolvedTextFontStyleOf: anElement at: anIndex [
 	| aStyle |
@@ -3396,6 +3469,54 @@ GtThemeExamples >> spotterLegacyDropdownBackgroundWithTheme: aTheme [
 				// BrAnchoredElement;
 				value: [ :anElement | anElement background paint color blocResolveColorForTheme: anElement theme ]
 					equals: (aTheme header secondaryBackgroundColor blocResolveColorForTheme: aTheme) ].
+	^ aScripter
+]
+
+{ #category : #examples }
+GtThemeExamples >> spotterRenderingForegroundWithTheme: aTheme [
+	| aPreview aScripter aPreviewTitle |
+	aTheme label constantAt: #summaryTextForeground put: Color magenta.
+	aTheme themeModified.
+	aPreview := GtStreamingSpotterPreviewElement new
+			theme: aTheme;
+			background: aTheme default contentBackground;
+			yourself.
+	aScripter := BlScripter new
+			extent: 380 @ 160;
+			element: aPreview;
+			yourself.
+	aPreviewTitle := 'Preview title'.
+	[ aScripter do
+		label: 'Wait for a Spotter preview';
+		block: [ aPreview asyncFuture future: AsyncPendingFuture new ];
+		playPulseOnce.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Use the metadata foreground while rendering';
+				// BlAttributedTextElement;
+				value: [ :aGlyph | 
+						{aGlyph text asString beginsWith: 'Rendering'.
+							self resolvedTextForegroundOf: aGlyph} ]
+					equals: {true.
+							aTheme label metadataTextForeground blocResolveColorForTheme: aTheme} ].
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Display the completed Spotter preview';
+				block: [ aPreview asyncFuture
+						future: (AsyncReadyFuture value: aPreviewTitle -> BlElement new) ] ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Use the summary foreground for the preview title';
+				// BlAttributedTextElement;
+				value: [ :aGlyph | 
+						{aGlyph text asString.
+							self resolvedTextForegroundOf: aGlyph} ]
+					equals: {aPreviewTitle.
+							aTheme label summaryTextForeground blocResolveColorForTheme: aTheme} ] ]
+		ensure: [ aPreview asyncFuture cancelHard interrupt ].
 	^ aScripter
 ]
 
