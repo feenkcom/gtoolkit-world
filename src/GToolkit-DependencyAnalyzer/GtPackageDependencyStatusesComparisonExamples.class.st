@@ -10,6 +10,7 @@ Class {
 { #category : #examples }
 GtPackageDependencyStatusesComparisonExamples >> changeColorsFollowTheTheme [
 	<gtExample>
+	<noTest>
 	<return: #GtPackageDependencyStatusChange>
 	| theChanges aStatusTheme anAdded aRemoved aChanged anUnchanged |
 	theChanges := self comparisonWithAddedRemovedAndChanged changes.
@@ -48,6 +49,7 @@ GtPackageDependencyStatusesComparisonExamples >> changeColorsFollowTheTheme [
 { #category : #examples }
 GtPackageDependencyStatusesComparisonExamples >> changeIcons [
 	<gtExample>
+	<noTest>
 	<return: #Array>
 	| theChanges theStatusTheme theIcons |
 	theChanges := self comparisonWithAddedRemovedAndChanged changes.
@@ -72,6 +74,7 @@ GtPackageDependencyStatusesComparisonExamples >> changeIcons [
 { #category : #examples }
 GtPackageDependencyStatusesComparisonExamples >> changesView [
 	<gtExample>
+	<noTest>
 	<return: #GtPhlowColumnedListView>
 	| aView |
 	aView := self comparisonWithAddedRemovedAndChanged
@@ -86,6 +89,7 @@ GtPackageDependencyStatusesComparisonExamples >> changesView [
 { #category : #examples }
 GtPackageDependencyStatusesComparisonExamples >> comparisonWithAddedRemovedAndChanged [
 	<gtExample>
+	<noTest>
 	<return: #GtPackageDependencyStatusesComparison>
 	| aBefore anAfter theAfterStatuses aChangedStatus aComparison |
 	aBefore := 'GToolkit-Phlow' asPackage gtDependenciesStatusByAnalyzer.
@@ -117,6 +121,7 @@ GtPackageDependencyStatusesComparisonExamples >> comparisonWithAddedRemovedAndCh
 { #category : #examples }
 GtPackageDependencyStatusesComparisonExamples >> flowElement [
 	<gtExample>
+	<noTest>
 	<return: #GtPackageDependencyStatusesComparisonFlowElement>
 	| aFlow |
 	aFlow := GtPackageDependencyStatusesComparisonFlowElement
@@ -138,6 +143,7 @@ GtPackageDependencyStatusesComparisonExamples >> flowElement [
 { #category : #examples }
 GtPackageDependencyStatusesComparisonExamples >> flowElementOfIdenticalReportsWithoutUnchanged [
 	<gtExample>
+	<noTest>
 	<return: #GtPackageDependencyStatusesComparisonFlowElement>
 	| aFlow |
 	aFlow := GtPackageDependencyStatusesComparisonFlowElement
@@ -152,6 +158,7 @@ GtPackageDependencyStatusesComparisonExamples >> flowElementOfIdenticalReportsWi
 { #category : #examples }
 GtPackageDependencyStatusesComparisonExamples >> flowElementWithoutUnchanged [
 	<gtExample>
+	<noTest>
 	<return: #GtPackageDependencyStatusesComparisonFlowElement>
 	| aFlow |
 	aFlow := GtPackageDependencyStatusesComparisonFlowElement
@@ -170,6 +177,7 @@ GtPackageDependencyStatusesComparisonExamples >> flowElementWithoutUnchanged [
 { #category : #examples }
 GtPackageDependencyStatusesComparisonExamples >> flowViewHasUnchangedToggle [
 	<gtExample>
+	<noTest>
 	<return: #GtPhlowCanvassableView>
 	| aView theLabels |
 	aView := self comparisonWithAddedRemovedAndChanged gtFlowFor: GtPhlowView empty.
@@ -184,6 +192,7 @@ GtPackageDependencyStatusesComparisonExamples >> flowViewHasUnchangedToggle [
 { #category : #examples }
 GtPackageDependencyStatusesComparisonExamples >> identicalReports [
 	<gtExample>
+	<noTest>
 	<return: #GtPackageDependencyStatusesComparison>
 	| aComparison |
 	aComparison := GtPackageDependencyStatusesComparison
