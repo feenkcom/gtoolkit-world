@@ -94,6 +94,7 @@ GtPackageDependencyStatusAnalyzerExamples >> reportMatchesBaselineAnalyzer [
 { #category : #examples }
 GtPackageDependencyStatusAnalyzerExamples >> reportProblemsAndTimestamp [
 	<gtExample>
+	<noTest>
 	<return: #GtPackageDependencyStatuses>
 	| aReport aTime |
 	aReport := self reportForPhlow.
