@@ -400,6 +400,13 @@ GtLWorldConversationOverviewDropdownExamples >> pendingInputOpensItsConversation
 			aStep
 				// GtLACPSessionToolElement;
 				satisfies: [ :anElement | anElement chat == session ] ].
+	scripter assert
+		onSpaceRoot;
+		// (GtPagerSettings isTreePager
+				ifTrue: [ #'tree-pager--maximized-toolbar' ]
+				ifFalse: [ GtPagerMaximizedPageElementId ]);
+		notExists;
+		play.
 	GtLACPAttentionScripterExamples new
 		assertInteraction: (context at: 'request')
 		visibleIn: scripter.

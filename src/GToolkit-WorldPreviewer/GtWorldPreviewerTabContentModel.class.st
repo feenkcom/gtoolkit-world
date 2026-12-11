@@ -21,3 +21,8 @@ GtWorldPreviewerTabContentModel >> computeScreenshot [
 GtWorldPreviewerTabContentModel >> paneForObject: anObject matchingTool: aBlock [
 	^ nil
 ]
+
+{ #category : #accessing }
+GtWorldPreviewerTabContentModel >> paneMatchingTool: aBlock [
+	^ nil
+]

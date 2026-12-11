@@ -91,9 +91,7 @@ GtWorldPreviewerExamples >> paneLookupRevealsCollapsedTreePane [
 	self assert: (scripter model paneForObject: object copy) isNil.
 	self
 		assert: (scripter model paneForObject: object matchingTool: [ :aTool | false ]) isNil.
-	target := scripter model
-			paneForObject: object
-			matchingTool: [ :aTool | aTool == tool ].
+	target := scripter model paneMatchingTool: [ :aTool | aTool == tool ].
 	self assert: target paneModel == leafPane.
 	self assert: target currentPaneElement isNil.
 	self assert: scripter element tabs tabs first isSelected.
@@ -129,9 +127,12 @@ GtWorldPreviewerExamples >> paneLookupSelectsMatchingBackgroundTreePane [
 		doStep: [ :aStep | aStep block: [ scripter element showSpace: otherSpace select: false ] ].
 	self
 		assert: (scripter model paneForObject: object) paneModel phlowTool == otherTool.
-	target := scripter model
-			paneForObject: object
-			matchingTool: [ :aTool | aTool == matchingTool ].
+	target := scripter model paneMatchingTool: [ :aTool | aTool == matchingTool ].
+	self
+		assert: (scripter model
+				paneForObject: object
+				matchingTool: [ :aTool | aTool == matchingTool ]) paneModel
+				== target paneModel.
 	self assert: target paneModel phlowTool == matchingTool.
 	self assert: scripter element tabs tabs first isSelected.
 	scripter

@@ -77,3 +77,10 @@ GtWorldPreviewerTabContentPagerModel >> paneForObject: anObject matchingTool: aB
 		detect: [ :aPage | aPage representsObject: anObject matchingTool: aBlock ]
 		ifNone: [ nil ]
 ]
+
+{ #category : #accessing }
+GtWorldPreviewerTabContentPagerModel >> paneMatchingTool: aBlock [
+	^ self pagerPagePreviews
+		detect: [ :aPage | aPage matchesTool: aBlock ]
+		ifNone: [ nil ]
+]

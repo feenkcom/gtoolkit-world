@@ -1325,18 +1325,18 @@ GtThemeExamples >> assertWorldSpotterSearchFieldIn: aScripter [
 	aScripter
 		checkStep: [ :aStep | 
 			aStep
-				label: 'Check the focused Spotter search editor';
+				label: 'Check the borderless Spotter search editor with focus';
 				onSpaceRoot;
 				// GtStreamingSpotterSearchField;
 				value: [ :anEditor | 
 						{anEditor text isEmpty.
 							anEditor geometry class.
-							anEditor border paint color blocResolveColorForTheme: anEditor theme.
+							anEditor border.
 							anEditor effect class.
 							anEditor effect color blocResolveColorForTheme: anEditor theme} ]
 					equals: {true.
 							BlRoundedRectangleGeometry.
-							aTheme editor focusedBorderColor blocResolveColorForTheme: aTheme.
+							BlBorder empty.
 							BlGaussianShadowEffect.
 							aTheme default focusedShadowColor blocResolveColorForTheme: aTheme} ].
 	aScripter
@@ -1359,13 +1359,13 @@ GtThemeExamples >> assertWorldSpotterSearchFieldIn: aScripter [
 	aScripter
 		checkStep: [ :aStep | 
 			aStep
-				label: 'Check the unfocused Spotter search editor border and shadow';
+				label: 'Check the borderless Spotter search editor without focus';
 				onSpaceRoot;
 				// GtStreamingSpotterSearchField;
 				value: [ :anEditor | 
-						{anEditor border paint color blocResolveColorForTheme: anEditor theme.
+						{anEditor border.
 							anEditor effect color blocResolveColorForTheme: anEditor theme} ]
-					equals: {aTheme editor borderColor blocResolveColorForTheme: aTheme.
+					equals: {BlBorder empty.
 							aTheme default defaultShadowColor blocResolveColorForTheme: aTheme} ].
 	aScripter requestFocus
 		onSpaceRoot;

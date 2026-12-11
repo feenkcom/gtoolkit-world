@@ -13,6 +13,17 @@ GtWorldPreviewerModel >> asElement [
 	^ GtWorldPreviewerElement new previewer: self
 ]
 
+{ #category : #private }
+GtWorldPreviewerModel >> detectPaneInTabs: aBlock [
+	worldElement ifNil: [ ^ nil ].
+	worldElement tabs tabs
+		do: [ :aTab | 
+			(aTab model isKindOf: BlSpace)
+				ifTrue: [ (aBlock value: (GtWorldPreviewerTabModel new tabSpace: aTab))
+						ifNotNil: [ :aPane | ^ aPane ] ] ].
+	^ nil
+]
+
 { #category : #accessing }
 GtWorldPreviewerModel >> gtLiveFor: aView [
 	<gtView>
@@ -36,14 +47,14 @@ GtWorldPreviewerModel >> paneForObject: anObject [
 
 { #category : #accessing }
 GtWorldPreviewerModel >> paneForObject: anObject matchingTool: aBlock [
-	(anObject isNil or: [ worldElement isNil ]) ifTrue: [ ^ nil ].
-	worldElement tabs tabs
-		do: [ :aTab | 
-			(aTab model isKindOf: BlSpace)
-				ifTrue: [ ((GtWorldPreviewerTabModel new tabSpace: aTab)
-						paneForObject: anObject
-						matchingTool: aBlock) ifNotNil: [ :aPane | ^ aPane ] ] ].
-	^ nil
+	anObject ifNil: [ ^ nil ].
+	^ self
+		detectPaneInTabs: [ :aTabModel | aTabModel paneForObject: anObject matchingTool: aBlock ]
+]
+
+{ #category : #accessing }
+GtWorldPreviewerModel >> paneMatchingTool: aBlock [
+	^ self detectPaneInTabs: [ :aTabModel | aTabModel paneMatchingTool: aBlock ]
 ]
 
 { #category : #accessing }
