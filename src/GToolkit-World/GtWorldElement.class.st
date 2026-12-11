@@ -257,12 +257,6 @@ GtWorldElement >> newActionItemsInto: anActionbar [
 			withHostElement: anActionbar ]
 ]
 
-{ #category : #private }
-GtWorldElement >> newChatRegistryDropdown [
-	^ GtLWorldChatRegistryDropdown new
-		initializeForWorldElement: self
-]
-
 { #category : #'instance creation' }
 GtWorldElement >> newLepiterStatusButton [
 	"Answer a dropdown button for the  status of knowledge base associated with the current world"

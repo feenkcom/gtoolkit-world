@@ -89,8 +89,7 @@ GtLWorldConversationOverviewDropdown >> newDropdownButton [
 
 { #category : #building }
 GtLWorldConversationOverviewDropdown >> newDropdownContent [
-	^ GtLConversationOverviewElement new
-		overview: overview;
+	^ (GtLConversationOverviewElement forOverview: overview)
 		navigationHost: self;
 		hExact: 650;
 		vExact: 420;
@@ -125,13 +124,20 @@ GtLWorldConversationOverviewDropdown >> onAddedToSceneGraph [
 
 { #category : #'private - events' }
 GtLWorldConversationOverviewDropdown >> onGtPhlowObjectToSpawn: anEvent [
-	| tool |
+	| tool conversationTool |
 	anEvent isConsumed ifTrue: [ ^ self ].
 	self hideDropdownAfterSpawn.
-	(anEvent propertyAt: #gtACPNewSessionSpawn ifAbsent: [ false ])
-		ifFalse: [ ^ self ].
-	anEvent consumed: true.
 	tool := anEvent tool.
+	conversationTool := tool conversationTool.
+	conversationTool ifNil: [ ^ self ].
+	anEvent consumed: true.
+	GtLConversationOverviewElement
+		existingPaneForConversationTool: conversationTool
+		inWorld: worldElement
+		ifFound: [ :aPane :aMatchedTool | 
+			aPane select.
+			conversationTool revealInteractionInPane: aPane matchedTool: aMatchedTool.
+			^ self ].
 	BlSpace new
 		withCommonSettings;
 		host: worldElement space host;

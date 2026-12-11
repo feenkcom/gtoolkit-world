@@ -33,6 +33,29 @@ GtWorldPreviewerPagerPageModel >> gtPreviewFor: aView [
 		view: #gtPreviewFor:
 ]
 
+{ #category : #testing }
+GtWorldPreviewerPagerPageModel >> matchesTool: aBlock [
+	^ self matchesTool: aBlock orViewModel: [ :aViewModel | false ]
+]
+
+{ #category : #private }
+GtWorldPreviewerPagerPageModel >> matchesTool: aToolBlock orViewModel: aViewModelBlock [
+	| matches |
+	matches := [ :aTool | (aTool isKindOf: GtPhlowAbstractTool) and: [ aToolBlock value: aTool ] ].
+	self
+		toolElementDo: [ :anElement | 
+			(matches value: anElement phlow entity) ifTrue: [ ^ true ].
+			anElement phlow toolViewModel
+				ifNotNil: [ :aViewModel | 
+					(aViewModel isKindOf: GtPhlowToolCompositeViewModel)
+						ifTrue: [ aViewModel tabGroup tabs
+								do: [ :aTab | 
+									aTab
+										widgetDo: [ :aTabWidget | (matches value: aTabWidget phlow entity) ifTrue: [ ^ true ] ] ] ].
+					(aViewModelBlock value: aViewModel) ifTrue: [ ^ true ] ] ].
+	^ false
+]
+
 { #category : #accessing }
 GtWorldPreviewerPagerPageModel >> page [ 
 	^ page
@@ -65,25 +88,11 @@ GtWorldPreviewerPagerPageModel >> pager: aPager [
 
 { #category : #testing }
 GtWorldPreviewerPagerPageModel >> representsObject: anObject matchingTool: aBlock [
-	self
-		toolElementDo: [ :anElement | 
-			(self
-				tool: anElement phlow entity
-				representsObject: anObject
-				matching: aBlock) ifTrue: [ ^ true ].
-			anElement phlow toolViewModel
-				ifNotNil: [ :aViewModel | 
-					(aViewModel isKindOf: GtPhlowToolCompositeViewModel)
-						ifTrue: [ aViewModel tabGroup tabs
-								do: [ :aTab | 
-									aTab
-										widgetDo: [ :aTabWidget | 
-											(self
-												tool: aTabWidget phlow entity
-												representsObject: anObject
-												matching: aBlock) ifTrue: [ ^ true ] ] ] ].
-					(aBlock isNil and: [ aViewModel object == anObject ]) ifTrue: [ ^ true ] ] ].
-	^ false
+	^ self
+		matchesTool: [ :aTool | 
+			aTool object == anObject
+				and: [ aBlock ifNil: [ true ] ifNotNil: [ aBlock value: aTool ] ] ]
+		orViewModel: [ :aViewModel | aBlock isNil and: [ aViewModel object == anObject ] ]
 ]
 
 { #category : #private }
@@ -126,13 +135,6 @@ GtWorldPreviewerPagerPageModel >> selectPageThenDo: aBlock [
 	index = 0 ifTrue: [ ^ self ].
 	tabModelWithSpace select.
 	aBlock value: index
-]
-
-{ #category : #private }
-GtWorldPreviewerPagerPageModel >> tool: aTool representsObject: anObject matching: aBlock [
-	^ (aTool isKindOf: GtPhlowAbstractTool)
-		and: [ aTool object == anObject
-				and: [ aBlock ifNil: [ true ] ifNotNil: [ aBlock value: aTool ] ] ]
 ]
 
 { #category : #accessing }

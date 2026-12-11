@@ -87,6 +87,18 @@ GtWorldPreviewerTabModel >> createTabContent [
 	^ GtWorldPreviewerTabContentSpaceModel new tabModelWithSpace: tabModelWithSpace
 ]
 
+{ #category : #private }
+GtWorldPreviewerTabModel >> detectPaneInQueries: aBlock [
+	| findPane |
+	findPane := [ :aTabContent | (aBlock value: aTabContent) ifNotNil: [ :aPane | ^ aPane ] ].
+	self queries
+		do: [ :aQuery | 
+			(aQuery respondsTo: #tabItemsForTabModel:do:)
+				ifTrue: [ aQuery tabItemsForTabModel: tabModelWithSpace do: findPane ]
+				ifFalse: [ (aQuery tabItemForTabModel: tabModelWithSpace) ifNotNil: findPane ] ].
+	^ nil
+]
+
 { #category : #accessing }
 GtWorldPreviewerTabModel >> gtDisplayOn: stream [
 	stream nextPutAll: self tabLabel storeString
@@ -141,16 +153,14 @@ GtWorldPreviewerTabModel >> pagerPagePreviews [
 
 { #category : #accessing }
 GtWorldPreviewerTabModel >> paneForObject: anObject matchingTool: aBlock [
-	| findPane |
-	findPane := [ :aTabContent | 
-		(aTabContent paneForObject: anObject matchingTool: aBlock)
-			ifNotNil: [ :aPane | ^ aPane ] ].
-	self queries
-		do: [ :aQuery | 
-			(aQuery respondsTo: #tabItemsForTabModel:do:)
-				ifTrue: [ aQuery tabItemsForTabModel: tabModelWithSpace do: findPane ]
-				ifFalse: [ (aQuery tabItemForTabModel: tabModelWithSpace) ifNotNil: findPane ] ].
-	^ nil
+	^ self
+		detectPaneInQueries: [ :aTabContent | aTabContent paneForObject: anObject matchingTool: aBlock ]
+]
+
+{ #category : #accessing }
+GtWorldPreviewerTabModel >> paneMatchingTool: aBlock [
+	^ self
+		detectPaneInQueries: [ :aTabContent | aTabContent paneMatchingTool: aBlock ]
 ]
 
 { #category : #queries }
