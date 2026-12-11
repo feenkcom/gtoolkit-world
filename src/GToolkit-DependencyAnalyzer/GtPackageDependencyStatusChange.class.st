@@ -30,6 +30,13 @@ GtPackageDependencyStatusChange >> after: aStatusOrNil [
 	after := aStatusOrNil
 ]
 
+{ #category : #views }
+GtPackageDependencyStatusChange >> afterColorIn: aStatusTheme [
+	^ after
+		ifNil: [ aStatusTheme neutralBorderColor ]
+		ifNotNil: [ :aStatus | aStatus statusColor ]
+]
+
 { #category : #accessing }
 GtPackageDependencyStatusChange >> afterGroupLabel [
 	^ after ifNotNil: [ :aStatus | aStatus statusLabel ]
@@ -60,6 +67,13 @@ GtPackageDependencyStatusChange >> before: aStatusOrNil [
 	before := aStatusOrNil
 ]
 
+{ #category : #views }
+GtPackageDependencyStatusChange >> beforeColorIn: aStatusTheme [
+	^ before
+		ifNil: [ aStatusTheme neutralBorderColor ]
+		ifNotNil: [ :aStatus | aStatus statusColor ]
+]
+
 { #category : #accessing }
 GtPackageDependencyStatusChange >> beforeGroupLabel [
 	^ before ifNotNil: [ :aStatus | aStatus statusLabel ]
@@ -70,29 +84,25 @@ GtPackageDependencyStatusChange >> beforeStatusLabel [
 	^ before ifNil: [ '-' ] ifNotNil: [ :aStatus | aStatus statusLabel ]
 ]
 
-{ #category : #accessing }
-GtPackageDependencyStatusChange >> color [
-	self isUnchanged ifTrue: [ ^ Color gray ].
-	self isRemoved ifTrue: [ ^ Color gray darker ].
-	^ after statusColor
-]
-
 { #category : #views }
-GtPackageDependencyStatusChange >> iconElement [
+GtPackageDependencyStatusChange >> iconElementIn: aStatusTheme [
 	self isAdded
-		ifTrue: [ ^ BrGlamorousVectorIcons add asElement background: self kindColor ].
+		ifTrue: [ ^ BrGlamorousVectorIcons add asElement
+				background: (self kindBorderColorIn: aStatusTheme) ].
 	self isRemoved
-		ifTrue: [ ^ BrGlamorousVectorIcons remove asElement background: self kindColor ].
+		ifTrue: [ ^ BrGlamorousVectorIcons remove asElement
+				background: (self kindBorderColorIn: aStatusTheme) ].
 	self isChanged
 		ifTrue: [ ^ BrGlamorousVectorIcons edit asElement
-				border: (BlBorder paint: self kindColor width: 1.5) ].
+				border: (BlBorder paint: (self kindBorderColorIn: aStatusTheme) width: 1.5) ].
 	^ BlElement new
 		size: 16 @ 16;
 		addChild: (BlElement new
 				size: 4 @ 4;
 				relocate: 6 @ 6;
 				geometry: BlCircleGeometry new;
-				background: self kindColor)
+				background: (self kindBackgroundColorIn: aStatusTheme);
+				border: (BlBorder paint: (self kindBorderColorIn: aStatusTheme) width: 1))
 ]
 
 { #category : #testing }
@@ -120,15 +130,19 @@ GtPackageDependencyStatusChange >> isUnchanged [
 ]
 
 { #category : #views }
-GtPackageDependencyStatusChange >> kindColor [
-	self isAdded ifTrue: [ ^ Color green muchDarker ].
-	self isRemoved ifTrue: [ ^ Color red darker ].
-	self isChanged
-		ifTrue: [ ^ Color
-				r: 0.9
-				g: 0.7
-				b: 0.0 ].
-	^ Color gray muchLighter
+GtPackageDependencyStatusChange >> kindBackgroundColorIn: aStatusTheme [
+	self isAdded ifTrue: [ ^ aStatusTheme successBackgroundColor ].
+	self isRemoved ifTrue: [ ^ aStatusTheme errorBackgroundColor ].
+	self isChanged ifTrue: [ ^ aStatusTheme changesBackgroundColor ].
+	^ aStatusTheme neutralBackgroundColor
+]
+
+{ #category : #views }
+GtPackageDependencyStatusChange >> kindBorderColorIn: aStatusTheme [
+	self isAdded ifTrue: [ ^ aStatusTheme successBorderColor ].
+	self isRemoved ifTrue: [ ^ aStatusTheme errorBorderColor ].
+	self isChanged ifTrue: [ ^ aStatusTheme failureBorderColor ].
+	^ aStatusTheme neutralBorderColor
 ]
 
 { #category : #accessing }

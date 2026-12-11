@@ -68,19 +68,37 @@ GtPackageDependencyStatusesComparison >> gtChangesFor: aView [
 		priority: 1;
 		items: [ self changes ];
 		column: 'Change'
-			icon: [ :eachChange | eachChange iconElement ]
-			width: 60;
+			do: [ :aColumn | 
+				aColumn
+					width: 60;
+					cellStencil: [ BlElement new
+							layout: BlFrameLayout new;
+							constraintsDo: [ :c | 
+								c horizontal fitContent.
+								c vertical fitContent ] ];
+					dataBinder: [ :aCell :eachChange | 
+						aCell
+							removeChildren;
+							addChild: (eachChange iconElementIn: aCell theme status) ] ];
 		column: 'Package'
-			text: [ :eachChange | eachChange packageName asRopedText foreground: eachChange color ]
+			text: [ :eachChange :aRowIndex :aColumnIndex :aTheme | 
+				eachChange packageName asRopedText
+					foreground: (eachChange kindBorderColorIn: aTheme status) ]
 			weight: 0.5;
 		column: 'Before'
-			text: [ :eachChange | eachChange beforeStatusLabel asRopedText foreground: eachChange color ]
+			text: [ :eachChange :aRowIndex :aColumnIndex :aTheme | 
+				eachChange beforeStatusLabel asRopedText
+					foreground: (eachChange beforeColorIn: aTheme status) ]
 			width: 200;
 		column: 'After'
-			text: [ :eachChange | eachChange afterStatusLabel asRopedText foreground: eachChange color ]
+			text: [ :eachChange :aRowIndex :aColumnIndex :aTheme | 
+				eachChange afterStatusLabel asRopedText
+					foreground: (eachChange afterColorIn: aTheme status) ]
 			width: 200;
 		column: 'Dependencies'
-			text: [ :eachChange | eachChange amountsLabel asRopedText foreground: eachChange color ]
+			text: [ :eachChange :aRowIndex :aColumnIndex :aTheme | 
+				eachChange amountsLabel asRopedText
+					foreground: (eachChange kindBorderColorIn: aTheme status) ]
 			width: 100
 ]
 
@@ -93,9 +111,9 @@ GtPackageDependencyStatusesComparison >> gtFlowFor: aView [
 		title: 'Flow';
 		priority: 2;
 		question: 'Which dependencies moved between status groups?';
-		stencil: [ (GtPackageDependencyStatusesComparisonFlow on: self)
-				showsUnchanged: aShowsUnchanged;
-				create ];
+		stencil: [ GtPackageDependencyStatusesComparisonFlowElement
+				comparison: self
+				showsUnchanged: aShowsUnchanged ];
 		actionToggleDo: [ :aToggle | 
 			aToggle
 				label: 'Show unchanged';

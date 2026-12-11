@@ -8,24 +8,64 @@ Class {
 }
 
 { #category : #examples }
+GtPackageDependencyStatusesComparisonExamples >> changeColorsFollowTheTheme [
+	<gtExample>
+	<return: #GtPackageDependencyStatusChange>
+	| theChanges aStatusTheme anAdded aRemoved aChanged anUnchanged |
+	theChanges := self comparisonWithAddedRemovedAndChanged changes.
+	aStatusTheme := BlElement new theme status.
+	anAdded := theChanges detect: [ :each | each isAdded ].
+	aRemoved := theChanges detect: [ :each | each isRemoved ].
+	aChanged := theChanges detect: [ :each | each isChanged ].
+	anUnchanged := theChanges detect: [ :each | each isUnchanged ].
+	self
+		assert: (anAdded kindBackgroundColorIn: aStatusTheme)
+		equals: aStatusTheme successBackgroundColor.
+	self
+		assert: (aRemoved kindBackgroundColorIn: aStatusTheme)
+		equals: aStatusTheme errorBackgroundColor.
+	self
+		assert: (aChanged kindBackgroundColorIn: aStatusTheme)
+		equals: aStatusTheme changesBackgroundColor.
+	self
+		assert: (anUnchanged kindBackgroundColorIn: aStatusTheme)
+		equals: aStatusTheme neutralBackgroundColor.
+	self
+		assert: (anAdded kindBorderColorIn: aStatusTheme)
+		equals: aStatusTheme successBorderColor.
+	self
+		assert: (aRemoved kindBorderColorIn: aStatusTheme)
+		equals: aStatusTheme errorBorderColor.
+	self
+		assert: (aChanged kindBorderColorIn: aStatusTheme)
+		equals: aStatusTheme failureBorderColor.
+	self
+		assert: (anUnchanged kindBorderColorIn: aStatusTheme)
+		equals: aStatusTheme neutralBorderColor.
+	^ anAdded
+]
+
+{ #category : #examples }
 GtPackageDependencyStatusesComparisonExamples >> changeIcons [
 	<gtExample>
 	<return: #Array>
-	| theChanges theIcons |
+	| theChanges theStatusTheme theIcons |
 	theChanges := self comparisonWithAddedRemovedAndChanged changes.
+	theStatusTheme := BlElement new theme status.
 	theIcons := #(isAdded isRemoved isChanged isUnchanged)
-			collect: [ :eachTest | (theChanges detect: [ :each | each perform: eachTest ]) iconElement ].
+			collect: [ :eachTest | 
+				(theChanges detect: [ :each | each perform: eachTest ])
+					iconElementIn: theStatusTheme ].
 	self assert: (theIcons allSatisfy: [ :each | each isKindOf: BlElement ]).
 	self
 		assert: theIcons first background paint color
-		equals: Color green muchDarker.
-	self assert: theIcons second background paint color equals: Color red darker.
+		equals: theStatusTheme successBorderColor.
+	self
+		assert: theIcons second background paint color
+		equals: theStatusTheme errorBorderColor.
 	self
 		assert: theIcons third border paint color
-		equals: (Color
-				r: 0.9
-				g: 0.7
-				b: 0.0).
+		equals: theStatusTheme failureBorderColor.
 	^ theIcons
 ]
 
@@ -77,27 +117,32 @@ GtPackageDependencyStatusesComparisonExamples >> comparisonWithAddedRemovedAndCh
 { #category : #examples }
 GtPackageDependencyStatusesComparisonExamples >> flowElement [
 	<gtExample>
-	<return: #BlElement>
-	| aFlow theLines theDots |
-	aFlow := (GtPackageDependencyStatusesComparisonFlow
-			on: self comparisonWithAddedRemovedAndChanged) create.
-	theLines := aFlow children
-			select: [ :each | each isKindOf: BlParabollaArcElement ].
-	theDots := aFlow children
-			select: [ :each | each geometry isKindOf: BlCircleGeometry ].
-	self assert: theLines size equals: 31.
-	self assert: theDots size equals: 64.
+	<return: #GtPackageDependencyStatusesComparisonFlowElement>
+	| aFlow |
+	aFlow := GtPackageDependencyStatusesComparisonFlowElement
+			comparison: self comparisonWithAddedRemovedAndChanged
+			showsUnchanged: true.
+	self assert: (aFlow layout isKindOf: BlGridLayout).
+	self assert: (aFlow children at: 1) text asString equals: 'Before'.
+	self assert: (aFlow children at: 5) text asString equals: 'After'.
+	self
+		assert: (aFlow children select: [ :each | each isKindOf: BlParabollaArcElement ]) size
+		equals: 31.
+	self
+		assert: (aFlow children select: [ :each | each geometry isKindOf: BlCircleGeometry ])
+				size
+		equals: 64.
 	^ aFlow
 ]
 
 { #category : #examples }
 GtPackageDependencyStatusesComparisonExamples >> flowElementOfIdenticalReportsWithoutUnchanged [
 	<gtExample>
-	<return: #BlElement>
+	<return: #GtPackageDependencyStatusesComparisonFlowElement>
 	| aFlow |
-	aFlow := (GtPackageDependencyStatusesComparisonFlow on: self identicalReports)
-			showsUnchanged: false;
-			create.
+	aFlow := GtPackageDependencyStatusesComparisonFlowElement
+			comparison: self identicalReports
+			showsUnchanged: false.
 	self
 		assert: (aFlow children select: [ :each | each geometry isKindOf: BlCircleGeometry ])
 				isEmpty.
@@ -107,12 +152,11 @@ GtPackageDependencyStatusesComparisonExamples >> flowElementOfIdenticalReportsWi
 { #category : #examples }
 GtPackageDependencyStatusesComparisonExamples >> flowElementWithoutUnchanged [
 	<gtExample>
-	<return: #BlElement>
+	<return: #GtPackageDependencyStatusesComparisonFlowElement>
 	| aFlow |
-	aFlow := (GtPackageDependencyStatusesComparisonFlow
-			on: self comparisonWithAddedRemovedAndChanged)
-			showsUnchanged: false;
-			create.
+	aFlow := GtPackageDependencyStatusesComparisonFlowElement
+			comparison: self comparisonWithAddedRemovedAndChanged
+			showsUnchanged: false.
 	self
 		assert: (aFlow children select: [ :each | each isKindOf: BlParabollaArcElement ]) size
 		equals: 1.
