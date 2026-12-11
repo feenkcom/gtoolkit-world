@@ -86,13 +86,46 @@ GtWorldPreviewerPagerPageModel >> representsObject: anObject matchingTool: aBloc
 	^ false
 ]
 
+{ #category : #private }
+GtWorldPreviewerPagerPageModel >> restoreMaximizedPage [
+	| content holder overlay |
+	content := page contentElement.
+	content ifNil: [ ^ self ].
+	holder := content parent.
+	holder ifNil: [ ^ self ].
+	overlay := holder parent.
+	((pager children identityIncludes: overlay)
+		and: [ overlay id = GtPagerMaximizedPageElementId asBlocElementId ])
+		ifFalse: [ ^ self ].
+	holder children
+		detect: [ :anElement | 
+			anElement ~~ content
+				and: [ (anElement isKindOf: BrButton) and: [ anElement action isNotNil ] ] ]
+		ifFound: [ :aButton | aButton action value ]
+		ifNone: [  ]
+]
+
 { #category : #accessing }
 GtWorldPreviewerPagerPageModel >> select [
+	self selectPageThenDo: [ :index | pager scrollTo: index ]
+]
+
+{ #category : #accessing }
+GtWorldPreviewerPagerPageModel >> selectAtNormalSizeThenDo: aBlock [
+	self
+		selectPageThenDo: [ :index | 
+			self restoreMaximizedPage.
+			pager scrollTo: index.
+			self toolElementDo: [ :aTool | aBlock cull: aTool ] ]
+]
+
+{ #category : #private }
+GtWorldPreviewerPagerPageModel >> selectPageThenDo: aBlock [
 	| index |
 	index := pager pages identityIndexOf: page.
 	index = 0 ifTrue: [ ^ self ].
 	tabModelWithSpace select.
-	pager scrollTo: index
+	aBlock value: index
 ]
 
 { #category : #private }

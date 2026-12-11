@@ -58,7 +58,9 @@ GtLWorldConversationOverviewDropdown >> initialize [
 	activityUpdater := BrElementUpdater new
 			element: self selector: #updateActivity;
 			postponedDuration: 100 milliseconds.
-	self when: GtPhlowObjectToSpawn do: [ :anEvent | self hideDropdownAfterSpawn ]
+	self
+		when: GtPhlowObjectToSpawn
+		do: [ :anEvent | self onGtPhlowObjectToSpawn: anEvent ]
 ]
 
 { #category : #initialization }
@@ -119,6 +121,23 @@ GtLWorldConversationOverviewDropdown >> onAddedToSceneGraph [
 		to: self.
 	overview chatRegistry: worldElement llmChatRegistry.
 	self updateActivity
+]
+
+{ #category : #'private - events' }
+GtLWorldConversationOverviewDropdown >> onGtPhlowObjectToSpawn: anEvent [
+	| tool |
+	anEvent isConsumed ifTrue: [ ^ self ].
+	self hideDropdownAfterSpawn.
+	(anEvent propertyAt: #gtACPNewSessionSpawn ifAbsent: [ false ])
+		ifFalse: [ ^ self ].
+	anEvent consumed: true.
+	tool := anEvent tool.
+	BlSpace new
+		withCommonSettings;
+		host: worldElement space host;
+		addChild: (GtPagerSettings usedPager createWrappedOn: tool);
+		withTitleAndIconOfTool: tool;
+		showFrom: worldElement
 ]
 
 { #category : #'private - updating' }

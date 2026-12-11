@@ -36,6 +36,43 @@ GtWorldPreviewerExamples >> paneLookupFindsSecondPagerWithoutChangingPreview [
 ]
 
 { #category : #examples }
+GtWorldPreviewerExamples >> paneLookupRestoresMaximizedTreePane [
+	<gtExample>
+	| object tool scripter target pane originalTool revealed homeTab |
+	object := OrderedCollection with: 42.
+	tool := GtPhlowTool default object: object.
+	scripter := self
+			scripterWithBackgroundPager: (GtTreePager createWrappedOn: tool).
+	homeTab := scripter element tabs tabs first.
+	target := scripter model paneForObject: object.
+	pane := target currentPaneElement.
+	scripter
+		doStep: [ :aStep | 
+			aStep
+				block: [ target select.
+					target toolElementDo: [ :anElement | originalTool := anElement ].
+					pane maximize ] ].
+	self assert: (pane contentElement hasParent: pane) not.
+	scripter
+		doStep: [ :aStep | 
+			aStep
+				block: [ homeTab select.
+					target select ] ].
+	self assert: (pane contentElement hasParent: pane) not.
+	scripter doStep: [ :aStep | aStep block: [ homeTab select ] ].
+	scripter
+		doStep: [ :aStep | 
+			aStep
+				block: [ target
+						selectAtNormalSizeThenDo: [ :aTool | 
+							self assert: (pane contentElement hasParent: pane).
+							revealed := aTool ] ] ].
+	self assert: scripter element tabs tabs second isSelected.
+	self assert: revealed == originalTool.
+	^ scripter
+]
+
+{ #category : #examples }
 GtWorldPreviewerExamples >> paneLookupRevealsCollapsedTreePane [
 	<gtExample>
 	| object tool rootPane middlePane leafPane pager scripter target revealed |
@@ -63,8 +100,7 @@ GtWorldPreviewerExamples >> paneLookupRevealsCollapsedTreePane [
 	scripter
 		doStep: [ :aStep | 
 			aStep
-				block: [ target select.
-					target toolElementDo: [ :anElement | revealed := anElement ] ] ].
+				block: [ target selectAtNormalSizeThenDo: [ :anElement | revealed := anElement ] ] ].
 	scripter pulseUntilReady.
 	self assert: scripter element tabs tabs second isSelected.
 	self assert: target currentPaneElement isNotNil.

@@ -52,22 +52,36 @@ GtWorldPreviewerTreePagerPaneModel >> paneModel: anObject [
 	paneModel := anObject
 ]
 
+{ #category : #private }
+GtWorldPreviewerTreePagerPaneModel >> scrollToPane: aPane [
+	^ treePager smoothScrollToColumn: aPane constraints horizontalTreeFlow depth
+]
+
 { #category : #'api - actions' }
 GtWorldPreviewerTreePagerPaneModel >> select [
-	| link |
+	^ self selectPaneThenDo: [ :aPane | self scrollToPane: aPane ]
+]
+
+{ #category : #accessing }
+GtWorldPreviewerTreePagerPaneModel >> selectAtNormalSizeThenDo: aBlock [
+	^ self
+		selectPaneThenDo: [ :aPane | 
+			aPane minimize.
+			self scrollToPane: aPane.
+			aPane realToolElementDo: [ :aTool | aBlock cull: aTool ] ]
+]
+
+{ #category : #private }
+GtWorldPreviewerTreePagerPaneModel >> selectPaneThenDo: aBlock [
 	tabModelWithSpace select.
-	self currentPaneElement
-		ifNotNil: [ :anElement | ^ treePager smoothScrollToColumn: anElement constraints horizontalTreeFlow depth ].
-	link := paneModel previousLink.
-	(link isKindOf: GtTreePagerLinkModel)
-		ifTrue: [ link withAllPreviousLinks
-				reverseDo: [ :eachLink | 
-					((eachLink isKindOf: GtTreePagerLinkModel) and: [ eachLink isSpawned not ])
-						ifTrue: [ eachLink expand ] ] ].
+	self currentPaneElement ifNotNil: [ :aPane | ^ aBlock value: aPane ].
+	paneModel previousLink
+		ifNotNil: [ :aLink | 
+			aLink withAllPreviousLinks
+				reverseDo: [ :eachLink | eachLink isSpawned ifFalse: [ eachLink expand ] ] ].
 	BlTaskAction
 		enqueueElement: treePager
-		action: [ self currentPaneElement
-				ifNotNil: [ :anElement | treePager smoothScrollToColumn: anElement constraints horizontalTreeFlow depth ] ]
+		action: [ self currentPaneElement ifNotNil: aBlock ]
 ]
 
 { #category : #accessing }
