@@ -16,3 +16,8 @@ GtWorldPreviewerTabContentModel >> asElement [
 GtWorldPreviewerTabContentModel >> computeScreenshot [
 	self subclassResponsibility
 ]
+
+{ #category : #accessing }
+GtWorldPreviewerTabContentModel >> paneForObject: anObject matchingTool: aBlock [
+	^ nil
+]

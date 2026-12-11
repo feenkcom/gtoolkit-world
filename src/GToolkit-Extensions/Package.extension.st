@@ -52,66 +52,7 @@ Package >> gtDependenciesMapFor: aView [
 
 { #category : #'*GToolkit-Extensions' }
 Package >> gtDependenciesStatusByAnalyzer [
-	| mustNotDependOn mustOnlyDependOn theDependenciesByPackage shouldDependOn anAnalyzer anAnalyzerContext allExplicitlyRequiredPackages allImplicitlyRequiredPackages allPreloadedPackages allDependenciesWithStatus |
-
-	"definitely must not depend on the package"
-	mustNotDependOn := (self gtDeclaredMustNotDependOn ifNil: [ #() ]) asSet.
-	shouldDependOn := (self gtDeclaredShouldDependOn ifNil: [ #() ]) asSet.
-	mustOnlyDependOn := self gtDeclaredMustOnlyDependOn
-			ifNotNil: [ :anArray | anArray asSet ].
-
-	theDependenciesByPackage := self gtDependencies groupedBy: [ :each | each toPackage ].
-	theDependenciesByPackage := ((theDependenciesByPackage associations
-			collect: [ :eachDependency | 
-				| eachDependencyStatus |
-				
-				eachDependencyStatus := GtPackageDependencyStatus new
-					package: self;
-					dependencyPackage: eachDependency key;
-					dependencies: eachDependency value.				
-				
-				(mustNotDependOn includes: eachDependency key)
-					ifTrue: [ eachDependencyStatus codeMustNotDepend ]
-					ifFalse: [ (mustOnlyDependOn isNotNil
-							and: [ (mustOnlyDependOn includes: eachDependency key) not ])
-							ifTrue: [ eachDependencyStatus codeShouldNotDepend ]
-							ifFalse: [ mustOnlyDependOn ifNotNil: [ eachDependencyStatus codeOkay ] ] ].
-
-				eachDependencyStatus ])
-			collect: [ :each | each dependencyPackage -> each ]) asDictionary.
-
-	shouldDependOn
-		do: [ :eachPackage | 
-			theDependenciesByPackage
-				at: eachPackage
-				ifAbsentPut: [ GtPackageCodeDependencyNoLongerDepends new
-						package: self;
-						dependencyPackage: eachPackage;
-						dependencies: #() ] ].
-				
-	anAnalyzer := GtDependencyAnalyzerEasy analyzePackageNamed: self name.
-	anAnalyzerContext := GtDependencyAnalyzerContext new.
-	
-	allExplicitlyRequiredPackages := GtDependencyAnalyzerPackageFromBaselineNameMap
-		withPackages: (anAnalyzer directlyRequiredPackagesWithContext: anAnalyzerContext).
-
-	allImplicitlyRequiredPackages := GtDependencyAnalyzerPackageFromBaselineNameMap
-		withPackages: (anAnalyzer indirectlyRequiredPackagesWithContext: anAnalyzerContext).
-
-	allPreloadedPackages := GtDependencyAnalyzerPackageFromBaselineNameMap
-		withPackages: (anAnalyzer preloadedPackagesWithContext: anAnalyzerContext).
-
-	allDependenciesWithStatus := theDependenciesByPackage values.
-	allDependenciesWithStatus do: [ :eachDependency |
-		(allExplicitlyRequiredPackages hasPackageNamed: eachDependency dependencyPackageName)
-			ifTrue: [ eachDependency explicitBaselines: (allExplicitlyRequiredPackages baselinesForPackageNamed: eachDependency dependencyPackageName) ].
-		(allImplicitlyRequiredPackages hasPackageNamed: eachDependency dependencyPackageName)
-			ifTrue: [ eachDependency implicitBaselines: (allImplicitlyRequiredPackages baselinesForPackageNamed: eachDependency dependencyPackageName) ].
-		(allPreloadedPackages hasPackageNamed: eachDependency dependencyPackageName)
-			ifTrue: [ eachDependency preloadedBaselines: (allPreloadedPackages baselinesForPackageNamed: eachDependency dependencyPackageName) ] ].
-
-	^ allDependenciesWithStatus
-		sorted: [ :a :b | a dependencyPackageName < b dependencyPackageName ]
+	^ (GtPackageDependencyStatusAnalyzer package: self) analyze
 ]
 
 { #category : #'*GToolkit-Extensions' }
@@ -144,28 +85,15 @@ Package >> gtDependencyAnalyzerFor: aView [
 Package >> gtDependencyTreeFor: aView [
 	<gtView>
 	<gtPackageView>
-	^ aView columnedList
+	| aReport |
+	^ aView forward
 		title: 'Dependencies';
 		priority: 5;
-		items: [ self gtDependenciesStatusByAnalyzer ];
-		column: 'Package'
-			text: [ :eachDependencyStatus | 
-				eachDependencyStatus dependencyPackageName asRopedText
-					foreground: eachDependencyStatus statusColor ]
-			weight: 0.5;
-		column: 'Baseline'
-			text: [ :eachDependencyStatus | eachDependencyStatus baselineStatusLabel asRopedText ];
-		column: 'Dependencies'
-			text: [ :eachDependencyStatus | 
-				eachDependencyStatus amountOfDependencies asRopedText
-					foreground: eachDependencyStatus statusColor ]
-			width: 100;
-		column: 'Status'
-			text: [ :eachDependencyStatus | 
-				eachDependencyStatus statusLabel asRopedText
-					foreground: eachDependencyStatus statusColor ]
-			width: 220;
-		actionUpdateButton
+		object: [ aReport := self gtDependenciesStatusByAnalyzer ];
+		view: #gtDependenciesFor:;
+		actionButtonIcon: BrGlamorousVectorIcons inspect
+			tooltip: 'Inspect analysis report'
+			action: [ :anElement | anElement phlow spawnObject: aReport ]
 ]
 
 { #category : #'*GToolkit-Extensions' }

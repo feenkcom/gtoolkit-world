@@ -63,8 +63,84 @@ GtWorldPreviewerPagerPageModel >> pager: aPager [
 	pager := aPager.
 ]
 
+{ #category : #testing }
+GtWorldPreviewerPagerPageModel >> representsObject: anObject matchingTool: aBlock [
+	self
+		toolElementDo: [ :anElement | 
+			(self
+				tool: anElement phlow entity
+				representsObject: anObject
+				matching: aBlock) ifTrue: [ ^ true ].
+			anElement phlow toolViewModel
+				ifNotNil: [ :aViewModel | 
+					(aViewModel isKindOf: GtPhlowToolCompositeViewModel)
+						ifTrue: [ aViewModel tabGroup tabs
+								do: [ :aTab | 
+									aTab
+										widgetDo: [ :aTabWidget | 
+											(self
+												tool: aTabWidget phlow entity
+												representsObject: anObject
+												matching: aBlock) ifTrue: [ ^ true ] ] ] ].
+					(aBlock isNil and: [ aViewModel object == anObject ]) ifTrue: [ ^ true ] ] ].
+	^ false
+]
+
+{ #category : #private }
+GtWorldPreviewerPagerPageModel >> restoreMaximizedPage [
+	| content holder overlay |
+	content := page contentElement.
+	content ifNil: [ ^ self ].
+	holder := content parent.
+	holder ifNil: [ ^ self ].
+	overlay := holder parent.
+	((pager children identityIncludes: overlay)
+		and: [ overlay id = GtPagerMaximizedPageElementId asBlocElementId ])
+		ifFalse: [ ^ self ].
+	holder children
+		detect: [ :anElement | 
+			anElement ~~ content
+				and: [ (anElement isKindOf: BrButton) and: [ anElement action isNotNil ] ] ]
+		ifFound: [ :aButton | aButton action value ]
+		ifNone: [  ]
+]
+
 { #category : #accessing }
 GtWorldPreviewerPagerPageModel >> select [
+	self selectPageThenDo: [ :index | pager scrollTo: index ]
+]
+
+{ #category : #accessing }
+GtWorldPreviewerPagerPageModel >> selectAtNormalSizeThenDo: aBlock [
+	self
+		selectPageThenDo: [ :index | 
+			self restoreMaximizedPage.
+			pager scrollTo: index.
+			self toolElementDo: [ :aTool | aBlock cull: aTool ] ]
+]
+
+{ #category : #private }
+GtWorldPreviewerPagerPageModel >> selectPageThenDo: aBlock [
+	| index |
+	index := pager pages identityIndexOf: page.
+	index = 0 ifTrue: [ ^ self ].
 	tabModelWithSpace select.
-	pager scrollTo: pageIndex
+	aBlock value: index
+]
+
+{ #category : #private }
+GtWorldPreviewerPagerPageModel >> tool: aTool representsObject: anObject matching: aBlock [
+	^ (aTool isKindOf: GtPhlowAbstractTool)
+		and: [ aTool object == anObject
+				and: [ aBlock ifNil: [ true ] ifNotNil: [ aBlock value: aTool ] ] ]
+]
+
+{ #category : #accessing }
+GtWorldPreviewerPagerPageModel >> toolElementDo: aBlock [
+	| anElement |
+	anElement := page contentElement.
+	(anElement isKindOf: GtPagerWrapperElement)
+		ifTrue: [ anElement hasTool ifFalse: [ ^ self ].
+			anElement := anElement tool ].
+	anElement ifNotNil: aBlock
 ]

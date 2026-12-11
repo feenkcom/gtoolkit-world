@@ -30,6 +30,23 @@ GtWorldPreviewerModel >> gtTabsFor: aView [
 ]
 
 { #category : #accessing }
+GtWorldPreviewerModel >> paneForObject: anObject [
+	^ self paneForObject: anObject matchingTool: nil
+]
+
+{ #category : #accessing }
+GtWorldPreviewerModel >> paneForObject: anObject matchingTool: aBlock [
+	(anObject isNil or: [ worldElement isNil ]) ifTrue: [ ^ nil ].
+	worldElement tabs tabs
+		do: [ :aTab | 
+			(aTab model isKindOf: BlSpace)
+				ifTrue: [ ((GtWorldPreviewerTabModel new tabSpace: aTab)
+						paneForObject: anObject
+						matchingTool: aBlock) ifNotNil: [ :aPane | ^ aPane ] ] ].
+	^ nil
+]
+
+{ #category : #accessing }
 GtWorldPreviewerModel >> world: aWorld [
 	worldElement := aWorld root children first.
 ]

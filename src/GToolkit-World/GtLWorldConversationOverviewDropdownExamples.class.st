@@ -218,6 +218,13 @@ GtLWorldConversationOverviewDropdownExamples >> doubleClickOpensOneConversationT
 		// GtPhlowChatToolElement;
 		satisfies: [ :aChatTool | aChatTool chat == newestChat ];
 		play.
+	scripter assert
+		onSpaceRoot;
+		// (GtPagerSettings isTreePager
+				ifTrue: [ #'tree-pager--maximized-toolbar' ]
+				ifFalse: [ GtPagerMaximizedPageElementId ]);
+		exists;
+		play.
 	scripter worldStep
 		assertTabAtIndex: 2 hasLabel: 'Chat';
 		play.
