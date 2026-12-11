@@ -27,8 +27,7 @@ GtHomeMultiCardGetStartedSection >> conversationOverviewCardFor: anOverviewBlock
 	^ GtHomeCard explicit
 		title: 'Conversations';
 		priority: 50;
-		stencil: [ GtLHomeConversationOverviewElement new
-				overview: anOverviewBlock value;
+		stencil: [ (GtLHomeConversationOverviewElement forOverview: anOverviewBlock value)
 				addAptitude: (GtPhlowBrowseDefinitionAptitude new
 						definition: [ GtHomeMultiCardGetStartedSection >> #gtLlmCard ]);
 				margin: (BlInsets

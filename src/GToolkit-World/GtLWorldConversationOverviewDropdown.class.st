@@ -89,8 +89,7 @@ GtLWorldConversationOverviewDropdown >> newDropdownButton [
 
 { #category : #building }
 GtLWorldConversationOverviewDropdown >> newDropdownContent [
-	^ GtLConversationOverviewElement new
-		overview: overview;
+	^ (GtLConversationOverviewElement forOverview: overview)
 		navigationHost: self;
 		hExact: 650;
 		vExact: 420;
