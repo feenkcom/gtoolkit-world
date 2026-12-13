@@ -93,6 +93,7 @@ GtLWorldConversationOverviewDropdown >> newDropdownContent [
 		navigationHost: self;
 		hExact: 650;
 		vExact: 420;
+		applyCardSpacing;
 		addAptitude: BrGlamorousPopoverResizableAptitude new;
 		when: GtPhlowObjectToSpawn
 			do: [ :anEvent | self forwardPopoverSpawn: anEvent ];
