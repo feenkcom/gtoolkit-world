@@ -56,6 +56,7 @@ GtHomeLepiterVerticalBaseCard >> createContainer [
 		layout: BlLinearLayout horizontal;
 		exact: 300 @ 400;
 		background: BlTheme default default contentBackground;
+		geometry: self class cardGeometry;
 		aptitude: BrShadowAptitude new + BrGlamorousButtonWithLabelTooltipAptitude2 new;
 		label: self description;
 		padding: (BlInsets

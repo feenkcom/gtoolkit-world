@@ -14,6 +14,11 @@ Class {
 	#category : #'GToolkit-World-Sections'
 }
 
+{ #category : #'view creation' }
+GtHomeCard class >> cardGeometry [
+	^ BlRoundedRectangleGeometry cornerRadius: 8
+]
+
 { #category : #factory }
 GtHomeCard class >> empty [
 	self deprecated: 'Do not use this. You can''t implement an "empty" card this way.'.
@@ -106,7 +111,7 @@ GtHomeCard >> cardElement [
 						cull: container
 						cull: container viewModel
 						cull: anEvent ];
-			geometry: (BlRoundedRectangleGeometry cornerRadius: 2).
+			geometry: self class cardGeometry.
 	container
 		addAptitude: (GtPhlowBrowseDefinitionAptitude new definition: [ self definingMethod ]).
 

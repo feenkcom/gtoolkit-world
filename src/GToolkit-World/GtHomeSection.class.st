@@ -94,7 +94,7 @@ GtHomeSection >> newHeaderCardWithTitle: aTitle description: aDescription size: 
 					left: 2 * self spaceGap
 					bottom: 2 * self spaceGap
 					right: 2 * self spaceGap);
-			geometry: (BlRoundedRectangleGeometry cornerRadius: 2);
+			geometry: GtHomeCard cardGeometry;
 			action: aBlock.
 
 	^ container addChild: anElement preventMeAndChildrenMouseEvents
@@ -117,7 +117,7 @@ GtHomeSection >> newHeaderCardWithTitle: aTitle description: aDescription width:
 					left: 2 * self spaceGap
 					bottom: self spaceGap * 2
 					right: 2 * self spaceGap);
-			geometry: (BlRoundedRectangleGeometry cornerRadius: 2);
+			geometry: GtHomeCard cardGeometry;
 			action: aBlock.
 	^ container addChild: anElement preventMeAndChildrenMouseEvents
 ]
@@ -265,7 +265,7 @@ GtHomeSection >> newToolCardWithTitle: aString icon: anElement action: aBlock de
 				+ (BrShadowAptitude new
 						width: 8;
 						offset: 1 @ 1);
-		geometry: (BlRoundedRectangleGeometry cornerRadius: 4);
+		geometry: GtHomeCard cardGeometry;
 		layout: BlLinearLayout vertical alignCenter;
 		addChild: iconElement;
 		addChild: labelElement

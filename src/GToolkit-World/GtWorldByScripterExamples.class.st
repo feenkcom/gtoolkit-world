@@ -3482,13 +3482,9 @@ GtWorldByScripterExamples >> worldElement_openChatRegistryDropdown_addChatOpensO
 				label: 'In-memory';
 				providerClass: GtLModelProvider;
 				yourself).
-	dropdown overview sources first connectionRegistry: connections.
+	dropdown overview connectionRegistry: connections.
 	scripter menuStep
-		openDropdownWithId: #'conversation-overview-new';
-		onPopover;
-		play.
-	scripter menuStep
-		hoverMenuItemWithId: #'conversation-overview-new-internal-chat';
+		openDropdownWithId: #'conversation-overview-new-internal-chat';
 		onPopover;
 		play.
 	scripter

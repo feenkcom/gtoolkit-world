@@ -9,7 +9,9 @@ Class {
 
 { #category : #accessing }
 GtExplicitHomeCard >> create [
-	^ stencil value
+	^ stencil value asElement
+		geometry: self class cardGeometry;
+		yourself
 ]
 
 { #category : #accessing }
