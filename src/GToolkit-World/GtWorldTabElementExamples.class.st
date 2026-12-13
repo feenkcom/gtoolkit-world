@@ -10,19 +10,23 @@ Class {
 
 { #category : #asserting }
 GtWorldTabElementExamples >> assertLowerCornersOnTab: aTab [
-	| aGeometry geometryBounds tabBounds yNearBase |
+	| aGeometry geometryBounds tabBounds yNearBase aTopCornerInset |
 	aGeometry := aTab geometry.
 	self assert: aGeometry class equals: BrGlamorousSpaceTabGeometry.
-	self assert: aGeometry topRadius equals: 8.
-	self assert: aGeometry bottomRadius equals: 8.
+	self
+		assert: aGeometry topRadius
+		equals: BrGlamorousSpaceTabGeometryAptitude topRadius.
+	self
+		assert: aGeometry bottomRadius
+		equals: BrGlamorousSpaceTabGeometryAptitude bottomRadius.
 	geometryBounds := aTab geometryBoundsInSpace.
 	tabBounds := aTab bounds inSpace.
 	self
-		assert: (geometryBounds left + aGeometry bottomRadius
+		assert: (geometryBounds left + aGeometry effectiveBottomRadius
 				closeTo: tabBounds left
 				precision: 0.01).
 	self
-		assert: (geometryBounds right - aGeometry bottomRadius
+		assert: (geometryBounds right - aGeometry effectiveBottomRadius
 				closeTo: tabBounds right
 				precision: 0.01).
 	self assert: (geometryBounds top closeTo: tabBounds top precision: 0.01).
@@ -33,8 +37,11 @@ GtWorldTabElementExamples >> assertLowerCornersOnTab: aTab [
 	self assert: (aTab containsPoint: (aTab width + 1) @ yNearBase) not.
 	self assert: (aTab containsPoint: 1 @ yNearBase).
 	self assert: (aTab containsPoint: (aTab width - 1) @ yNearBase).
-	self assert: (aTab containsPoint: 1 @ 1) not.
-	self assert: (aTab containsPoint: (aTab width - 1) @ 1) not
+	aTopCornerInset := aGeometry effectiveTopRadius / 8.0.
+	aTopCornerInset isZero
+		ifFalse: [ self assert: (aTab containsPoint: aTopCornerInset asPoint) not.
+			self
+				assert: (aTab containsPoint: (aTab width - aTopCornerInset) @ aTopCornerInset) not ]
 ]
 
 { #category : #'examples - by scripter' }
