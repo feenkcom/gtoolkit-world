@@ -144,7 +144,7 @@ GtSceneDriller >> initialize [
 	super initialize.
 	self
 		matchParent;
-		background: self theme header defaultBackgroundColor;
+		background: self theme default appBackground;
 		aptitude: BrProportionalHorizontalPagerAptitude new
 ]
 
@@ -185,13 +185,10 @@ GtSceneDriller >> inspectElement: anElement [
 { #category : #'instance creation' }
 GtSceneDriller >> newCloseButtonFor: aTargetContainer [
 	^ BrButton new
-		aptitude: BrGlamorousButtonCircularAptitude + BrGlamorousButtonIconAptitude + BrGlamorousButtonFlatExteriorAptitude + BrGlamorousButtonLayoutAptitude;
-		icon: [ (BrGlamorousVectorIcons close asElement
-				outskirts: BlOutskirts centered;
-				background: Color gray;
-				border: (BlBorder paint: Color transparent width: 0.8)) ] asStencil;
+		aptitude: BrGlamorousButtonWithIconAptitude - BrGlamorousButtonExteriorAptitude;
+		icon: BrGlamorousVectorIcons close;
 		beLargeSize;
-		constraintsDo: [ :c |
+		constraintsDo: [ :c | 
 			c ignoreByLayout.
 			c ignored horizontal alignRight.
 			c ignored vertical alignTop.
@@ -272,7 +269,7 @@ GtSceneDriller >> newSceneContainerFor: aTargetContainer [
 				addAptitude:
 					(BrShadowAptitude new beLarge
 						color:
-							self theme default defaultShadowColor darker);
+							self theme default defaultShadowColor);
 				background: self theme default contentBackground;
 				addChild: aTargetContainer)}
 ]
