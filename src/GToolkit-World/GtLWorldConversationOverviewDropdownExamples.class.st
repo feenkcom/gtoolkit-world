@@ -76,10 +76,7 @@ GtLWorldConversationOverviewDropdownExamples >> closedToolbarShowsActivity [
 	scripter
 		doStep: [ :step | 
 			step
-				block: [ dropdown overview
-						additionalSources: {GtLACPConversationOverviewSource new
-									registry: acpRegistry;
-									yourself}.
+				block: [ dropdown overview acpRegistry: acpRegistry.
 					acpRegistry registerSession: session.
 					session prompt: 'Verify toolbar activity' ] ].
 	self assertActivityIn: scripter states: #(active).
@@ -378,12 +375,7 @@ GtLWorldConversationOverviewDropdownExamples >> pendingInputOpensItsConversation
 	acpRegistry := GtLACPSessionRegistry new.
 	acpRegistry registerSession: session.
 	scripter
-		doStep: [ :aStep | 
-			aStep
-				block: [ dropdown overview
-						additionalSources: {GtLACPConversationOverviewSource new
-									registry: acpRegistry;
-									yourself} ] ].
+		doStep: [ :aStep | aStep block: [ dropdown overview acpRegistry: acpRegistry ] ].
 	self assertActivityIn: scripter states: #(inputNeeded).
 	scripter click
 		onSpaceRoot;
@@ -419,10 +411,7 @@ GtLWorldConversationOverviewDropdownExamples >> scripterWithACPRegistry: aRegist
 	world := GtWorldElement new llmChatRegistry: GtLChatRegistry new.
 	world updateToolbarActions.
 	dropdown := (world query // GtLWorldConversationOverviewDropdown) anyOne.
-	dropdown overview
-		additionalSources: {GtLACPConversationOverviewSource new
-					registry: aRegistry;
-					yourself}.
+	dropdown overview acpRegistry: aRegistry.
 	^ BlScripter new
 		extent: 800 @ 500;
 		model: aRegistry;
@@ -442,7 +431,7 @@ GtLWorldConversationOverviewDropdownExamples >> worldWithConversations [
 	world := GtWorldElement new llmChatRegistry: registry.
 	world updateToolbarActions.
 	dropdown := (world query // GtLWorldConversationOverviewDropdown) anyOne.
-	dropdown overview additionalSources: #().
+	dropdown overview acpRegistry: GtLACPSessionRegistry new.
 	scripter := BlScripter new
 			extent: 1400 @ 900;
 			model: registry;

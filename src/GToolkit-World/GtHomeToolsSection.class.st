@@ -47,20 +47,24 @@ GtHomeToolsSection >> allButtons [
 GtHomeToolsSection >> create [
 	| sectionContainer cardsContainer |
 	sectionContainer := BlElement new
-		layout: BlLinearLayout vertical;
-		constraintsDo: [ :c |
-			c horizontal fitContent.
-			c vertical fitContent ];
-		background: BlTheme default default contentBackground; 
-		geometry: (BlRoundedRectangleGeometry cornerRadius: 4);
-		aptitude: (BrShadowAptitude new);
-		padding: (BlInsets top: 10 left: 0 bottom: 10 right: 0).
+			layout: BlLinearLayout vertical;
+			constraintsDo: [ :c | 
+				c horizontal fitContent.
+				c vertical fitContent ];
+			background: BlTheme default default contentBackground;
+			geometry: GtHomeCard cardGeometry;
+			aptitude: BrShadowAptitude new;
+			padding: (BlInsets
+					top: 10
+					left: 0
+					bottom: 10
+					right: 0).
 	cardsContainer := BlElement new
-		layout: BlLinearLayout vertical;
-		constraintsDo: [ :c |
-			c horizontal fitContent.
-			c vertical fitContent ];
-		padding: (BlInsets all: 0).
+			layout: BlLinearLayout vertical;
+			constraintsDo: [ :c | 
+				c horizontal fitContent.
+				c vertical fitContent ];
+			padding: (BlInsets all: 0).
 	cardsContainer addChildren: self allButtons.
 	sectionContainer addChild: cardsContainer.
 	^ sectionContainer

@@ -88,7 +88,7 @@ GtWorldElement >> defaultHomeElement [
 GtWorldElement >> gtWorldChatRegistryActionFor: anAction [
 	<gtWorldAction>
 	| overview |
-	overview := GtLConversationOverview forChatRegistry: self llmChatRegistry.
+	overview := GtLConversationOverview new chatRegistry: self llmChatRegistry.
 	(overview canCreate or: [ overview hasConversations ])
 		ifFalse: [ ^ anAction empty ].
 	^ anAction explicit
