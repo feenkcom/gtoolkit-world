@@ -249,6 +249,17 @@ GtLWorldConversationOverviewDropdownExamples >> openedDropdown [
 			equals: {scripter model lastChat.
 					scripter model chats first};
 		play.
+	scripter assert
+		onPopover;
+		// GtLConversationOverviewElement;
+		value: [ :anOverview | 
+				| button |
+				button := (anOverview query // #'conversation-overview-new-acp-session')
+						anyOne.
+				(button bounds inSpace left - anOverview bounds inSpace left)
+					@ (anOverview bounds inSpace bottom - button bounds inSpace bottom) ]
+			equals: 15 @ 10;
+		play.
 	^ scripter
 ]
 
