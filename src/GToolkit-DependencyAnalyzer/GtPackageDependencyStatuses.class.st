@@ -22,6 +22,27 @@ GtPackageDependencyStatuses >> baselinesToSpawn [
 		ifFalse: [ packageBaselines ]
 ]
 
+{ #category : #actions }
+GtPackageDependencyStatuses >> compileMustOnlyDependOnMethod [
+	^ package packageManifest class
+		compile: self mustOnlyDependOnSource
+		classified: 'dependencies'
+]
+
+{ #category : #accessing }
+GtPackageDependencyStatuses >> declaredMustOnlyDependOnSource [
+	"Answer the source of the currently declared rule in the manifest, or an empty string when there is none."
+
+	| aManifest |
+	aManifest := package packageManifestOrNil.
+	^ aManifest
+		ifNil: [ '' ]
+		ifNotNil: [ :aManifestClass | 
+			[ self mustOnlyDependOnSourceFor: aManifestClass mustOnlyDependOn ]
+				onDNU: #mustOnlyDependOn
+				do: [ :ex | '' ] ]
+]
+
 { #category : #accessing }
 GtPackageDependencyStatuses >> declaredRules [
 	"Answer associations from a rule name to the declared package names, or nil when the rule is not declared."
@@ -76,34 +97,6 @@ GtPackageDependencyStatuses >> gtDependenciesFor: aView [
 			action: [ :aButton :aTab | 
 				self refresh.
 				aTab viewContentElement phlow update ]
-]
-
-{ #category : #printing }
-GtPackageDependencyStatuses >> gtDisplayAsArrayFor: aView [
-	<gtView>
-	^ aView textEditor
-		title: 'Print as array';
-		priority: 11;
-		aptitude: BrGlamorousCodeEditorAptitude;
-		text: [ String
-				streamContents: [ :aStream | 
-					aStream
-						tab;
-						nextPutAll: '^ ';
-						nextPut: ${;
-						cr.
-
-					dependencies
-						do: [ :each | 
-							aStream
-								tab;
-								tab;
-								print: each dependencyPackageName asString;
-								nextPut: $.;
-								cr ].
-					aStream
-						tab;
-						nextPut: $} ] ]
 ]
 
 { #category : #views }
@@ -161,6 +154,23 @@ GtPackageDependencyStatuses >> gtInfoFor: aView [
 					aTab viewContentElement phlow update ] ]
 ]
 
+{ #category : #printing }
+GtPackageDependencyStatuses >> gtMustOnlyDependOnDiffFor: aView [
+	<gtView>
+	^ aView diff
+		title: 'Diff';
+		priority: 10;
+		from: [ self declaredMustOnlyDependOnSource ];
+		to: [ self mustOnlyDependOnSource ];
+		fromLabel: 'Declared:';
+		toLabel: 'Computed:';
+		actionButtonIcon: BrGlamorousVectorIcons accept
+			tooltip: 'Compile #mustOnlyDependOn in the package manifest'
+			action: [ :aButton | 
+				self compileMustOnlyDependOnMethod.
+				aButton phlow fireToolUpdateWish ]
+]
+
 { #category : #private }
 GtPackageDependencyStatuses >> markAsShouldNotValidateBaseline [
 	package packageManifest class compile:
@@ -173,6 +183,37 @@ GtPackageDependencyStatuses >> markAsShouldValidateBaseline [
 	package packageManifest class compile:
 'shouldValidateBaseline
 	^ true' classified: 'testing'.
+]
+
+{ #category : #accessing }
+GtPackageDependencyStatuses >> mustOnlyDependOnSource [
+	^ self
+		mustOnlyDependOnSourceFor: (dependencies collect: [ :each | each dependencyPackageName ])
+]
+
+{ #category : #accessing }
+GtPackageDependencyStatuses >> mustOnlyDependOnSourceFor: aCollectionOfPackageNames [
+	^ String
+		streamContents: [ :aStream | 
+			aStream
+				nextPutAll: 'mustOnlyDependOn';
+				cr;
+				tab;
+				nextPutAll: '^ ';
+				nextPut: ${;
+				cr.
+			(aCollectionOfPackageNames collect: [ :each | each asString ]) asSet
+				asSortedCollection
+				do: [ :each | 
+					aStream
+						tab;
+						tab;
+						print: each;
+						nextPut: $.;
+						cr ].
+			aStream
+				tab;
+				nextPut: $} ]
 ]
 
 { #category : #accessing }

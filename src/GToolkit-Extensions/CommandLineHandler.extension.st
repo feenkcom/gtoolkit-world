@@ -43,5 +43,5 @@ CommandLineHandler class >> gtCommandLineOptionsFor: aView [
 				sort: [ :a :b | a arguments anyOne value < b arguments anyOne value ] ];
 		column: 'Argument' text: [ :aMethod | aMethod arguments anyOne value ];
 		column: 'Method'
-			text: [ :aMethod | aMethod methodNode ifNotNil: [ :v | v method ] ]
+			text: [ :aMethod | aMethod methodNode ifNotNil: [ :v | v methodNode compiledMethod ] ]
 ]
