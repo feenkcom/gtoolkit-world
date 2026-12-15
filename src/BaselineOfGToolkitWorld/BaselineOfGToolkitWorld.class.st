@@ -16,58 +16,61 @@ BaselineOfGToolkitWorld >> baseline: spec [
 				spec repository: 'github://feenkcom/gtoolkit-clipboard:v0.8.82/src' ].
 		spec
 			baseline: 'GToolkitDebugger' with: [
-				spec repository: 'github://feenkcom/gtoolkit-debugger:v0.9.425/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-debugger:v0.9.426/src' ].
 		spec
 			baseline: 'GToolkitFileBrowser' with: [
-				spec repository: 'github://feenkcom/gtoolkit-filebrowser:v0.7.420/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-filebrowser:v0.7.421/src' ].
 		spec
 			baseline: 'GToolkitReleaser' with: [
-				spec repository: 'github://feenkcom/gtoolkit-releaser:v0.8.415/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-releaser:v0.8.416/src' ].
 		spec
 			baseline: 'GToolkitConstrainer' with: [
 				spec repository: 'github://feenkcom/gtoolkit-constrainer:v0.8.22/src' ].
 		spec
 			baseline: 'GToolkit4Pharo' with: [
-				spec repository: 'github://feenkcom/gt4pharo:v0.7.412/src' ].
+				spec repository: 'github://feenkcom/gt4pharo:v0.7.413/src' ].
 		spec
 			baseline: 'GToolkit4XMLSupport' with: [
 				spec repository: 'github://feenkcom/gt4xmlsupport:v0.8.37/src' ].
 		spec
 			baseline: 'GToolkit4Changes' with: [
-				spec repository: 'github://feenkcom/gt4changes:v0.7.243/src' ].
+				spec repository: 'github://feenkcom/gt4changes:v0.7.244/src' ].
 		spec
 			baseline: 'GToolkit4Git' with: [
-				spec repository: 'github://feenkcom/gt4git:v0.9.231/src' ].
+				spec repository: 'github://feenkcom/gt4git:v0.9.232/src' ].
 		spec
 			baseline: 'GToolkit4GraphQL' with: [
-				spec repository: 'github://feenkcom/gt4graphql:v0.7.521/src' ].
+				spec repository: 'github://feenkcom/gt4graphql:v0.7.522/src' ].
 		spec
 			baseline: 'GToolkitCoder' with: [
-				spec repository: 'github://feenkcom/gtoolkit-coder:v0.9.327/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-coder:v0.9.328/src' ].
 		spec
 			baseline: 'GToolkitVisualizerPhlow' with: [
-				spec repository: 'github://feenkcom/gtoolkit-visualizer:v0.9.460/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-visualizer:v0.9.461/src' ].
 		spec
 			baseline: 'GToolkitPager' with: [
-				spec repository: 'github://feenkcom/gtoolkit-pager:v0.9.274/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-pager:v0.9.275/src' ].
+		spec
+			baseline: 'GToolkitPagerIntegration' with: [
+				spec repository: 'github://feenkcom/gtoolkit-pager:v0.9.275/src' ].
 		spec
 			baseline: 'GToolkitSpotter' with: [
-				spec repository: 'github://feenkcom/gtoolkit-spotter:v0.9.229/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-spotter:v0.9.230/src' ].
 		spec
 			baseline: 'GToolkitNotifications' with: [
-				spec repository: 'github://feenkcom/gtoolkit-notifications:v0.7.228/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-notifications:v0.7.229/src' ].
 		spec
 			baseline: 'GToolkitNotificationsExamples' with: [
-				spec repository: 'github://feenkcom/gtoolkit-notifications:v0.7.228/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-notifications:v0.7.229/src' ].
 		spec
 			baseline: 'XdocClient' with: [
-				spec repository: 'github://feenkcom/xdoc:v0.9.105/src' ].
+				spec repository: 'github://feenkcom/xdoc:v0.9.106/src' ].
 		spec
 			baseline: 'LepiterEngine' with: [
-				spec repository: 'github://feenkcom/lepiter:v0.7.512/src' ].
+				spec repository: 'github://feenkcom/lepiter:v0.7.513/src' ].
 		spec
 			baseline: 'GToolkitExamplesJUnit' with: [
-				spec repository: 'github://feenkcom/gtoolkit-examples:v0.8.161/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-examples:v0.8.162/src' ].
 
 		spec package: 'GToolkit-Monitor' with: [
 			spec requires: #(#LepiterEngine #GToolkitVisualizerPhlow) ].
