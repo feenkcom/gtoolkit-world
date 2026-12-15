@@ -7,7 +7,7 @@ Class {
 { #category : #'instance creation' }
 GtMonitoredTaskItServicesElement class >> open [
 	<script: 'self open'>
-	GtInspector openOn: self new
+	BlSpace showTool: [ GtInspectorTool forObject: self new ] from: nil
 ]
 
 { #category : #initialization }
