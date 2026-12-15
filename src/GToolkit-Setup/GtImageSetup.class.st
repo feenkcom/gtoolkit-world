@@ -224,7 +224,7 @@ GtImageSetup class >> installGtSessionManager [
 
 { #category : #actions }
 GtImageSetup class >> installLogo [
-	GtWorldMenu setGtDesktopLogo.
+	
 ]
 
 { #category : #actions }

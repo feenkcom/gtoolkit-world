@@ -38,6 +38,8 @@ BaselineOfGToolkitWorld >> baseline: spec [
 					with: [ spec repository: 'github://feenkcom/gtoolkit-visualizer:main/src' ];
 				baseline: 'GToolkitPager'
 					with: [ spec repository: 'github://feenkcom/gtoolkit-pager:main/src' ];
+				baseline: 'GToolkitPagerIntegration'
+					with: [ spec repository: 'github://feenkcom/gtoolkit-pager:main/src' ];
 				baseline: 'GToolkitSpotter'
 					with: [ spec repository: 'github://feenkcom/gtoolkit-spotter:main/src' ];
 				baseline: 'GToolkitNotifications'
