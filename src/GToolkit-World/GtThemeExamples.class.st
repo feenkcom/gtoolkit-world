@@ -2049,6 +2049,76 @@ GtThemeExamples >> lepiterExampleRenderingForegroundWithTheme: aTheme [
 ]
 
 { #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterExportColorsWithTheme: aTheme [
+	| resources log pane scripter |
+	resources := LeExportResources new.
+	{'Cover' -> (LeExportAssembledResourceState new duration: 4 seconds).
+		'Figure' -> (LeExportAssembledResourceState new duration: 12 seconds).
+		'Details' -> LeExportUninitializedResourceState default.
+		'Diagram' -> (LeExportProblemResourceState new message: 'Missing preview')}
+		do: [ :entry | 
+			resources
+				addResource: (LeExportSnippetResource new
+						source: entry key;
+						path: Path * 'assets' / (entry key asLowercase , '.png');
+						state: entry value) ].
+	log := LeExportLog new.
+	log
+		addItem: (LeExportUnsupportedSnippetLogItem new
+				snippet: (LeTextSnippet string: 'Example preview')).
+	pane := BrVerticalPane new
+			matchParent;
+			padding: (BlInsets all: 12);
+			background: aTheme default contentBackground.
+	(resources gtResourcesFor: GtPhlowView empty)
+		asElementDo: [ :element | 
+			pane
+				addChild: (element
+						constraintsDo: [ :constraints | 
+							constraints horizontal matchParent.
+							constraints vertical exact: 145 ]) ].
+	(log gtLogItemsFor: GtPhlowView empty)
+		asElementDo: [ :element | 
+			pane
+				addChild: (element
+						constraintsDo: [ :constraints | 
+							constraints horizontal matchParent.
+							constraints vertical exact: 85 ]) ].
+	pane addChild: resources durationHistogram asElement.
+	scripter := BlScripter new.
+	scripter root theme: aTheme.
+	scripter
+		extent: 680 @ 430;
+		element: pane.
+	{'ready (4s)' -> aTheme status successTextForeground.
+		'uninitialized' -> aTheme status failureTextForeground.
+		'problem' -> aTheme status errorTextForeground.
+		'unsupported snippet' -> aTheme status errorTextForeground}
+		do: [ :entry | 
+			scripter
+				checkStep: [ :step | 
+					step
+						label: 'Check the foreground of ' , entry key;
+						// BlAttributedTextElement;
+						@ [ :label | label text asString beginsWith: entry key ];
+						value: [ :label | self resolvedTextForegroundOf: label ]
+							equals: (entry value blocResolveColorForTheme: aTheme) ] ].
+	scripter
+		checkStep: [ :step | 
+			step
+				label: 'Check the duration histogram bar';
+				// GtPlotterVerticalValueBarsElement;
+				@ 1;
+				value: [ :bars | 
+						| bar |
+						bar := bars children first.
+						bar background paint color blocResolveColorForTheme: bar theme ]
+					equals: (aTheme status activityBackgroundColor
+							blocResolveColorForTheme: aTheme) ].
+	^ scripter
+]
+
+{ #category : #'examples - lepiter' }
 GtThemeExamples >> lepiterLinkHoverColorsWithTheme: aTheme [
 	| aPane aScripter |
 	aPane := BrVerticalPane new
@@ -2078,6 +2148,65 @@ GtThemeExamples >> lepiterLinkHoverColorsWithTheme: aTheme [
 		defaultPaint: aTheme link errorColor
 		hoveredPaint: aTheme link hoveredErrorColor
 		in: aScripter.
+	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterPageLinkColorsWithTheme: aTheme [
+	| aDatabase aSnippet aTargetPage aViewModel aStyler aSnippetElement aScripter |
+	aDatabase := LeIncomingReferencesForUIExamples new
+			databaseWithLinkedReferencesAmongPages.
+	aSnippet := (aDatabase pageNamed: 'one') children second.
+	aTargetPage := aDatabase pageNamed: 'three'.
+	aViewModel := aSnippet asSnippetViewModel.
+	aStyler := aViewModel coderViewModel addOnsFuture wait stylers
+			detect: [ :each | each isKindOf: LeTextCoderStyler ].
+	aStyler
+		lepiterStyler: (LeReferenceStyler new
+				snippetViewModel: aViewModel;
+				referencedPage: aTargetPage).
+	aSnippetElement := (aViewModel snippetView needsEmbellishments: false)
+			asElement.
+	aSnippetElement
+		snippetViewModel: aViewModel;
+		background: aTheme default contentBackground.
+	aScripter := BlScripter new.
+	aScripter root theme: aTheme.
+	aScripter
+		extent: 540 @ 380;
+		element: aSnippetElement.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the referenced page link highlight';
+				// BrButton;
+				@ [ :aButton | aButton label asString = aTargetPage title ];
+				value: [ :aButton | aButton background paint color blocResolveColorForTheme: aButton theme ]
+					equals: ((aTheme button textHighlightColor blocResolveColorForTheme: aTheme) alpha: 0.5) ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the highlighted link label foreground';
+				// BrButton;
+				@ [ :aButton | aButton label asString = aTargetPage title ];
+				// #label;
+				value: [ :aLabel | self resolvedTextForegroundOf: aLabel ]
+					equals: (aTheme button defaultTextColor blocResolveColorForTheme: aTheme) ].
+	aScripter
+		clickStep: [ :aStep | 
+			aStep
+				label: 'Expand the referenced page inline';
+				// BrInlineExpanderElement ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the expanded page background';
+				// LePageToolContentTreeElement;
+				value: [ :aPageContent | 
+						| aPreview |
+						aPreview := aPageContent parent.
+						aPreview background paint color blocResolveColorForTheme: aPreview theme ]
+					equals: (aTheme default contentBackground blocResolveColorForTheme: aTheme) ].
 	^ aScripter
 ]
 
@@ -2115,6 +2244,327 @@ GtThemeExamples >> lepiterRegisterDatabaseTextFontWithTheme: aTheme [
 							equals: {aTextFont familyName.
 									20.
 									14} ] ].
+	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterSearchAndToolsLinkStatusesWithTheme: aTheme [
+	| aDatabase anOrigin aView anElement aScripter |
+	aDatabase := LeExplicitlyAttachedLinksExamples new
+			databaseWithExplicitLinkBetweenPages.
+	anOrigin := aDatabase pageNamed: 'Page 1'.
+	aDatabase
+		addExplicitLink: (LeAttachedLink new
+				originReference: (LeLinkPageUidReference forPageUid: anOrigin uid);
+				targetReference: (LeLinkPageUidReference forPageUid: aDatabase newUID)).
+	aDatabase
+		addExplicitLink: (LeAttachedLink new
+				originReference: (LeLinkPageUidReference forPageUid: anOrigin uid);
+				targetReference: (LeLinkExternalUrlReference forUrl: 'https://example.invalid/')).
+	aView := aDatabase explicitLinks gtViewExplicitLinksFor: GtPhlowView empty.
+	anElement := aView asElementDo: [ :each | each ].
+	aScripter := BlScripter new.
+	aScripter extent: 620 @ 210.
+	aScripter space root
+		theme: aTheme;
+		background: aTheme default contentBackground.
+	aScripter element: anElement.
+	{'exists' -> aTheme status successTextForeground.
+		'not found' -> aTheme status errorTextForeground.
+		'indecisive' -> aTheme label metadataTextForeground}
+		do: [ :anExpected | 
+			aScripter
+				checkStep: [ :aStep | 
+					aStep
+						label: 'Check the link status ' , anExpected key;
+						// BlTextElement;
+						@ [ :aGlyph | aGlyph text asString = anExpected key ];
+						value: [ :aGlyph | self resolvedTextForegroundOf: aGlyph ]
+							equals: (anExpected value blocResolveColorForTheme: aTheme) ] ].
+	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterSearchAndToolsPageComparisonWithTheme: aTheme [
+	| anExistingDatabase anIncomingDatabase anExistingPage anIncomingPage aComparison aScripter |
+	anExistingDatabase := LeDatabase new.
+	anIncomingDatabase := LeDatabase new.
+	anExistingPage := LePage named: 'Project notes'.
+	anIncomingPage := LePage named: 'Revised project notes'.
+	anExistingDatabase addPage: anExistingPage.
+	anIncomingDatabase addPage: anIncomingPage.
+	anExistingPage addSnippet: (LeTextSnippet new string: 'Original notes').
+	anIncomingPage addSnippet: (LeTextSnippet new string: 'Updated notes').
+	aComparison := LeDuplicatePageIdError new
+			pageInCurrentDatabase: anExistingPage;
+			pageToAdd: anIncomingPage;
+			createAnnotatedPagesElement.
+	aScripter := BlScripter new.
+	aScripter extent: 680 @ 310.
+	aScripter space root
+		theme: aTheme;
+		background: aTheme default contentBackground.
+	aScripter element: aComparison.
+	#('Existing page' 'New page')
+		do: [ :aTitle | 
+			aScripter
+				checkStep: [ :aStep | 
+					aStep
+						label: 'Check the ' , aTitle , ' label';
+						// BlTextElement;
+						@ [ :aGlyph | aGlyph text asString = aTitle ];
+						value: [ :aGlyph | self resolvedTextForegroundOf: aGlyph ]
+							equals: (aTheme label defaultTextForeground blocResolveColorForTheme: aTheme) ] ].
+	1
+		to: 2
+		do: [ :anIndex | 
+			aScripter
+				checkStep: [ :aStep | 
+					aStep
+						label: 'Check the page comparison border';
+						// LePageToolContentTreeElement;
+						@ anIndex;
+						value: [ :aPreview | aPreview border paint color blocResolveColorForTheme: aPreview theme ]
+							equals: (aTheme default subtleBorderColor blocResolveColorForTheme: aTheme) ] ].
+	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterSearchAndToolsResultsWithTheme: aTheme [
+	| aDatabase aPage aSnippet anItemType anItem aScripter |
+	aDatabase := LeDatabase new.
+	aPage := LePage named: 'Searching Lepiter'.
+	aDatabase addPage: aPage.
+	aSnippet := LeTextSnippet new string: 'Read the highlighted search result.'.
+	aPage addSnippet: aSnippet.
+	anItemType := GtSearchSnippetItemType new.
+	anItem := anItemType createElement.
+	anItemType
+		bindElement: anItem
+		toEntity: aSnippet
+		fromFilter: (LeSearchSubstringSnippetFilter substring: 'highlighted').
+	aScripter := BlScripter new.
+	aScripter extent: 460 @ 140.
+	aScripter space root
+		theme: aTheme;
+		background: aTheme default contentBackground.
+	aScripter element: anItem.
+	aScripter pulseUntilReady.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the matched text underline';
+				// LeCollapsedSummarySnippetElement;
+				// BlTextElement;
+				value: [ :aGlyph | 
+						| anIndex anAttribute aTextStyle |
+						anIndex := aGlyph text asString findString: 'highlighted'.
+						anAttribute := (aGlyph text attributesAt: anIndex)
+								detect: [ :each | each isKindOf: BlTextDecorationAttribute ].
+						aTextStyle := BlTextFontAndStyleBuilder new.
+						anAttribute applyOnFontAndStyleBuilder: aTextStyle theme: aGlyph theme.
+						{aTextStyle decoration color.
+							aTextStyle decoration thickness} ]
+					equals: {aTheme editor sourceReferenceHighlight
+								blocResolveColorForTheme: aTheme.
+							3} ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the search result page title';
+				// LeSnippetHeaderElement;
+				// BlTextElement;
+				@ [ :aGlyph | aGlyph text asString = aPage title ];
+				value: [ :aGlyph | self resolvedTextForegroundOf: aGlyph ]
+					equals: (aTheme button defaultTextForeground blocResolveColorForTheme: aTheme) ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the search result snippet type';
+				// LeSnippetHeaderElement;
+				// BlTextElement;
+				@ [ :aGlyph | aGlyph text asString = aSnippet class description ];
+				value: [ :aGlyph | self resolvedTextForegroundOf: aGlyph ]
+					equals: (aTheme label metadataTextForeground blocResolveColorForTheme: aTheme) ].
+	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterSnippetAndPageExampleColorsWithTheme: aTheme [
+	| aSnippet aSnippetElement aPane aScripter |
+	aSnippet := LeExampleSnippet new
+			exampleBehaviorName: 'LeMissingThemeExample';
+			exampleSelector: #example;
+			previewHeight: 70.
+	aSnippetElement := LeExampleSnippetElement new
+			layout: BlLinearLayout vertical;
+			hMatchParent;
+			vFitContent;
+			snippetViewModel: aSnippet asSnippetViewModel.
+	aSnippetElement
+		addChildren: {aSnippetElement snippetToolbar.
+				aSnippetElement snippetContent}.
+	aPane := BrVerticalPane new
+			matchParent;
+			padding: (BlInsets all: 10);
+			theme: aTheme;
+			background: aTheme default contentBackground;
+			addChild: aSnippetElement.
+	aScripter := BlScripter new.
+	aScripter extent: 620 @ 140.
+	aScripter space root theme: aTheme.
+	aScripter element: aPane.
+	aScripter check
+		label: 'The example annotation delimiter uses markup foreground';
+		// BrLabel;
+		@ [ :aLabel | aLabel text asString = '{{gtExample:' ];
+		value: [ :aLabel | self resolvedTextForegroundOf: aLabel ]
+			equals: (aTheme markup foreground blocResolveColorForTheme: aTheme);
+		play.
+	aScripter wait
+		forCondition: [ :aSpace | 
+				(aSpace root query // BrLabel) result
+					anySatisfy: [ :aLabel | aLabel text asString = 'Example not found' ] ]
+			pulseDuring: 3 seconds;
+		play.
+	aScripter check
+		label: 'The missing example preview uses the metadata foreground';
+		// BrLabel;
+		@ [ :aLabel | aLabel text asString = 'Example not found' ];
+		value: [ :aLabel | self resolvedTextForegroundOf: aLabel ]
+			equals: (aTheme label metadataTextForeground blocResolveColorForTheme: aTheme);
+		play.
+	aScripter check
+		label: 'The example editor uses the theme for syntax and background';
+		// GtSourceCoderEditorId;
+		value: [ :anEditor | 
+				{self resolvedTextForegroundOf: anEditor.
+					anEditor background paint color blocResolveColorForTheme: anEditor theme} ]
+			equals: {aTheme editor pharoDeclaredVariableForeground
+						blocResolveColorForTheme: aTheme.
+					aTheme default contentBackground blocResolveColorForTheme: aTheme};
+		play.
+	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterSnippetAndPageHoverColorsWithTheme: aTheme [
+	| aCard aPage aPane aScripter |
+	aCard := LeIncomingPageLinkCardElementExamples new
+			pageReferencedParagraphCardElement.
+	aPage := aCard incomingPageLinkCardViewModel referencedPage.
+	aPane := BrVerticalPane new
+			matchParent;
+			padding: (BlInsets all: 12);
+			cellSpacing: 10;
+			theme: aTheme;
+			background: aTheme default navigationBackground.
+	aPane
+		addChild: ((LePageTitleLabelBuilder forPage: aPage) build id: #existingPageLabel);
+		addChild: ((LePageTitleLabelBuilder forTitle: 'Missing page' andDatabase: aPage database)
+				build id: #missingPageLabel);
+		addChild: aCard.
+	aScripter := BlScripter new.
+	aScripter extent: 440 @ 260.
+	aScripter space root theme: aTheme.
+	aScripter element: aPane.
+	aScripter mouseMoveOver
+		label: 'Hover the incoming link card';
+		// LeIncomingPageLinkCardElement;
+		play.
+	aScripter check
+		label: 'The incoming link card uses the content fill and hovered border';
+		// LeIncomingPageLinkCardElement;
+		value: [ :aLinkCard | 
+				{aLinkCard background paint color blocResolveColorForTheme: aLinkCard theme.
+					aLinkCard border paint color blocResolveColorForTheme: aLinkCard theme} ]
+			equals: {aTheme default contentBackground blocResolveColorForTheme: aTheme.
+					aTheme button hoveredBorderColor blocResolveColorForTheme: aTheme};
+		play.
+	aScripter mouseMoveOver
+		label: 'Hover the existing page label';
+		id: #existingPageLabel;
+		play.
+	aScripter check
+		label: 'The existing page label uses the item hover fill';
+		id: #existingPageLabel;
+		value: [ :aLabel | aLabel background paint color blocResolveColorForTheme: aLabel theme ]
+			equals: (aTheme item hoveredColor blocResolveColorForTheme: aTheme);
+		play.
+	aScripter mouseMoveOver
+		label: 'Hover the missing page label';
+		id: #missingPageLabel;
+		play.
+	aScripter check
+		label: 'The missing page label uses the pale error fill';
+		id: #missingPageLabel;
+		value: [ :aLabel | aLabel background paint color blocResolveColorForTheme: aLabel theme ]
+			equals: (aTheme status paleErrorBackgroundColor blocResolveColorForTheme: aTheme);
+		play.
+	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtThemeExamples >> lepiterSnippetToolsColorsWithTheme: aTheme [
+	| aForm aRewriteSnippet aRewriteElement aComment aPane aScripter |
+	aForm := LePharoCreateExampleElement new.
+	(aForm query // BrEditableLabel) result
+		with: #('Object' 'example' 'Examples')
+		do: [ :aField :aString | aField text: aString ].
+	aRewriteSnippet := LeSmaCCRewriteSnippetExamples new
+			startingStateIsKeptWhenTheParserIsSetAgain.
+	aRewriteSnippet
+		search: 'return 1;';
+		replace: 'return 2;'.
+	aRewriteElement := LeSmaCCRewriteSnippetElement new
+			snippetViewModel: aRewriteSnippet asSnippetViewModel.
+	aComment := LeCommentSnippetElement new
+			snippetViewModel: (LeCommentSnippet new string: 'An editorial note') asSnippetViewModel.
+	aPane := BrVerticalPane new
+			size: 720 @ 440;
+			padding: (BlInsets all: 12);
+			cellSpacing: 12;
+			background: aTheme default contentBackground;
+			addChild: aForm;
+			addChild: aRewriteElement snippetContent;
+			addChild: aComment snippetContent.
+	aScripter := BlScripter new extent: 720 @ 440.
+	aScripter space root theme: aTheme.
+	aScripter element: aPane.
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the editable example field foreground';
+				// BrEditableLabel;
+				@ 1;
+				value: [ :anEditor | anEditor aptitude defaultForeground blocResolveColorForTheme: anEditor theme ]
+					equals: (aTheme label defaultTextForeground blocResolveColorForTheme: aTheme) ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the rewrite parser dropdown background';
+				// BrButton;
+				@ [ :aButton | aButton label asString = 'JavaParser' ];
+				value: [ :aButton | aButton background paint color blocResolveColorForTheme: aButton theme ]
+					equals: (aTheme status neutralBackgroundColor blocResolveColorForTheme: aTheme) ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the rewrite parser label foreground';
+				// BrButton;
+				@ [ :aButton | aButton label asString = 'JavaParser' ];
+				// BlAttributedTextElement;
+				value: [ :aLabel | self resolvedTextForegroundOf: aLabel ]
+					equals: (aTheme label defaultTextForeground blocResolveColorForTheme: aTheme) ].
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the comment editor background';
+				value: [ | anEditor |
+						anEditor := aComment editorElement.
+						anEditor background paint color blocResolveColorForTheme: anEditor theme ]
+					equals: ((aTheme default newsBackgroundColor alpha: 0.3)
+							blocResolveColorForTheme: aTheme) ].
 	^ aScripter
 ]
 
