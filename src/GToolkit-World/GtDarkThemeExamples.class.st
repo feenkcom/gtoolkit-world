@@ -391,6 +391,13 @@ GtDarkThemeExamples >> lepiterExampleRenderingForeground [
 	^ self lepiterExampleRenderingForegroundWithTheme: BrGlamorousDarkTheme new
 ]
 
+{ #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterExportColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterExportColorsWithTheme: BrGlamorousDarkTheme new
+]
+
 { #category : #examples }
 GtDarkThemeExamples >> lepiterInspectorSnippetsTableColors [
 	<gtExample>
@@ -441,6 +448,13 @@ GtDarkThemeExamples >> lepiterPageBindingsTableColors [
 	aScripter := self lepiterPageWithTextAndPharoSnippets.
 	self assertLepiterBindingsTableColorsIn: aScripter.
 	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterPageLinkColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterPageLinkColorsWithTheme: BrGlamorousDarkTheme new
 ]
 
 { #category : #'examples - lepiter' }
@@ -563,6 +577,43 @@ GtDarkThemeExamples >> lepiterRegisterDatabaseTextFont [
 ]
 
 { #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterSearchAndToolsLinkStatuses [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterSearchAndToolsLinkStatusesWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterSearchAndToolsPageComparison [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterSearchAndToolsPageComparisonWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterSearchAndToolsResults [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterSearchAndToolsResultsWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterSnippetAndPageExampleColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ GtThemeExamples new
+		lepiterSnippetAndPageExampleColorsWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterSnippetAndPageHoverColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ GtThemeExamples new
+		lepiterSnippetAndPageHoverColorsWithTheme: BrGlamorousDarkTheme new
+]
+
+{ #category : #'examples - lepiter' }
 GtDarkThemeExamples >> lepiterSnippetDecorationButtonBackgrounds [
 	<gtExample>
 	<return: #BlScripter>
@@ -570,6 +621,13 @@ GtDarkThemeExamples >> lepiterSnippetDecorationButtonBackgrounds [
 	aScripter := self lepiterPageWithTextAndPharoSnippets.
 	self assertLepiterSnippetDecorationBackgroundsIn: aScripter.
 	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtDarkThemeExamples >> lepiterSnippetToolsColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterSnippetToolsColorsWithTheme: BrGlamorousDarkTheme new
 ]
 
 { #category : #'examples - lepiter' }

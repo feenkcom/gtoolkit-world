@@ -206,6 +206,13 @@ GtLightThemeExamples >> lepiterExampleRenderingForeground [
 	^ self lepiterExampleRenderingForegroundWithTheme: BrGlamorousLightTheme new
 ]
 
+{ #category : #'examples - lepiter' }
+GtLightThemeExamples >> lepiterExportColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterExportColorsWithTheme: BrGlamorousLightTheme new
+]
+
 { #category : #examples }
 GtLightThemeExamples >> lepiterInspectorSnippetsTableColors [
 	<gtExample>
@@ -231,6 +238,13 @@ GtLightThemeExamples >> lepiterPageBindingsTableColors [
 	aScripter := self lepiterPageWithTextAndPharoSnippets.
 	self assertLepiterBindingsTableColorsIn: aScripter.
 	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtLightThemeExamples >> lepiterPageLinkColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterPageLinkColorsWithTheme: BrGlamorousLightTheme new
 ]
 
 { #category : #'examples - lepiter' }
@@ -311,6 +325,43 @@ GtLightThemeExamples >> lepiterRegisterDatabaseTextFont [
 ]
 
 { #category : #'examples - lepiter' }
+GtLightThemeExamples >> lepiterSearchAndToolsLinkStatuses [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterSearchAndToolsLinkStatusesWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #'examples - lepiter' }
+GtLightThemeExamples >> lepiterSearchAndToolsPageComparison [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterSearchAndToolsPageComparisonWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #'examples - lepiter' }
+GtLightThemeExamples >> lepiterSearchAndToolsResults [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterSearchAndToolsResultsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #'examples - lepiter' }
+GtLightThemeExamples >> lepiterSnippetAndPageExampleColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ GtThemeExamples new
+		lepiterSnippetAndPageExampleColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #'examples - lepiter' }
+GtLightThemeExamples >> lepiterSnippetAndPageHoverColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ GtThemeExamples new
+		lepiterSnippetAndPageHoverColorsWithTheme: BrGlamorousLightTheme new
+]
+
+{ #category : #'examples - lepiter' }
 GtLightThemeExamples >> lepiterSnippetDecorationButtonBackgrounds [
 	<gtExample>
 	<return: #BlScripter>
@@ -318,6 +369,13 @@ GtLightThemeExamples >> lepiterSnippetDecorationButtonBackgrounds [
 	aScripter := self lepiterPageWithTextAndPharoSnippets.
 	self assertLepiterSnippetDecorationBackgroundsIn: aScripter.
 	^ aScripter
+]
+
+{ #category : #'examples - lepiter' }
+GtLightThemeExamples >> lepiterSnippetToolsColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self lepiterSnippetToolsColorsWithTheme: BrGlamorousLightTheme new
 ]
 
 { #category : #'examples - lepiter' }
