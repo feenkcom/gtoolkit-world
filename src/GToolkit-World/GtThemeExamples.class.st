@@ -2563,7 +2563,7 @@ GtThemeExamples >> lepiterSnippetToolsColorsWithTheme: aTheme [
 				value: [ | anEditor |
 						anEditor := aComment editorElement.
 						anEditor background paint color blocResolveColorForTheme: anEditor theme ]
-					equals: ((aTheme default newsBackgroundColor alpha: 0.3)
+					equals: (aTheme default newsBackgroundColor
 							blocResolveColorForTheme: aTheme) ].
 	^ aScripter
 ]
