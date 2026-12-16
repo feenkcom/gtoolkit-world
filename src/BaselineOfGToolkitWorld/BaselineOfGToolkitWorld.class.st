@@ -28,7 +28,7 @@ BaselineOfGToolkitWorld >> baseline: spec [
 				spec repository: 'github://feenkcom/gtoolkit-constrainer:v0.8.22/src' ].
 		spec
 			baseline: 'GToolkit4Pharo' with: [
-				spec repository: 'github://feenkcom/gt4pharo:v0.7.415/src' ].
+				spec repository: 'github://feenkcom/gt4pharo:v0.7.416/src' ].
 		spec
 			baseline: 'GToolkit4XMLSupport' with: [
 				spec repository: 'github://feenkcom/gt4xmlsupport:v0.8.37/src' ].
@@ -40,13 +40,13 @@ BaselineOfGToolkitWorld >> baseline: spec [
 				spec repository: 'github://feenkcom/gt4git:v0.9.233/src' ].
 		spec
 			baseline: 'GToolkit4GraphQL' with: [
-				spec repository: 'github://feenkcom/gt4graphql:v0.7.524/src' ].
+				spec repository: 'github://feenkcom/gt4graphql:v0.7.525/src' ].
 		spec
 			baseline: 'GToolkitCoder' with: [
-				spec repository: 'github://feenkcom/gtoolkit-coder:v0.9.330/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-coder:v0.9.331/src' ].
 		spec
 			baseline: 'GToolkitVisualizerPhlow' with: [
-				spec repository: 'github://feenkcom/gtoolkit-visualizer:v0.9.463/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-visualizer:v0.9.464/src' ].
 		spec
 			baseline: 'GToolkitPager' with: [
 				spec repository: 'github://feenkcom/gtoolkit-pager:v0.9.277/src' ].
@@ -67,7 +67,7 @@ BaselineOfGToolkitWorld >> baseline: spec [
 				spec repository: 'github://feenkcom/xdoc:v0.9.106/src' ].
 		spec
 			baseline: 'LepiterEngine' with: [
-				spec repository: 'github://feenkcom/lepiter:v0.7.515/src' ].
+				spec repository: 'github://feenkcom/lepiter:v0.7.516/src' ].
 		spec
 			baseline: 'GToolkitExamplesJUnit' with: [
 				spec repository: 'github://feenkcom/gtoolkit-examples:v0.8.162/src' ].
