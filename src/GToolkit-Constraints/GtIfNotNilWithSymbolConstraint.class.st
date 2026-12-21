@@ -92,6 +92,17 @@ GtIfNotNilWithSymbolConstraint >> description [
 	^ 'Pass a block to ifNotNil: and its variants. GemStone requires a block, and a block supports clean debugger step-through. Run GtIfNotNilWithSymbolConstraint new correctIssues to rewrite all reported methods in the live image.'
 ]
 
+{ #category : #'gt-views' }
+GtIfNotNilWithSymbolConstraint >> gtItemsFor: aView [
+	<gtView>
+	^ (super gtItemsFor: aView)
+		question: 'Which symbol arguments should I correct, and what issues remain after correction?';
+		actionButtonLabel: 'Fix all'
+			action: [ :aButton :aTab | 
+				self correctIssues.
+				aTab phlow fireViewUpdateWish ]
+]
+
 { #category : #testing }
 GtIfNotNilWithSymbolConstraint >> isIfNotNilSelector: aSelector [
 	^ #(ifNotNil: ifNil:ifNotNil: ifNotNil:ifNil:) includes: aSelector
