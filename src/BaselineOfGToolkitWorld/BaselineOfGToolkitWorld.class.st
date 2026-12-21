@@ -37,10 +37,10 @@ BaselineOfGToolkitWorld >> baseline: spec [
 				spec repository: 'github://feenkcom/gt4changes:v0.7.248/src' ].
 		spec
 			baseline: 'GToolkit4Git' with: [
-				spec repository: 'github://feenkcom/gt4git:v0.9.236/src' ].
+				spec repository: 'github://feenkcom/gt4git:v0.9.237/src' ].
 		spec
 			baseline: 'GToolkit4GraphQL' with: [
-				spec repository: 'github://feenkcom/gt4graphql:v0.7.534/src' ].
+				spec repository: 'github://feenkcom/gt4graphql:v0.7.535/src' ].
 		spec
 			baseline: 'GToolkitCoder' with: [
 				spec repository: 'github://feenkcom/gtoolkit-coder:v0.9.336/src' ].
@@ -67,7 +67,7 @@ BaselineOfGToolkitWorld >> baseline: spec [
 				spec repository: 'github://feenkcom/xdoc:v0.9.108/src' ].
 		spec
 			baseline: 'LepiterEngine' with: [
-				spec repository: 'github://feenkcom/lepiter:v0.7.525/src' ].
+				spec repository: 'github://feenkcom/lepiter:v0.7.526/src' ].
 		spec
 			baseline: 'GToolkitExamplesJUnit' with: [
 				spec repository: 'github://feenkcom/gtoolkit-examples:v0.8.164/src' ].
