@@ -61,7 +61,7 @@ GtIfNotNilWithSymbolConstraintExamples >> issuesView [
 	self assert: view title equals: 'Issues'.
 	self assert: view columns size equals: 2.
 	self assert: view actions size equals: 2.
-	self assert: view actions last label equals: 'Fix it'.
+	self assert: view actions last label equals: 'Fix all'.
 	self assert: constraint correctionCount equals: 0.
 	^ view
 ]
