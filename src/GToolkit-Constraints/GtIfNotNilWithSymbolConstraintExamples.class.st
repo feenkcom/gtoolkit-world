@@ -23,3 +23,45 @@ GtIfNotNilWithSymbolConstraintExamples >> correctionVariableNameAvoidsATemporary
 		equals: 'v'.
 	^ aName
 ]
+
+{ #category : #examples }
+GtIfNotNilWithSymbolConstraintExamples >> fixAllUpdatesIssues [
+	<gtExample>
+	| constraint scripter |
+	constraint := GtIfNotNilWithSymbolConstraintViewFixture new.
+	scripter := BlScripter new element: (GtInspector createOn: constraint).
+	scripter click
+		// BrTab;
+		@ [ :tab | tab label asString = 'Issues' ];
+		play.
+	scripter assert
+		value: [ :list | list childrenCount ] equals: 1;
+		// GtPhlowColumnedListId;
+		/ #scrollable;
+		play.
+	scripter click
+		// BrButton;
+		@ [ :button | button label asString = 'Fix all' ];
+		play.
+	self assert: constraint correctionCount equals: 1.
+	scripter assert
+		value: [ :list | list childrenCount ] equals: 0;
+		// GtPhlowColumnedListId;
+		/ #scrollable;
+		play.
+	^ scripter
+]
+
+{ #category : #examples }
+GtIfNotNilWithSymbolConstraintExamples >> issuesView [
+	<gtExample>
+	| constraint view |
+	constraint := GtIfNotNilWithSymbolConstraintViewFixture new.
+	view := constraint gtItemsFor: GtPhlowView empty.
+	self assert: view title equals: 'Issues'.
+	self assert: view columns size equals: 2.
+	self assert: view actions size equals: 2.
+	self assert: view actions last label equals: 'Fix all'.
+	self assert: constraint correctionCount equals: 0.
+	^ view
+]
