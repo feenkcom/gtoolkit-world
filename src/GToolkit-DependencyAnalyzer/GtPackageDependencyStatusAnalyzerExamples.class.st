@@ -19,6 +19,77 @@ GtPackageDependencyStatusAnalyzerExamples >> analyzerForPhlow [
 ]
 
 { #category : #examples }
+GtPackageDependencyStatusAnalyzerExamples >> assertDependencyRuleSource: aSource contains: aDependencyName and: thePackages [
+	self assert: (aSource includesSubstring: aDependencyName asString printString).
+	self
+		assert: (aSource lines
+				count: [ :each | each includesSubstring: aDependencyName asString printString ])
+		equals: 1.
+	thePackages
+		ifNotNil: [ :aCollection | 
+			aCollection
+				do: [ :eachPackage | self assert: (aSource includesSubstring: eachPackage name asString printString) ] ]
+]
+
+{ #category : #examples }
+GtPackageDependencyStatusAnalyzerExamples >> declaredDependencyRulesView [
+	<gtExample>
+	<return: #GtPhlowTreeView>
+	| aReport aView theRules theExpectedNames anElement |
+	aReport := self reportForPhlow.
+	aView := aReport gtDeclaredDependencyRulesFor: GtPhlowView empty.
+	self assert: aView title equals: 'Declared dependency rules'.
+	theRules := aView itemsBuilder value.
+	self
+		assert: (theRules collect: #key)
+		equals: {'Should depend on'.
+				'Must not depend on'.
+				'Must only depend on'}.
+	theRules
+		do: [ :eachRule | 
+			theExpectedNames := (eachRule value ifNil: [ #() ]) collect: #name.
+			self
+				assert: ((aView childrenBuilder value: eachRule) collect: #name) asSet
+				equals: theExpectedNames asSet ].
+	anElement := aView asElement.
+	self assert: anElement class equals: BrSimpleTree.
+	^ aView
+]
+
+{ #category : #examples }
+GtPackageDependencyStatusAnalyzerExamples >> dependencyContextMenu [
+	<gtExample>
+	<return: #GtPhlowColumnedListView>
+	| aReport aView aDependencyName theNames aSource |
+	aReport := self reportForPhlow.
+	aView := aReport gtDependenciesFor: GtPhlowView empty.
+	self
+		assert: (aView contextMenuActions collect: #label) asArray
+		equals: {'Browse dependency status'.
+				'Browse package'.
+				'Set as should depend on'.
+				'Set as must not depend on'}.
+	aDependencyName := aReport dependencies first dependencyPackageName.
+	theNames := (aReport package gtDeclaredShouldDependOn ifNil: [ #() ])
+			collect: #name.
+	theNames := (theNames copyWith: aDependencyName) copyWith: aDependencyName.
+	aSource := aReport shouldDependOnSourceFor: theNames.
+	self
+		assertDependencyRuleSource: aSource
+		contains: aDependencyName
+		and: aReport package gtDeclaredShouldDependOn.
+	theNames := (aReport package gtDeclaredMustNotDependOn ifNil: [ #() ])
+			collect: #name.
+	theNames := (theNames copyWith: aDependencyName) copyWith: aDependencyName.
+	aSource := aReport mustNotDependOnSourceFor: theNames.
+	self
+		assertDependencyRuleSource: aSource
+		contains: aDependencyName
+		and: aReport package gtDeclaredMustNotDependOn.
+	^ aView
+]
+
+{ #category : #examples }
 GtPackageDependencyStatusAnalyzerExamples >> infoView [
 	<gtExample>
 	<return: #GtPhlowDetailsView>

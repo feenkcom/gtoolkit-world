@@ -141,6 +141,30 @@ GtPackageDependencyStatuses >> dependencies: aCollectionOfStatuses [
 	analyzedAt := DateAndTime now
 ]
 
+{ #category : #'gt - views' }
+GtPackageDependencyStatuses >> gtDeclaredDependencyRulesFor: aView [
+	<gtView>
+	^ aView tree
+		title: 'Declared dependency rules';
+		priority: 3;
+		items: [ {'Should depend on' -> package gtDeclaredShouldDependOn.
+				'Must not depend on' -> package gtDeclaredMustNotDependOn.
+				'Must only depend on' -> package gtDeclaredMustOnlyDependOn} ];
+		children: [ :each | 
+			each isAssociation
+				ifTrue: [ each value
+						ifNil: [ #() ]
+						ifNotNil: [ :thePackages | thePackages asSortedCollection: [ :a :b | a name < b name ] ] ]
+				ifFalse: [ #() ] ];
+		itemText: [ :each | 
+			each isAssociation
+				ifTrue: [ each value
+						ifNil: [ each key , ' (not declared)' ]
+						ifNotNil: [ :thePackages | each key , ' (' , thePackages size asString , ')' ] ]
+				ifFalse: [ each name ] ];
+		send: [ :each | each isAssociation ifTrue: [ package packageManifestOrNil ] ifFalse: [ each ] ]
+]
+
 { #category : #'gt - extensions' }
 GtPackageDependencyStatuses >> gtDependenciesFor: aView [
 	<gtView>
@@ -165,6 +189,20 @@ GtPackageDependencyStatuses >> gtDependenciesFor: aView [
 				eachDependencyStatus statusLabel asRopedText
 					foreground: eachDependencyStatus statusColor ]
 			width: 220;
+		contextItemLabel: 'Browse dependency status'
+			action: [ :anElement :eachDependencyStatus | anElement phlow spawnObject: eachDependencyStatus ];
+		contextItemLabel: 'Browse package'
+			action: [ :anElement :eachDependencyStatus | 
+				anElement phlow
+					spawnTool: (GtPackageCoderTool forPackage: eachDependencyStatus dependencyPackage) ];
+		contextItemLabel: 'Set as should depend on'
+			action: [ :anElement :eachDependencyStatus | 
+				self setShouldDependOn: eachDependencyStatus dependencyPackageName.
+				anElement phlow fireToolUpdateWish ];
+		contextItemLabel: 'Set as must not depend on'
+			action: [ :anElement :eachDependencyStatus | 
+				self setMustNotDependOn: eachDependencyStatus dependencyPackageName.
+				anElement phlow fireToolUpdateWish ];
 		actionButtonIcon: BrGlamorousVectorIcons refresh
 			tooltip: 'Update'
 			action: [ :aButton :aTab | 
@@ -327,6 +365,30 @@ GtPackageDependencyStatuses >> markAsShouldValidateBaseline [
 	^ true' classified: 'testing'.
 ]
 
+{ #category : #dependencies }
+GtPackageDependencyStatuses >> mustNotDependOnSourceFor: aCollectionOfPackageNames [
+	^ String
+		streamContents: [ :aStream | 
+			aStream
+				nextPutAll: 'mustNotDependOn';
+				cr;
+				tab;
+				nextPutAll: '^ {';
+				cr.
+			(aCollectionOfPackageNames collect: [ :each | each asString ]) asSet
+				asSortedCollection
+				do: [ :each | 
+					aStream
+						tab;
+						tab;
+						print: each;
+						nextPut: $.;
+						cr ].
+			aStream
+				tab;
+				nextPut: $} ]
+]
+
 { #category : #accessing }
 GtPackageDependencyStatuses >> mustOnlyDependOnSource [
 	^ self
@@ -393,6 +455,52 @@ GtPackageDependencyStatuses >> problems [
 GtPackageDependencyStatuses >> refresh [
 	self
 		dependencies: (GtPackageDependencyStatusAnalyzer package: package) statuses
+]
+
+{ #category : #dependencies }
+GtPackageDependencyStatuses >> setMustNotDependOn: aPackageName [
+	| theNames |
+	theNames := (package gtDeclaredMustNotDependOn ifNil: [ #() ])
+			collect: [ :eachPackage | eachPackage name ].
+	package packageManifest class
+		compile: (self mustNotDependOnSourceFor: (theNames copyWith: aPackageName))
+		classified: 'dependencies'.
+	self refresh
+]
+
+{ #category : #dependencies }
+GtPackageDependencyStatuses >> setShouldDependOn: aPackageName [
+	| theNames |
+	theNames := (package gtDeclaredShouldDependOn ifNil: [ #() ])
+			collect: [ :eachPackage | eachPackage name ].
+	package packageManifest class
+		compile: (self shouldDependOnSourceFor: (theNames copyWith: aPackageName))
+		classified: 'dependencies'.
+	self refresh
+]
+
+{ #category : #dependencies }
+GtPackageDependencyStatuses >> shouldDependOnSourceFor: aCollectionOfPackageNames [
+	^ String
+		streamContents: [ :aStream | 
+			aStream
+				nextPutAll: 'shouldDependOn';
+				cr;
+				tab;
+				nextPutAll: '^ {';
+				cr.
+			(aCollectionOfPackageNames collect: [ :each | each asString ]) asSet
+				asSortedCollection
+				do: [ :each | 
+					aStream
+						tab;
+						tab;
+						print: each;
+						nextPut: $.;
+						cr ].
+			aStream
+				tab;
+				nextPut: $} ]
 ]
 
 { #category : #private }
