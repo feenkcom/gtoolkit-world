@@ -49,10 +49,12 @@ GtPackageDependencyStatusAnalyzer >> addMissingDeclaredDependenciesTo: aStatuses
 		do: [ :eachPackage | 
 			aStatusesByPackage
 				at: eachPackage
-				ifAbsentPut: [ GtPackageCodeDependencyNoLongerDepends new
+				ifAbsentPut: [ GtPackageDependencyStatus new
 						package: package;
 						dependencyPackage: eachPackage;
-						dependencies: #() ] ]
+						dependencies: #();
+						codeNoLongerDependes;
+						yourself ] ]
 ]
 
 { #category : #analyzing }

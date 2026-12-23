@@ -52,6 +52,11 @@ GtPharoTraitUsage >> to [
 ]
 
 { #category : #accessing }
+GtPharoTraitUsage >> usageKind [
+	^ 'traitUsage'
+]
+
+{ #category : #accessing }
 GtPharoTraitUsage >> usedTrait [
 	^ trait
 ]
