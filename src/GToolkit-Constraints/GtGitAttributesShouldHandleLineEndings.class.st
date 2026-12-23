@@ -22,6 +22,12 @@ GtGitAttributesShouldHandleLineEndings >> handlesLinesEndings: aGitAttributesFil
 ]
 
 { #category : #accessing }
+GtGitAttributesShouldHandleLineEndings >> ignoredCases [
+	^ self skippedRepositories asArray
+		collect: [ :each | each -> 'skippedRepositories' ]
+]
+
+{ #category : #accessing }
 GtGitAttributesShouldHandleLineEndings >> issues [
 	| project directories toSkip |
 	project := GtGhGToolkitProject default.

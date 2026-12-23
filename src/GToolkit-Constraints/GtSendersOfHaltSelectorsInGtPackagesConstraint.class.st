@@ -174,6 +174,15 @@ GtSendersOfHaltSelectorsInGtPackagesConstraint >> gtViewWrongSendersOfHaltFor:aV
 ]
 
 { #category : #accessing }
+GtSendersOfHaltSelectorsInGtPackagesConstraint >> ignoredCases [
+	^ super ignoredCases
+		, (self methodsAllowedToSendHalt asArray
+				collect: [ :each | each -> 'methodsAllowedToSendHalt' ])
+		, (self classesAllowedToSendHalt asArray
+				collect: [ :each | each -> 'classesAllowedToSendHalt' ])
+]
+
+{ #category : #accessing }
 GtSendersOfHaltSelectorsInGtPackagesConstraint >> issues [
 	^ self ignoreIssuesInMethodsBasedOnPragmas:self wrongTrackedSendersOfHalt contents
 ]

@@ -22,6 +22,12 @@ GSubclassesOfExternalObjectShouldImplementStartUp >> excludedClasses [
 ]
 
 { #category : #accessing }
+GSubclassesOfExternalObjectShouldImplementStartUp >> ignoredCases [
+	^ super ignoredCases
+		, (self excludedClasses asArray collect: [ :each | each -> 'excludedClasses' ])
+]
+
+{ #category : #accessing }
 GSubclassesOfExternalObjectShouldImplementStartUp >> issues [	
 	^ self computeIssues 
 		copyWithoutAll: self excludedClasses

@@ -8,6 +8,21 @@ Class {
 }
 
 { #category : #examples }
+GtPharoPackageDependenciesConstraintExamples >> ignoredCases [
+	<gtExample>
+	<return: #GtPharoPackageDependenciesConstraint>
+	| aConstraint aManifestClass |
+	aConstraint := GtPharoPackageDependenciesConstraint new.
+	aManifestClass := 'GtDependencyExample-Subject' asPackage packageManifestOrNil.
+	#(mustOnlyDependOn mustNotDependOn shouldDependOn)
+		do: [ :each | 
+			self
+				assert: ((aConstraint ignoredCases collect: [ :aCase | aCase key ])
+						includes: aManifestClass class >> each) ].
+	^ aConstraint
+]
+
+{ #category : #examples }
 GtPharoPackageDependenciesConstraintExamples >> ignoredPackageRules [
 	<gtExample>
 	<return: #GtPharoPackageDependenciesConstraint>

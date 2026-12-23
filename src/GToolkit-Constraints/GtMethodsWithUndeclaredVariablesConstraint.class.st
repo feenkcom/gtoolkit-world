@@ -41,6 +41,14 @@ GtMethodsWithUndeclaredVariablesConstraint >> gtIssuesPerPackageFor: aView [
 ]
 
 { #category : #accessing }
+GtMethodsWithUndeclaredVariablesConstraint >> ignoredCases [
+	^ super ignoredCases
+		, (self ignoredMethods asArray collect: [ :each | each -> 'ignored method' ])
+		, (self ignoredVariableNames asArray
+				collect: [ :each | each -> 'ignored variable name' ])
+]
+
+{ #category : #accessing }
 GtMethodsWithUndeclaredVariablesConstraint >> ignoredMethods [
 	| allPragmas |
 	allPragmas := Pragma allNamed: #gtIgnoredMethods in: self class.
