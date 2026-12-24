@@ -10,6 +10,11 @@ GtPackageBaselineImplicitlyDepends >> statusColor [
 ]
 
 { #category : #accessing }
+GtPackageBaselineImplicitlyDepends >> statusKey [
+	^ 'implicit'
+]
+
+{ #category : #accessing }
 GtPackageBaselineImplicitlyDepends >> statusPrefix [
 	^ 'Indirectly defined in'
 ]

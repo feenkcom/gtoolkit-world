@@ -60,3 +60,8 @@ GtPharoInheritance >> superclass: anObject [
 GtPharoInheritance >> to [
 	^ self superclass
 ]
+
+{ #category : #accessing }
+GtPharoInheritance >> usageKind [
+	^ 'inheritance'
+]

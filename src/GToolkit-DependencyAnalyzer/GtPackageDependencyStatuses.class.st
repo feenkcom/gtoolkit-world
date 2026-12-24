@@ -16,10 +16,44 @@ GtPackageDependencyStatuses >> analyzedAt [
 ]
 
 { #category : #accessing }
+GtPackageDependencyStatuses >> baselineStatusCounts [
+	| theCounts |
+	theCounts := Dictionary new.
+	dependencies
+		do: [ :eachStatus | 
+			eachStatus baselineStatuses
+				ifEmpty: [ theCounts
+						at: 'undefined'
+						update: [ :aCount | aCount + 1 ]
+						initial: [ 1 ] ]
+				ifNotEmpty: [ :theStatuses | 
+					theStatuses
+						do: [ :each | 
+							theCounts
+								at: each statusKey
+								update: [ :aCount | aCount + 1 ]
+								initial: [ 1 ] ] ] ].
+	^ theCounts
+]
+
+{ #category : #accessing }
 GtPackageDependencyStatuses >> baselinesToSpawn [
 	^ packageBaselines size = 1
 		ifTrue: [ packageBaselines anyOne ]
 		ifFalse: [ packageBaselines ]
+]
+
+{ #category : #accessing }
+GtPackageDependencyStatuses >> codeStatusCounts [
+	| theCounts |
+	theCounts := Dictionary new.
+	dependencies
+		do: [ :each | 
+			theCounts
+				at: each codeStatusKey
+				update: [ :aCount | aCount + 1 ]
+				initial: [ 1 ] ].
+	^ theCounts
 ]
 
 { #category : #actions }
@@ -57,6 +91,45 @@ GtPackageDependencyStatuses >> declaredRules [
 ]
 
 { #category : #accessing }
+GtPackageDependencyStatuses >> declaredRulesComparison [
+	"Answer for each rule the declared package names and how they differ from the used ones, or nil when the rule is not declared."
+
+	| theUsedNames theComparison |
+	theUsedNames := self usedPackageNames.
+	theComparison := [ :aCollectionOfPackages :aBlock | 
+		aCollectionOfPackages
+			ifNotNil: [ | theNames theEntry |
+				theNames := (aCollectionOfPackages collect: [ :each | each name asString ])
+						asSet.
+				theEntry := Dictionary new.
+				theEntry at: 'declared' put: theNames asArray sorted.
+				aBlock value: theEntry value: theNames.
+				theEntry ] ].
+	^ {'mustOnlyDependOn'
+			-> (theComparison
+					value: package gtDeclaredMustOnlyDependOn
+					value: [ :anEntry :theNames | 
+						anEntry
+							at: 'usedButNotListed'
+							put: (theUsedNames copyWithoutAll: theNames) asArray sorted.
+						anEntry
+							at: 'listedButUnused'
+							put: (theNames copyWithoutAll: theUsedNames) asArray sorted ]).
+		'mustNotDependOn'
+			-> (theComparison
+					value: package gtDeclaredMustNotDependOn
+					value: [ :anEntry :theNames | 
+						anEntry
+							at: 'violated'
+							put: (theNames select: [ :each | theUsedNames includes: each ]) asArray sorted ]).
+		'shouldDependOn'
+			-> (theComparison
+					value: package gtDeclaredShouldDependOn
+					value: [ :anEntry :theNames | anEntry at: 'unused' put: (theNames copyWithoutAll: theUsedNames) asArray sorted ])}
+		asDictionary
+]
+
+{ #category : #accessing }
 GtPackageDependencyStatuses >> dependencies [
 
 	^ dependencies
@@ -66,6 +139,30 @@ GtPackageDependencyStatuses >> dependencies [
 GtPackageDependencyStatuses >> dependencies: aCollectionOfStatuses [
 	dependencies := aCollectionOfStatuses.
 	analyzedAt := DateAndTime now
+]
+
+{ #category : #'gt - views' }
+GtPackageDependencyStatuses >> gtDeclaredDependencyRulesFor: aView [
+	<gtView>
+	^ aView tree
+		title: 'Declared dependency rules';
+		priority: 3;
+		items: [ {'Should depend on' -> package gtDeclaredShouldDependOn.
+				'Must not depend on' -> package gtDeclaredMustNotDependOn.
+				'Must only depend on' -> package gtDeclaredMustOnlyDependOn} ];
+		children: [ :each | 
+			each isAssociation
+				ifTrue: [ each value
+						ifNil: [ #() ]
+						ifNotNil: [ :thePackages | thePackages asSortedCollection: [ :a :b | a name < b name ] ] ]
+				ifFalse: [ #() ] ];
+		itemText: [ :each | 
+			each isAssociation
+				ifTrue: [ each value
+						ifNil: [ each key , ' (not declared)' ]
+						ifNotNil: [ :thePackages | each key , ' (' , thePackages size asString , ')' ] ]
+				ifFalse: [ each name ] ];
+		send: [ :each | each isAssociation ifTrue: [ package packageManifestOrNil ] ifFalse: [ each ] ]
 ]
 
 { #category : #'gt - extensions' }
@@ -92,6 +189,20 @@ GtPackageDependencyStatuses >> gtDependenciesFor: aView [
 				eachDependencyStatus statusLabel asRopedText
 					foreground: eachDependencyStatus statusColor ]
 			width: 220;
+		contextItemLabel: 'Browse dependency status'
+			action: [ :anElement :eachDependencyStatus | anElement phlow spawnObject: eachDependencyStatus ];
+		contextItemLabel: 'Browse package'
+			action: [ :anElement :eachDependencyStatus | 
+				anElement phlow
+					spawnTool: (GtPackageCoderTool forPackage: eachDependencyStatus dependencyPackage) ];
+		contextItemLabel: 'Set as should depend on'
+			action: [ :anElement :eachDependencyStatus | 
+				self setShouldDependOn: eachDependencyStatus dependencyPackageName.
+				anElement phlow fireToolUpdateWish ];
+		contextItemLabel: 'Set as must not depend on'
+			action: [ :anElement :eachDependencyStatus | 
+				self setMustNotDependOn: eachDependencyStatus dependencyPackageName.
+				anElement phlow fireToolUpdateWish ];
 		actionButtonIcon: BrGlamorousVectorIcons refresh
 			tooltip: 'Update'
 			action: [ :aButton :aTab | 
@@ -154,6 +265,75 @@ GtPackageDependencyStatuses >> gtInfoFor: aView [
 					aTab viewContentElement phlow update ] ]
 ]
 
+{ #category : #views }
+GtPackageDependencyStatuses >> gtLlmDeclaredRulesDataViewFor: aDataView [
+	"How do the rules in the package manifest differ from the code?"
+
+	<gtLlmDataView>
+	^ aDataView
+		title: 'Declared rules';
+		jsonData: [ {'declaredRules' -> self declaredRulesComparison} asDictionary ]
+]
+
+{ #category : #views }
+GtPackageDependencyStatuses >> gtLlmDependenciesDataViewFor: aDataView [
+	"What does the package depend on, and how heavily?"
+
+	<gtLlmDataView>
+	^ aDataView
+		title: 'Dependencies';
+		jsonData: [ {'dependencies'
+					-> (dependencies
+							collect: [ :eachStatus | 
+								{'package' -> eachStatus dependencyPackageName asString.
+									'codeStatus' -> eachStatus codeStatusKey.
+									'baselines'
+										-> (eachStatus baselineStatuses
+												collect: [ :each | 
+													{'status' -> each statusKey.
+														'names'
+															-> (each baselines collect: [ :aBaseline | aBaseline name asString ]) asArray}
+														asDictionary ]) asArray.
+									'usageCounts' -> eachStatus usageKindCounts} asDictionary ]) asArray}
+				asDictionary ]
+]
+
+{ #category : #views }
+GtPackageDependencyStatuses >> gtLlmProblemsDataViewFor: aDataView [
+	"Which dependencies need fixing, and why?"
+
+	<gtLlmDataView>
+	^ aDataView
+		title: 'Problems';
+		jsonData: [ {'problems'
+					-> (self problems
+							collect: [ :each | 
+								{'package' -> each dependencyPackageName asString.
+									'codeStatus' -> each codeStatusKey.
+									'definedInBaseline' -> each isDefinedByBaseline.
+									'usageCount' -> each amountOfDependencies.
+									'sampleUsages' -> (each sampleUsages: 3)} asDictionary ]) asArray}
+				asDictionary ]
+]
+
+{ #category : #views }
+GtPackageDependencyStatuses >> gtLlmSummaryDataViewFor: aDataView [
+	"Is the dependency declaration of the package consistent?"
+
+	<gtLlmDataView>
+	^ aDataView
+		title: 'Summary';
+		jsonData: [ {'package' -> package name asString.
+				'baselines'
+					-> (packageBaselines collect: [ :each | each name asString ]) asArray.
+				'analyzedAt' -> analyzedAt printString.
+				'dependencyCount' -> dependencies size.
+				'problemCount' -> self problems size.
+				'codeStatusCounts' -> self codeStatusCounts.
+				'baselineStatusCounts' -> self baselineStatusCounts.
+				'shouldValidateBaseline' -> self shouldValidateBaseline} asDictionary ]
+]
+
 { #category : #printing }
 GtPackageDependencyStatuses >> gtMustOnlyDependOnDiffFor: aView [
 	<gtView>
@@ -183,6 +363,30 @@ GtPackageDependencyStatuses >> markAsShouldValidateBaseline [
 	package packageManifest class compile:
 'shouldValidateBaseline
 	^ true' classified: 'testing'.
+]
+
+{ #category : #dependencies }
+GtPackageDependencyStatuses >> mustNotDependOnSourceFor: aCollectionOfPackageNames [
+	^ String
+		streamContents: [ :aStream | 
+			aStream
+				nextPutAll: 'mustNotDependOn';
+				cr;
+				tab;
+				nextPutAll: '^ {';
+				cr.
+			(aCollectionOfPackageNames collect: [ :each | each asString ]) asSet
+				asSortedCollection
+				do: [ :each | 
+					aStream
+						tab;
+						tab;
+						print: each;
+						nextPut: $.;
+						cr ].
+			aStream
+				tab;
+				nextPut: $} ]
 ]
 
 { #category : #accessing }
@@ -253,6 +457,52 @@ GtPackageDependencyStatuses >> refresh [
 		dependencies: (GtPackageDependencyStatusAnalyzer package: package) statuses
 ]
 
+{ #category : #dependencies }
+GtPackageDependencyStatuses >> setMustNotDependOn: aPackageName [
+	| theNames |
+	theNames := (package gtDeclaredMustNotDependOn ifNil: [ #() ])
+			collect: [ :eachPackage | eachPackage name ].
+	package packageManifest class
+		compile: (self mustNotDependOnSourceFor: (theNames copyWith: aPackageName))
+		classified: 'dependencies'.
+	self refresh
+]
+
+{ #category : #dependencies }
+GtPackageDependencyStatuses >> setShouldDependOn: aPackageName [
+	| theNames |
+	theNames := (package gtDeclaredShouldDependOn ifNil: [ #() ])
+			collect: [ :eachPackage | eachPackage name ].
+	package packageManifest class
+		compile: (self shouldDependOnSourceFor: (theNames copyWith: aPackageName))
+		classified: 'dependencies'.
+	self refresh
+]
+
+{ #category : #dependencies }
+GtPackageDependencyStatuses >> shouldDependOnSourceFor: aCollectionOfPackageNames [
+	^ String
+		streamContents: [ :aStream | 
+			aStream
+				nextPutAll: 'shouldDependOn';
+				cr;
+				tab;
+				nextPutAll: '^ {';
+				cr.
+			(aCollectionOfPackageNames collect: [ :each | each asString ]) asSet
+				asSortedCollection
+				do: [ :each | 
+					aStream
+						tab;
+						tab;
+						print: each;
+						nextPut: $.;
+						cr ].
+			aStream
+				tab;
+				nextPut: $} ]
+]
+
 { #category : #private }
 GtPackageDependencyStatuses >> shouldValidateBaseline [
 	^ package packageManifestOrNil
@@ -261,4 +511,11 @@ GtPackageDependencyStatuses >> shouldValidateBaseline [
 			[ aPackageManifest shouldValidateBaseline ]
 					onDNU: #shouldValidateBaseline
 					do: [ :ex | false ] ]
+]
+
+{ #category : #accessing }
+GtPackageDependencyStatuses >> usedPackageNames [
+	^ (dependencies
+		reject: [ :each | each amountOfDependencies = 0 ]
+		thenCollect: [ :each | each dependencyPackageName asString ]) asSet
 ]
