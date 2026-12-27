@@ -30,8 +30,9 @@ GtGtoolkitArchitecturalReport >> build: aComposite [
 	aComposite name: 'GToolkit Architectural Report'.
 	aComposite
 		addConstraint: GtClassWithCommentsContainingMissingReferences new;
+		addConstraint: GtClassWithCommentsContainingInvalidAnnotations new;
 		addConstraint: GtReturnPragmasShouldPointToExistingClasses new;
-		addConstraint: GtRBAcceptVisitorCalledFromNonVisitingMethods  new;
+		addConstraint: GtRBAcceptVisitorCalledFromNonVisitingMethods new;
 		addConstraint: GtButtonsDefiningActionsThroughModels new;
 		addConstraint: GtLooksSubscribingToEventsNotFromInitializeListenerMethods new;
 		addConstraint: GtBlocEventsShouldHaveDispatchMethodSimilarToClass new;
@@ -39,7 +40,6 @@ GtGtoolkitArchitecturalReport >> build: aComposite [
 		addConstraint: GtSubscriptionsShouldNotUseDeliveryConditionWhere new;
 		addConstraint: GtWeakSubscriptionsWithBlockSubscribers new;
 		addConstraint: GtGlamorousToolkitBookPagesContainingMissingReferences new;
-		"addConstraint: GtBaselinesShouldProperlySpecifyDependencies new;"
 		addConstraint: GSubclassesOfExternalObjectShouldImplementStartUp new;
 		addConstraint: GtAnnouncementSubscriberShouldNotBeChanged new;
 		addConstraint: GtBoxerExternalObjectsShouldOnlyImplementFFILibrary new;
@@ -51,5 +51,5 @@ GtGtoolkitArchitecturalReport >> build: aComposite [
 		addConstraint: GtClassesShouldNotOverrideGtDisplayStringConstraint new;
 		addConstraint: GtMethodsWithUndeclaredVariablesConstraint new;
 		addConstraint: GtSendersOfHaltSelectorsInGtPackagesConstraint new;
-		addConstraint: GtIfNotNilWithSymbolConstraint new.
+		addConstraint: GtIfNotNilWithSymbolConstraint new	"addConstraint: GtBaselinesShouldProperlySpecifyDependencies new;"
 ]
