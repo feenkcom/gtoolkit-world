@@ -14,7 +14,7 @@ GtSequenceDiagramTraceBuilderExamples >> builder [
 { #category : #examples }
 GtSequenceDiagramTraceBuilderExamples >> builderSelfTrace [
 	<gtExample>
-	| recorderClasses fixtureClass aRecorder aBuilder aFixture links aTrace aCapture aScriptSetup aProjection |
+	| recorderClasses fixtureClass aRecorder aBuilder aFixture aTrace aCapture aScriptSetup aProjection |
 	recorderClasses := {GtSequenceDiagramTraceBuilder.
 			GtSequenceDiagramTrace}.
 	fixtureClass := GtSequenceDiagramTraceFixture.
@@ -26,26 +26,13 @@ GtSequenceDiagramTraceBuilderExamples >> builderSelfTrace [
 			classes: {fixtureClass};
 			yourself.
 	aFixture := fixtureClass new.
-	links := OrderedCollection new.
-	aTrace := [ {aRecorder -> recorderClasses.
-			aBuilder -> {fixtureClass}}
-			do: [ :selection | 
-				(selection value flatCollect: [ :each | each methods , each classSide methods ])
-					do: [ :method | 
-						| link |
-						link := GtSequenceDiagramTraceProbe
-								linkForMethod: method
-								builder: selection key.
-						links add: link.
-						method ast link: link ] ].
-		aRecorder
+	aTrace := aRecorder
 			recordDuring: [ | workloadTrace |
 				workloadTrace := aBuilder
 						recordDuring: [ aFixture answer.
 							fixtureClass classAnswer ].
 				workloadTrace diagram.
-				workloadTrace ] ] ensure: [ links reverseDo: #uninstall ].
-	self assert: (links noneSatisfy: #hasNodes).
+				workloadTrace ].
 	self assert: aTrace completed.
 	self
 		assert: (aTrace result roots collect: [ :each | each method selector ])
@@ -79,19 +66,14 @@ GtSequenceDiagramTraceBuilderExamples >> builderSelfTrace [
 { #category : #examples }
 GtSequenceDiagramTraceBuilderExamples >> capturedNilResult [
 	<gtExample>
-	| aFixture aTrace anActivation contextRows resultRow |
+	| aFixture aBuilder aTrace aNextTrace anActivation contextRows resultRow |
 	aFixture := GtSequenceDiagramTraceFixture new.
-	aTrace := self
-			withProbesOn: {aFixture class >> #evaluate:}
-			builder: self builder
-			do: [ :aBuilder | 
-				| aNilTrace anUncapturedTrace |
-				aNilTrace := aBuilder recordDuring: [ aFixture evaluate: [ nil ] ].
-				aBuilder captureResults: false.
-				anUncapturedTrace := aBuilder recordDuring: [ aFixture evaluate: [ 42 ] ].
-				self assert: anUncapturedTrace result equals: 42.
-				self assert: anUncapturedTrace roots first hasCapturedResult not.
-				aNilTrace ].
+	aBuilder := self builder.
+	aTrace := aBuilder recordDuring: [ aFixture evaluate: [ nil ] ].
+	aBuilder captureResults: false.
+	aNextTrace := aBuilder recordDuring: [ aFixture evaluate: [ 42 ] ].
+	self assert: aNextTrace result equals: 42.
+	self assert: aNextTrace roots first hasCapturedResult not.
 	anActivation := aTrace roots first.
 	self assert: anActivation outcome equals: #returned.
 	self assert: anActivation hasCapturedResult.
@@ -110,12 +92,7 @@ GtSequenceDiagramTraceBuilderExamples >> caughtExceptionTrace [
 	| aCaller aPartner aTrace aRoot anUnwoundCall aLaterCall someSignals aRootMessage aFailedMessage |
 	aCaller := GtSequenceDiagramTraceFixture new.
 	aPartner := GtSequenceDiagramTraceFixture new.
-	aTrace := self
-			withProbesOn: {GtSequenceDiagramTraceFixture >> #recoverWith:.
-					GtSequenceDiagramTraceFixture >> #fails.
-					GtSequenceDiagramTraceFixture >> #answer}
-			builder: self builder
-			do: [ :aBuilder | aBuilder recordDuring: [ aCaller recoverWith: aPartner ] ].
+	aTrace := self builder recordDuring: [ aCaller recoverWith: aPartner ].
 	aRoot := aTrace activations first.
 	self assert: aTrace completed.
 	self assert: aTrace result equals: 40.
@@ -149,11 +126,8 @@ GtSequenceDiagramTraceBuilderExamples >> caughtExceptionTrace [
 GtSequenceDiagramTraceBuilderExamples >> classSideTrace [
 	<gtExample>
 	| aTrace anActivation |
-	aTrace := self
-			withProbesOn: {GtSequenceDiagramTraceFixture class >> #classAnswer}
-			builder: self builder
-			do: [ :aBuilder | aBuilder recordDuring: [ GtSequenceDiagramTraceFixture classAnswer ] ].
-	self assert: aTrace activations size equals: 1.
+	aTrace := self builder
+			recordDuring: [ GtSequenceDiagramTraceFixture classAnswer ].
 	anActivation := aTrace activations first.
 	self assert: anActivation receiver == GtSequenceDiagramTraceFixture.
 	self
@@ -165,7 +139,7 @@ GtSequenceDiagramTraceBuilderExamples >> classSideTrace [
 { #category : #examples }
 GtSequenceDiagramTraceBuilderExamples >> conflictingMetalinkTrace [
 	<gtExample>
-	| aMethod aLink aFixture aTrace existingLinkRan aBuilder rejectedProbe |
+	| aMethod aLink aFixture aTrace existingLinkRan aBuilder |
 	aMethod := GtSequenceDiagramTraceFixture >> #answer.
 	aBuilder := GtSequenceDiagramTraceBuilder new
 			methods: {aMethod};
@@ -178,10 +152,6 @@ GtSequenceDiagramTraceBuilderExamples >> conflictingMetalinkTrace [
 			control: #before;
 			yourself.
 	[ aMethod ast link: aLink.
-	[ GtSequenceDiagramTraceProbe
-		linkForMethod: GtSequenceDiagramTraceFixture >> #answer
-		builder: aBuilder ] on: Error do: [ :failure | rejectedProbe := failure ].
-	self assert: rejectedProbe notNil.
 	aTrace := aBuilder recordDuring: [ aFixture answer ].
 	self assert: existingLinkRan.
 	self assert: aTrace result equals: 40.
@@ -196,11 +166,8 @@ GtSequenceDiagramTraceBuilderExamples >> conflictingMetalinkTrace [
 GtSequenceDiagramTraceBuilderExamples >> defaultPayloadTrace [
 	<gtExample>
 	| aTrace anActivation |
-	aTrace := self
-			withProbesOn: {GtSequenceDiagramTraceFixture >> #countdown:.
-					GtSequenceDiagramTraceFixture >> #identity}
-			builder: self builder
-			do: [ :aBuilder | aBuilder recordDuring: [ GtSequenceDiagramTraceFixture new countdown: 0 ] ].
+	aTrace := self builder
+			recordDuring: [ GtSequenceDiagramTraceFixture new countdown: 0 ].
 	anActivation := aTrace activations first.
 	self assert: anActivation arguments isNil.
 	self assert: anActivation hasCapturedResult.
@@ -212,30 +179,22 @@ GtSequenceDiagramTraceBuilderExamples >> defaultPayloadTrace [
 { #category : #examples }
 GtSequenceDiagramTraceBuilderExamples >> escapingExceptionTrace [
 	<gtExample>
-	| aBuilder aFixture aFailure aTrace aNextTrace anUnwoundCall someSignals |
+	| aBuilder aFixture aFailure aTrace aNextTrace aFailingMethod anUnwoundCall someSignals |
 	aBuilder := self builder.
 	aFixture := GtSequenceDiagramTraceFixture new.
-	self
-		withProbesOn: {GtSequenceDiagramTraceFixture >> #fails.
-				GtSequenceDiagramTraceFixture >> #answer}
-		builder: aBuilder
-		do: [ [ aBuilder recordDuring: [ aFixture fails ] ]
-				on: Error
-				do: [ :anError | aFailure := anError ].
-			self assert: aFailure isNotNil.
-			self assert: aFailure messageText equals: 'Trace fixture failure'.
-			aTrace := aBuilder lastTrace.
-			self assert: aTrace completed not.
-			anUnwoundCall := aTrace activations first.
-			self assert: anUnwoundCall outcome equals: #unwound.
-			self assert: anUnwoundCall hasCapturedResult not.
-			self
-				assert: (GtSequenceDiagramTraceProbe
-						isInstalledOn: GtSequenceDiagramTraceFixture >> #fails).
-			aNextTrace := aBuilder recordDuring: [ aFixture answer ] ].
-	self
-		assert: (GtSequenceDiagramTraceProbe
-				isInstalledOn: GtSequenceDiagramTraceFixture >> #fails) not.
+	aFailingMethod := GtSequenceDiagramTraceFixture >> #fails.
+	[ aBuilder recordDuring: [ aFixture fails ] ]
+		on: Error
+		do: [ :anError | aFailure := anError ].
+	self assert: aFailure isNotNil.
+	self assert: aFailure messageText equals: 'Trace fixture failure'.
+	aTrace := aBuilder lastTrace.
+	self assert: aTrace completed not.
+	anUnwoundCall := aTrace activations first.
+	self assert: anUnwoundCall outcome equals: #unwound.
+	self assert: anUnwoundCall hasCapturedResult not.
+	self assert: (GtSequenceDiagramTraceProbe isInstalledOn: aFailingMethod) not.
+	aNextTrace := aBuilder recordDuring: [ aFixture answer ].
 	self assert: aNextTrace completed.
 	self assert: aNextTrace result equals: 40.
 	self assert: aNextTrace activations size equals: 1.
@@ -254,10 +213,7 @@ GtSequenceDiagramTraceBuilderExamples >> executionActorScript [
 	| aFixture aScript aTrace aDiagram anActor anActorElement anOpenedObject |
 	aFixture := GtSequenceDiagramTraceFixture new.
 	aScript := [ aFixture answer ].
-	aTrace := self
-			withProbesOn: {GtSequenceDiagramTraceFixture >> #answer}
-			builder: self builder
-			do: [ :aBuilder | aBuilder recordDuring: aScript ].
+	aTrace := self builder recordDuring: aScript.
 	aDiagram := aTrace diagram.
 	anActor := aDiagram participants first.
 	self assert: anActor name equals: 'Execution'.
@@ -322,14 +278,12 @@ GtSequenceDiagramTraceBuilderExamples >> explanatoryTraceViews [
 { #category : #examples }
 GtSequenceDiagramTraceBuilderExamples >> incrementalTrace [
 	<gtExample>
-	| aFixture aMethod aBuilder aLink anOpenTrace aTrace |
+	| aFixture aMethod aBuilder anOpenTrace aTrace |
 	aFixture := GtSequenceDiagramTraceFixture new.
 	aMethod := aFixture class >> #evaluate:.
 	aBuilder := GtSequenceDiagramTraceBuilder new
 			methods: {aMethod};
 			yourself.
-	aLink := GtSequenceDiagramTraceProbe linkForMethod: aMethod builder: aBuilder.
-	[ aMethod ast link: aLink.
 	aTrace := aBuilder
 			recordDuring: [ aFixture
 					evaluate: [ anOpenTrace := GtSequenceDiagramTraceScope value value.
@@ -337,7 +291,7 @@ GtSequenceDiagramTraceBuilderExamples >> incrementalTrace [
 						aFixture evaluate: [ 42 ].
 						self
 							assert: anOpenTrace roots first children first outcome
-							equals: #returned ] ] ] ensure: [ aLink uninstall ].
+							equals: #returned ] ].
 	self assert: aTrace == anOpenTrace.
 	self
 		assert: (aTrace signals collect: #key)
@@ -351,11 +305,7 @@ GtSequenceDiagramTraceBuilderExamples >> nonLocalReturnTrace [
 	| aCaller aPartner aTrace aRoot anUnwoundCall someSignals |
 	aCaller := GtSequenceDiagramTraceFixture new.
 	aPartner := GtSequenceDiagramTraceFixture new.
-	aTrace := self
-			withProbesOn: {GtSequenceDiagramTraceFixture >> #escapeThrough:.
-					GtSequenceDiagramTraceFixture >> #evaluate:}
-			builder: self builder
-			do: [ :aBuilder | aBuilder recordDuring: [ aCaller escapeThrough: aPartner ] ].
+	aTrace := self builder recordDuring: [ aCaller escapeThrough: aPartner ].
 	aRoot := aTrace activations first.
 	self assert: aTrace completed.
 	self assert: aTrace result equals: #escaped.
@@ -378,59 +328,16 @@ GtSequenceDiagramTraceBuilderExamples >> nonLocalReturnTrace [
 ]
 
 { #category : #examples }
-GtSequenceDiagramTraceBuilderExamples >> preinstalledProbeTrace [
-	<gtExample>
-	| aBuilder anotherBuilder aFixture aMethod aLink aTrace anotherTrace aRepeatedTrace aFilteredTrace |
-	aFixture := GtSequenceDiagramTraceFixture new.
-	aMethod := GtSequenceDiagramTraceFixture >> #manualAnswer.
-	aBuilder := GtSequenceDiagramTraceBuilder new
-			methods: {aMethod};
-			yourself.
-	anotherBuilder := GtSequenceDiagramTraceBuilder new
-			methods: {aMethod};
-			yourself.
-	aLink := GtSequenceDiagramTraceProbe linkForMethod: aMethod builder: aBuilder.
-	[ aMethod ast link: aLink.
-	aTrace := aBuilder
-			recordDuring: [ aFixture manualAnswer.
-				aFixture answer ].
-	self assert: aTrace completed.
-	self assert: aTrace result equals: 40.
-	self assert: aTrace activations size equals: 1.
-	self assert: aTrace activations first method selector equals: #manualAnswer.
-	anotherTrace := anotherBuilder recordDuring: [ aFixture manualAnswer ].
-	self assert: anotherTrace activations isEmpty.
-	self assert: anotherTrace result equals: 42.
-	aRepeatedTrace := aBuilder recordDuring: [ aFixture manualAnswer ].
-	self assert: aRepeatedTrace activations size equals: 1.
-	self
-		assert: aRepeatedTrace activations first method selector
-		equals: #manualAnswer.
-	self assert: aRepeatedTrace result equals: 42.
-	self assert: aLink hasNodes.
-	aBuilder methods: {GtSequenceDiagramTraceFixture >> #answer}.
-	aFilteredTrace := aBuilder recordDuring: [ aFixture manualAnswer ].
-	self assert: aFilteredTrace activations isEmpty.
-	self assert: aFilteredTrace result equals: 42 ] ensure: [ aLink uninstall ].
-	self assert: aLink hasNodes not.
-	^ aTrace
-]
-
-{ #category : #examples }
 GtSequenceDiagramTraceBuilderExamples >> processScopedTrace [
 	<gtExample>
 	| aTrace aFixture aPartner aDone aPartnerResult anActivation someSignals |
 	aFixture := GtSequenceDiagramTraceFixture new.
 	aPartner := GtSequenceDiagramTraceFixture new.
 	aDone := Semaphore new.
-	aTrace := self
-			withProbesOn: {GtSequenceDiagramTraceFixture >> #answer}
-			builder: self builder
-			do: [ :aBuilder | 
-				aBuilder
-					recordDuring: [ [ [ aPartnerResult := aPartner answer ] ensure: [ aDone signal ] ] fork.
-						aDone wait.
-						aFixture answer ] ].
+	aTrace := self builder
+			recordDuring: [ [ [ aPartnerResult := aPartner answer ] ensure: [ aDone signal ] ] fork.
+				aDone wait.
+				aFixture answer ].
 	self assert: aPartnerResult equals: 40.
 	self assert: aTrace activations size equals: 1.
 	anActivation := aTrace activations first.
@@ -457,17 +364,11 @@ GtSequenceDiagramTraceBuilderExamples >> recorderBookkeepingTrace [
 			classes: {builderClass};
 			methods: someFixtureMethods;
 			yourself.
-	aTrace := self
-			withProbesOn: someFixtureMethods
-					, {builderClass >> #enterMethod:receiver:arguments:callerContext:in:.
-							builderClass >> #returnFrom:result:in:.
-							builderClass >> #unwindFrom:in:}
-			builder: aBuilder
-			do: [ aBuilder
-					recordDuring: [ [ aFixture fails ]
-							on: Error
-							do: [ :failure | self assert: failure messageText equals: 'Trace fixture failure' ].
-						aFixture answer ] ].
+	aTrace := aBuilder
+			recordDuring: [ [ aFixture fails ]
+					on: Error
+					do: [ :failure | self assert: failure messageText equals: 'Trace fixture failure' ].
+				aFixture answer ].
 	self assert: aTrace result equals: 40.
 	self
 		assert: (aTrace activations collect: [ :each | each method selector ])
@@ -477,6 +378,39 @@ GtSequenceDiagramTraceBuilderExamples >> recorderBookkeepingTrace [
 	self
 		assert: (aTrace signals collect: #key) asArray
 		equals: #(enter unwind enter return).
+	^ aTrace
+]
+
+{ #category : #examples }
+GtSequenceDiagramTraceBuilderExamples >> recordingProbeLifecycle [
+	<gtExample>
+	| aFixture aMethod aBuilder aTrace aRepeatedTrace aFilteredTrace |
+	aFixture := GtSequenceDiagramTraceFixture new.
+	aMethod := GtSequenceDiagramTraceFixture >> #manualAnswer.
+	aBuilder := GtSequenceDiagramTraceBuilder new
+			methods: {aMethod};
+			yourself.
+	self assert: (GtSequenceDiagramTraceProbe isInstalledOn: aMethod) not.
+	aTrace := aBuilder
+			recordDuring: [ self assert: (GtSequenceDiagramTraceProbe isInstalledOn: aMethod).
+				aFixture manualAnswer.
+				aFixture answer ].
+	self assert: (GtSequenceDiagramTraceProbe isInstalledOn: aMethod) not.
+	self assert: aTrace completed.
+	self assert: aTrace result equals: 40.
+	self
+		assert: (aTrace roots collect: [ :each | each method selector ])
+		equals: #(manualAnswer).
+	aRepeatedTrace := aBuilder recordDuring: [ aFixture manualAnswer ].
+	self
+		assert: (aRepeatedTrace roots collect: [ :each | each method selector ])
+		equals: #(manualAnswer).
+	self assert: aRepeatedTrace result equals: 42.
+	self assert: (GtSequenceDiagramTraceProbe isInstalledOn: aMethod) not.
+	aBuilder methods: {GtSequenceDiagramTraceFixture >> #answer}.
+	aFilteredTrace := aBuilder recordDuring: [ aFixture manualAnswer ].
+	self assert: aFilteredTrace activations isEmpty.
+	self assert: aFilteredTrace result equals: 42.
 	^ aTrace
 ]
 
@@ -520,12 +454,7 @@ GtSequenceDiagramTraceBuilderExamples >> recursiveTrace [
 			yourself.
 	aCaller := GtSequenceDiagramTraceFixture new.
 	aPartner := GtSequenceDiagramTraceFixture new.
-	aTrace := self
-			withProbesOn: {GtSequenceDiagramTraceFixture >> #startWith:.
-					GtSequenceDiagramTraceFixture >> #countdown:.
-					GtSequenceDiagramTraceFixture >> #identity}
-			builder: aBuilder
-			do: [ aBuilder recordDuring: [ aCaller startWith: aPartner ] ].
+	aTrace := aBuilder recordDuring: [ aCaller startWith: aPartner ].
 	self assert: aTrace completed.
 	self assert: aTrace result equals: 2.
 	self assert: aTrace activations size equals: 1.
@@ -576,16 +505,13 @@ GtSequenceDiagramTraceBuilderExamples >> runtimeClassSelectionTrace [
 	aFixture := fixtureClass new.
 	aPartner := fixtureClass new.
 	aBuilder := self builder.
-	aTrace := self
-			withProbesOnClasses: {fixtureClass}
-			builder: aBuilder
-			do: [ self
+	aTrace := aBuilder
+			recordDuring: [ self
 					assert: (fixtureClass methods , fixtureClass classSide methods
 							allSatisfy: [ :each | GtSequenceDiagramTraceProbe isInstalledOn: each ]).
-				aBuilder
-					recordDuring: [ aFixture throughUnannotatedSend: aPartner.
-						aFixture manualAnswer.
-						fixtureClass classAnswer ] ].
+				aFixture throughUnannotatedSend: aPartner.
+				aFixture manualAnswer.
+				fixtureClass classAnswer ].
 	self assert: aTrace result equals: 41.
 	self
 		assert: (aTrace roots collect: [ :each | each method selector ])
@@ -610,15 +536,9 @@ GtSequenceDiagramTraceBuilderExamples >> runtimeMethodSelectionTrace [
 	aBuilder := GtSequenceDiagramTraceBuilder new
 			methods: {aMethod};
 			yourself.
-	aTrace := self
-			withProbesOn: {fixtureClass >> #answer.
-					aMethod}
-			builder: aBuilder
-			do: [ aBuilder
-					recordDuring: [ aFixture answer.
-						aFixture manualAnswer ] ].
-	self assert: aTrace result equals: 42.
-	self assert: aTrace activations size equals: 1.
+	aTrace := aBuilder
+			recordDuring: [ aFixture answer.
+				aFixture manualAnswer ].
 	anActivation := aTrace activations first.
 	self assert: anActivation method == aMethod.
 	self assert: anActivation receiver == aFixture.
@@ -638,15 +558,10 @@ GtSequenceDiagramTraceBuilderExamples >> runtimeMixedSelectionTrace [
 			methods: {aClassMethod.
 					anInstanceMethod};
 			yourself.
-	aTrace := self
-			withProbesOn: {fixtureClass >> #answer.
-					aClassMethod.
-					anInstanceMethod}
-			builder: aBuilder
-			do: [ aBuilder
-					recordDuring: [ aFixture answer.
-						fixtureClass classAnswer.
-						aFixture manualAnswer ] ].
+	aTrace := aBuilder
+			recordDuring: [ aFixture answer.
+				fixtureClass classAnswer.
+				aFixture manualAnswer ].
 	self
 		assert: (aTrace activations collect: [ :each | each method selector ])
 		equals: #(classAnswer manualAnswer).
@@ -656,15 +571,15 @@ GtSequenceDiagramTraceBuilderExamples >> runtimeMixedSelectionTrace [
 { #category : #examples }
 GtSequenceDiagramTraceBuilderExamples >> unannotatedBridgeTrace [
 	<gtExample>
-	| fixtureClass aCaller aPartner aTrace aRoot anAnswer aCallerContext |
+	| fixtureClass aCaller aPartner aBuilder aTrace aRoot anAnswer aCallerContext |
 	fixtureClass := GtSequenceDiagramTraceFixture.
 	aCaller := fixtureClass new.
 	aPartner := fixtureClass new.
-	aTrace := self
-			withProbesOn: {fixtureClass >> #throughUnannotatedSend:.
-					fixtureClass >> #answer}
-			builder: self builder
-			do: [ :aBuilder | aBuilder recordDuring: [ aCaller throughUnannotatedSend: aPartner ] ].
+	aBuilder := GtSequenceDiagramTraceBuilder new
+			methods: {fixtureClass >> #throughUnannotatedSend:.
+					fixtureClass >> #answer};
+			yourself.
+	aTrace := aBuilder recordDuring: [ aCaller throughUnannotatedSend: aPartner ].
 	aRoot := aTrace activations first.
 	self assert: aRoot method selector equals: #throughUnannotatedSend:.
 	self assert: aRoot children size equals: 1.
@@ -681,31 +596,4 @@ GtSequenceDiagramTraceBuilderExamples >> unannotatedBridgeTrace [
 		assert: aRoot callerContext sourceNodeExecuted selector
 		equals: #throughUnannotatedSend:.
 	^ aTrace
-]
-
-{ #category : #support }
-GtSequenceDiagramTraceBuilderExamples >> withProbesOn: someMethods builder: aBuilder do: aBlock [
-	| links |
-	links := OrderedCollection new.
-	^ [ someMethods
-		do: [ :method | 
-			| link |
-			link := GtSequenceDiagramTraceProbe linkForMethod: method builder: aBuilder.
-			links add: link.
-			method ast link: link ].
-	aBlock cull: aBuilder ] ensure: [ links reverseDo: #uninstall ]
-]
-
-{ #category : #private }
-GtSequenceDiagramTraceBuilderExamples >> withProbesOnClasses: someClasses builder: aBuilder do: aBlock [
-	| behaviors |
-	behaviors := IdentitySet new.
-	someClasses
-		do: [ :each | 
-			behaviors add: each.
-			each isMeta ifFalse: [ behaviors add: each classSide ] ].
-	^ self
-		withProbesOn: (behaviors flatCollect: #methods)
-		builder: aBuilder
-		do: aBlock
 ]

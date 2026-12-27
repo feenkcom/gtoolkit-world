@@ -1,5 +1,5 @@
 "
-I wrap a compiled method for a trace builder. Create a link with #linkForMethod:builder: on my class, attach the link to the method AST with #link:, and send the link #uninstall when finished.
+I wrap a compiled method for a trace builder. The builder uses #linkForMethod:builder: to create a MetaLink for the duration of #recordDuring:.
 
 While my builder owns the active recording in the calling process, I report selected calls entering, returning, or unwinding to that builder. The wrapped method executes during ordinary calls and during recording.
 "

@@ -1,9 +1,7 @@
 "
-I build a call tree while a block runs. Probes created for me report entries, returns, and unwinds, and I update the trace for the active recording.
+I build a call tree while a block runs. Configure me with #classes: to select methods declared on the supplied behaviors. A class selects both sides, and a metaclass selects only its own methods. Use #methods: to select individual methods. Combining them selects their union.
 
-Create a probe with GtSequenceDiagramTraceProbe class >> #linkForMethod:builder:. Attach the link to the method AST with #link: and send the link #uninstall when finished. An installed probe can be reused for several recordings with its builder.
-
-Use #classes: to select methods declared on the supplied classes. A class selects both sides, and a metaclass selects its class side. Use #methods: to select exact compiled methods. Combining them selects their union.
+#recordDuring: installs probes for the selected methods before running the block and uninstalls them as the recording exits. Installation skips primitives and methods that already have MetaLinks.
 
 Capture runs in the calling process and folds intermediate untraced calls into the nearest recorded activation. Each returned call retains its result by default. Set #captureArguments: to true to retain arguments, or #captureResults: to false to omit call results. If the block unwinds, #lastTrace gives the partial trace.
 "
@@ -91,18 +89,30 @@ GtSequenceDiagramTraceBuilder >> methods: aCollection [
 
 { #category : #recording }
 GtSequenceDiagramTraceBuilder >> recordDuring: aBlock [
-	| trace |
+	| selection trace links |
+	selection := self selectedSelectorsByBehavior.
 	trace := GtSequenceDiagramTrace new
 			script: aBlock;
-			selectedSelectorsByBehavior: self selectedSelectorsByBehavior
+			selectedSelectorsByBehavior: selection
 				captureArguments: captureArguments
 				captureResults: captureResults;
 			yourself.
-	[ trace
-		result: (GtSequenceDiagramTraceScope value: self -> trace during: aBlock).
+	links := OrderedCollection new.
+	[ selection
+		keysAndValuesDo: [ :behavior :selectors | 
+			selectors
+				do: [ :selector | 
+					| method link |
+					method := behavior compiledMethodAt: selector ifAbsent: [ nil ].
+					(method notNil and: [ GtSequenceDiagramTraceProbe canInstrument: method ])
+						ifTrue: [ link := GtSequenceDiagramTraceProbe linkForMethod: method builder: self.
+							links add: link.
+							method ast link: link ] ] ].
+	trace result: (GtSequenceDiagramTraceScope value: self -> trace during: aBlock).
 	trace completed: true ]
-		ensure: [ lastTrace := trace.
-			trace finishRecording ].
+		ensure: [ [ links reverseDo: #uninstall ]
+				ensure: [ lastTrace := trace.
+					trace finishRecording ] ].
 	^ trace
 ]
 
