@@ -45,6 +45,11 @@ GtPackageCodeDependencyNoLongerDepends >> statusColor [
 ]
 
 { #category : #accessing }
+GtPackageCodeDependencyNoLongerDepends >> statusKey [
+	^ 'noLongerDepends'
+]
+
+{ #category : #accessing }
 GtPackageCodeDependencyNoLongerDepends >> statusLabel [
 	^ 'No longer depends'
 ]

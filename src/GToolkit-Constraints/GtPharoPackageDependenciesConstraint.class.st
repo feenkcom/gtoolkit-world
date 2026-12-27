@@ -126,20 +126,23 @@ GtPharoPackageDependenciesConstraint >> packageIssuesOf: aPackageName [
 
 	theIssues := OrderedCollection new.
 
-	[ theIssues
-		addAll: (self package: aPackage mustOnlyDependOn: aPackageManifest mustOnlyDependOn) ]
-		onDNU: #mustOnlyDependOn
-		do: [ :ex |  ].
+	(self shouldIgnoreRule: #mustOnlyDependOn of: aPackageManifest)
+		ifFalse: [ [ theIssues
+				addAll: (self package: aPackage mustOnlyDependOn: aPackageManifest mustOnlyDependOn) ]
+				onDNU: #mustOnlyDependOn
+				do: [ :ex |  ] ].
 
-	[ theIssues
-		addAll: (self package: aPackage mustNotDependOn: aPackageManifest mustNotDependOn) ]
-		onDNU: #mustNotDependOn
-		do: [ :ex |  ].
+	(self shouldIgnoreRule: #mustNotDependOn of: aPackageManifest)
+		ifFalse: [ [ theIssues
+				addAll: (self package: aPackage mustNotDependOn: aPackageManifest mustNotDependOn) ]
+				onDNU: #mustNotDependOn
+				do: [ :ex |  ] ].
 
-	[ theIssues
-		addAll: (self package: aPackage shouldDependOn: aPackageManifest shouldDependOn) ]
-		onDNU: #shouldDependOn
-		do: [ :ex |  ].
+	(self shouldIgnoreRule: #shouldDependOn of: aPackageManifest)
+		ifFalse: [ [ theIssues
+				addAll: (self package: aPackage shouldDependOn: aPackageManifest shouldDependOn) ]
+				onDNU: #shouldDependOn
+				do: [ :ex |  ] ].
 
 	^ theIssues
 ]
@@ -167,4 +170,11 @@ GtPharoPackageDependenciesConstraint >> packageNamesToPackages: aCollectionOfPac
 			forPackage: aPackage) ].
 
 	^ theDeclaredDependentPackages select: [ :eachPackage | eachPackage notNil ]
+]
+
+{ #category : #testing }
+GtPharoPackageDependenciesConstraint >> shouldIgnoreRule: aSelector of: aManifestClass [
+	^ (aManifestClass class lookupSelector: aSelector)
+		ifNil: [ false ]
+		ifNotNil: [ :aMethod | self shouldIgnoreBasedOnMethodPragma: aMethod ]
 ]

@@ -73,6 +73,13 @@ GtGlamorousToolkitBookPagesContainingMissingReferences >> gtIgnoredItemsFor: aVi
 ]
 
 { #category : #accessing }
+GtGlamorousToolkitBookPagesContainingMissingReferences >> ignoredCases [
+	^ super ignoredCases
+		, (self ignoredIssues collect: [ :each | each -> 'page with allowed failures' ])
+				asArray
+]
+
+{ #category : #accessing }
 GtGlamorousToolkitBookPagesContainingMissingReferences >> ignoredIssues [
 	| results |
 	results := LePageValidatorMissingReferencesGroup new.

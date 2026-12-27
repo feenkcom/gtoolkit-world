@@ -56,3 +56,8 @@ GtPharoClassExtension >> gtSourceFor: aView [
 GtPharoClassExtension >> to [
 	^ self extendedClass  
 ]
+
+{ #category : #accessing }
+GtPharoClassExtension >> usageKind [
+	^ 'classExtension'
+]

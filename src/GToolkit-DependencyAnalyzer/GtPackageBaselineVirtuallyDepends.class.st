@@ -10,6 +10,11 @@ GtPackageBaselineVirtuallyDepends >> statusColor [
 ]
 
 { #category : #accessing }
+GtPackageBaselineVirtuallyDepends >> statusKey [
+	^ 'preloaded'
+]
+
+{ #category : #accessing }
 GtPackageBaselineVirtuallyDepends >> statusPrefix [
 	^ 'Preloaded by'
 ]

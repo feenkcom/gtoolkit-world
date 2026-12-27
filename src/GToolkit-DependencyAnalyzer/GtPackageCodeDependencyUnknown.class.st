@@ -15,6 +15,11 @@ GtPackageCodeDependencyUnknown >> statusColor [
 ]
 
 { #category : #accessing }
+GtPackageCodeDependencyUnknown >> statusKey [
+	^ 'unknown'
+]
+
+{ #category : #accessing }
 GtPackageCodeDependencyUnknown >> statusLabel [
 	^ ''
 ]

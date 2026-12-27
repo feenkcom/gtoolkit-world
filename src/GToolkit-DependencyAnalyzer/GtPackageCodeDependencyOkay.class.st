@@ -15,6 +15,11 @@ GtPackageCodeDependencyOkay >> statusColor [
 ]
 
 { #category : #accessing }
+GtPackageCodeDependencyOkay >> statusKey [
+	^ 'okay'
+]
+
+{ #category : #accessing }
 GtPackageCodeDependencyOkay >> statusLabel [
 	^ 'metadata'
 ]

@@ -21,6 +21,12 @@ GtGitRepositoryWithoutJenkinsFile >> description [
 ]
 
 { #category : #accessing }
+GtGitRepositoryWithoutJenkinsFile >> ignoredCases [
+	^ self allowedRepositoryNamesWithoutJenkinsFiles asArray
+		collect: [ :each | each -> 'allowedRepositoryNamesWithoutJenkinsFiles' ]
+]
+
+{ #category : #accessing }
 GtGitRepositoryWithoutJenkinsFile >> issues [
 	| project directories allowedFailures |
 	project := GtGhGToolkitProject default.

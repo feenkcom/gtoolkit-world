@@ -16,6 +16,12 @@ GtGitRepositoryWithoutGitAttributes >> description [
 ]
 
 { #category : #accessing }
+GtGitRepositoryWithoutGitAttributes >> ignoredCases [
+	^ self skippedRepositories asArray
+		collect: [ :each | each -> 'skippedRepositories' ]
+]
+
+{ #category : #accessing }
 GtGitRepositoryWithoutGitAttributes >> issues [
 	| project directories toSkip |
 	project := GtGhGToolkitProject default.

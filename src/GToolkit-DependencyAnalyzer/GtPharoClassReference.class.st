@@ -63,3 +63,8 @@ GtPharoClassReference >> referencingMethod: anObject [
 GtPharoClassReference >> to [
 	^ self referencedClass 
 ]
+
+{ #category : #accessing }
+GtPharoClassReference >> usageKind [
+	^ 'classReference'
+]

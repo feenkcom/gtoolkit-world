@@ -10,6 +10,11 @@ GtPackageCodeDependencyMustNotDepend >> statusColor [
 ]
 
 { #category : #accessing }
+GtPackageCodeDependencyMustNotDepend >> statusKey [
+	^ 'mustNotDepend'
+]
+
+{ #category : #accessing }
 GtPackageCodeDependencyMustNotDepend >> statusLabel [
 	^ '(!) Must not depend'
 ]
