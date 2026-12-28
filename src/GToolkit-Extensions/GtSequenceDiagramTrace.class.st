@@ -182,10 +182,10 @@ GtSequenceDiagramTrace >> gtSignalsFor: aView [
 			text: [ :each | each value id ]
 			width: 70;
 		column: 'Parent call ID'
-			text: [ :each | each value parent ifNil: [ '' ] ifNotNil: [ :aValue | aValue id ] ]
+			text: [ :each | each value parent ifNil: [ '' ] ifNotNil: [:p | p id ] ]
 			width: 90;
 		column: 'Method'
-			text: [ :each | each value method ifNil: [ '' ] ifNotNil: [ :aValue | aValue printString ] ];
+			text: [ :each | each value method ifNil: [ '' ] ifNotNil: [:m | m printString ] ];
 		send: #value
 ]
 
