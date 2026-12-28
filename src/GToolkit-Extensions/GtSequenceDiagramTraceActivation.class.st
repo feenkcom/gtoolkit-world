@@ -128,6 +128,13 @@ GtSequenceDiagramTraceActivation >> initialize [
 ]
 
 { #category : #accessing }
+GtSequenceDiagramTraceActivation >> intermediaryContext [
+	(parent isNil or: [ callerContext isNil ]) ifTrue: [ ^ nil ].
+	callerContext receiver == parent receiver ifTrue: [ ^ nil ].
+	^ callerContext
+]
+
+{ #category : #accessing }
 GtSequenceDiagramTraceActivation >> method [
 	^ method
 ]

@@ -498,6 +498,80 @@ GtSequenceDiagramTraceBuilderExamples >> recursiveTrace [
 ]
 
 { #category : #examples }
+GtSequenceDiagramTraceBuilderExamples >> relayBadgeElement [
+	<gtExample>
+	| aTrace anAnswer anElement someLabels aLabel aBadge originalBounds spawnedObjects |
+	aTrace := self relayThroughThirdObject.
+	anAnswer := aTrace roots first children first.
+	anElement := aTrace diagram asElement.
+	anElement updateElementWithSpecification: anElement computeElementChildren.
+	anElement forceLayout.
+
+	someLabels := anElement
+			allChildrenBreadthFirstSelect: [ :each | each isKindOf: GtSequenceDiagramMessageLabelElement ].
+	self assert: someLabels size equals: 2.
+	aLabel := someLabels detect: [ :each | each text asString = 'answer' ].
+	self assert: aLabel children size equals: 2.
+	aBadge := aLabel children first.
+	self assert: (aBadge icon asElement geometry isKindOf: BlSvgPath).
+	self
+		assert: aBadge bounds inSpace asRectangle right
+				< aLabel children last bounds inSpace asRectangle left.
+
+	originalBounds := aLabel bounds inSpace asRectangle.
+	aLabel parent styleHovered.
+	anElement forceLayout.
+	self assert: aLabel bounds inSpace asRectangle equals: originalBounds.
+	aLabel parent styleDefault.
+
+	spawnedObjects := OrderedCollection new.
+	anElement
+		when: GtPhlowObjectToSpawn
+		do: [ :anEvent | spawnedObjects add: anEvent object ].
+	aBadge fireEvent: BlClickEvent new.
+	aLabel children last fireEvent: BlClickEvent new.
+	self
+		assert: spawnedObjects asArray
+		equals: {anAnswer callerContext.
+				anAnswer}.
+	^ anElement asPannableElement
+]
+
+{ #category : #examples }
+GtSequenceDiagramTraceBuilderExamples >> relayThroughThirdObject [
+	<gtExample>
+	| aCaller aCallee aRelay aTrace aCall anAnswer |
+	aCaller := GtSequenceDiagramTraceFixture new.
+	aCallee := GtSequenceDiagramTraceFixture new.
+	aRelay := GtSequenceDiagramTraceRelayFixture new.
+	aTrace := self builder
+			recordDuring: [ aCaller requestAnswerFrom: aCallee through: aRelay ].
+
+	self assert: aTrace result equals: 40.
+	self assert: aTrace roots size equals: 1.
+	aCall := aTrace roots first.
+	self assert: aCall receiver == aCaller.
+	self assert: aCall children size equals: 1.
+	anAnswer := aCall children first.
+	self assert: anAnswer method selector equals: #answer.
+	self assert: anAnswer receiver == aCallee.
+	self assert: anAnswer result equals: 40.
+	self assert: anAnswer callerContext receiver == aRelay.
+	self
+		assert: anAnswer callerContext method
+				== (GtSequenceDiagramTraceRelayFixture >> #answerFrom:).
+	self assert: anAnswer callerContext sourceNodeExecuted selector equals: #answer.
+	self
+		assert: (aTrace diagram participants allButFirst collect: #model) asArray
+		equals: {aCaller.
+				aCallee}.
+	self
+		assert: aTrace diagram messages first messages first intermediary
+				== anAnswer callerContext.
+	^ aTrace
+]
+
+{ #category : #examples }
 GtSequenceDiagramTraceBuilderExamples >> runtimeClassSelectionTrace [
 	<gtExample>
 	| fixtureClass aFixture aPartner aBuilder aTrace aBridge aClassCall |
