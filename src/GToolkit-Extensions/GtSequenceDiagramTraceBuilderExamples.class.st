@@ -210,21 +210,44 @@ GtSequenceDiagramTraceBuilderExamples >> escapingExceptionTrace [
 { #category : #examples }
 GtSequenceDiagramTraceBuilderExamples >> executionActorScript [
 	<gtExample>
-	| aFixture aScript aTrace aDiagram anActor anActorElement anOpenedObject |
+	| aFixture aScript aTrace aDiagram anActor someHeaders anActorElement anObjectHeader aButton openedObjects |
 	aFixture := GtSequenceDiagramTraceFixture new.
 	aScript := [ aFixture answer ].
 	aTrace := self builder recordDuring: aScript.
 	aDiagram := aTrace diagram.
 	anActor := aDiagram participants first.
 	self assert: anActor name equals: 'Execution'.
+	self assert: anActor isTextOnly.
+	self assert: anActor icon isNil.
 	self assert: anActor model == aScript.
-	anActorElement := aDiagram asElement computeElementChildren
-			participantHeaderElements first.
+	someHeaders := aDiagram asElement computeElementChildren
+			participantHeaderElements.
+	anActorElement := someHeaders first.
+	anObjectHeader := someHeaders second.
+	anObjectHeader updateElementWithParticipant: aDiagram participants second.
+	anObjectHeader forceLayout.
+	anActorElement updateElementWithParticipant: anActor.
+	anActorElement forceLayout.
+	self assert: anActorElement children size equals: 1.
+	aButton := anActorElement children first.
+	self assert: (aButton isKindOf: BrButton).
+	self assert: aButton label asString equals: 'Execution'.
+	self assert: aButton height equals: anObjectHeader height.
+	self
+		assert: (aButton
+				childNamed: #icon
+				ifFound: #yourself
+				ifNone: [ nil ]) isNil.
+	self
+		assert: (aButton background paint color blocResolveColorForTheme: aButton theme)
+		equals: (aButton theme button fadedBackgroundColor
+				blocResolveColorForTheme: aButton theme).
+	openedObjects := OrderedCollection new.
 	anActorElement
 		when: GtPhlowObjectToSpawn
-		do: [ :anEvent | anOpenedObject := anEvent object ].
-	anActorElement dispatchEvent: BlClickEvent new.
-	self assert: anOpenedObject == aScript.
+		do: [ :anEvent | openedObjects add: anEvent object ].
+	aButton children first fireEvent: BlClickEvent new.
+	self assert: openedObjects asArray equals: {aScript}.
 	^ aTrace
 ]
 

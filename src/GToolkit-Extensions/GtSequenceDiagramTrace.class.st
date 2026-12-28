@@ -44,7 +44,10 @@ GtSequenceDiagramTrace >> buildDiagram [
 	aDiagram := GtSequenceDiagram new.
 	someRoots := self roots.
 	someRoots ifEmpty: [ ^ aDiagram ].
-	anActor := GtSequenceDiagramActor new name: 'Execution'.
+	anActor := GtSequenceDiagramActor new
+			name: 'Execution';
+			beTextOnly;
+			yourself.
 	self script ifNotNil: [ :aScript | anActor model: aScript ].
 	participantsByReceiver := IdentityDictionary new.
 	participantOrder := OrderedCollection with: anActor.
