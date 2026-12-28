@@ -204,3 +204,31 @@ GtPackageDependencyStatusesComparisonExamples >> identicalReports [
 		assert: (aComparison changes allSatisfy: [ :each | each kindLabel = 'Unchanged' ]).
 	^ aComparison
 ]
+
+{ #category : #examples }
+GtPackageDependencyStatusesComparisonExamples >> sameCountDifferentUsagesAreChanged [
+	<gtExample>
+	| firstUsage secondUsage firstStatus secondStatus change |
+	firstUsage := GtPharoClassReference new
+			referencingMethod: 'A>>#one';
+			referencedClass: Object;
+			yourself.
+	secondUsage := GtPharoClassReference new
+			referencingMethod: 'A>>#two';
+			referencedClass: Object;
+			yourself.
+	firstStatus := GtPackageDependencyStatus new
+			package: 'Gt4LlmCore' asPackage;
+			dependencyPackage: 'Kernel' asPackage;
+			dependencies: {firstUsage}.
+	secondStatus := GtPackageDependencyStatus new
+			package: 'Gt4LlmCore' asPackage;
+			dependencyPackage: 'Kernel' asPackage;
+			dependencies: {secondUsage}.
+	change := GtPackageDependencyStatusChange
+			packageName: #Kernel
+			before: firstStatus
+			after: secondStatus.
+	self assert: change isChanged.
+	^ change
+]
