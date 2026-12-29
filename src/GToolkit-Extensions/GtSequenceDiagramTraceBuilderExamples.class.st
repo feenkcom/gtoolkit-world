@@ -561,6 +561,75 @@ GtSequenceDiagramTraceBuilderExamples >> relayBadgeElement [
 ]
 
 { #category : #examples }
+GtSequenceDiagramTraceBuilderExamples >> relayExplanationLinks [
+	<gtExample>
+	<return: #BlPannableElement>
+	| aScripter aScene aBadge |
+	aScripter := BlScripter new element: self relayExplanationScene.
+	aScene := aScripter element contentElement.
+	aBadge := (aScene query // #sequenceDiagramIntermediaryBadge) anyOne.
+	{#answer -> aBadge parent children last.
+		#relay -> aBadge}
+		do: [ :aLink | 
+			| someSources aSource someLines aLine |
+			someSources := OrderedCollection new.
+			aScene explainer
+				allExplanationChildrenWithModel: aLink key
+				do: [ :anElement | someSources add: anElement ].
+			self assert: someSources size equals: 1.
+			aSource := someSources first.
+			aSource dispatchEvent: (BlElementHoveredEvent new element: aSource).
+			someLines := aScene children select: [ :each | each isKindOf: BlLineElement ].
+			self assert: someLines size equals: 1.
+			aLine := someLines first.
+			self assert: aLine fromAnchor referenceElement == aSource.
+			self assert: aLine toAnchor referenceElement == aLink value.
+			aSource dispatchEvent: (BlElementUnhoveredEvent new element: aSource).
+			self assert: aLine parent isNil ].
+	^ aScripter elementWithoutParent
+]
+
+{ #category : #examples }
+GtSequenceDiagramTraceBuilderExamples >> relayExplanationScene [
+	<gtExample>
+	<return: #BlPannableElement>
+	| aTrace aDiagram anEditor aScene |
+	aTrace := self relayThroughThirdObject.
+	aDiagram := GtSequenceDiagramElement new.
+	aDiagram
+		withAsyncFutureDo: [ :aFuture | 
+			aFuture
+				whenSuccess: [ :anElement :aSpecification | 
+					| aBadge |
+					anElement updateElementWithSpecification: aSpecification.
+					aBadge := (anElement query // #sequenceDiagramIntermediaryBadge) anyOne.
+					aBadge
+						addAptitude: (GtExplainerTargetAptitude new explanationModel: #relay).
+					aBadge parent children last
+						addAptitude: (GtExplainerTargetAptitude new explanationModel: #answer) ] ].
+	aDiagram
+		sequenceDiagramViewModel: (GtSequenceDiagramViewModel new sequenceDiagram: aTrace diagram).
+	anEditor := BrEditor new
+			aptitude: BrGlamorousRegularEditorAptitude;
+			beReadOnlyWithoutSelection;
+			hExact: 660;
+			vFitContent;
+			text: 'The ' asRopedText , ('answer' asRopedText glamorousExplanationFor: #answer)
+					, (' message is drawn between the two recorded objects.' , String cr , 'The ')
+							asRopedText , ('ellipsis' asRopedText glamorousExplanationFor: #relay)
+					, ' button opens the call context of the skipped relay.' asRopedText.
+	aScene := BrVerticalPane new
+			fitContent;
+			padding: (BlInsets all: 16);
+			cellSpacing: 20;
+			addChildren: {anEditor.
+					aDiagram};
+			yourself.
+	aScene explainer isExplanationHolder: true.
+	^ aScene asPannableElement
+]
+
+{ #category : #examples }
 GtSequenceDiagramTraceBuilderExamples >> relayThroughThirdObject [
 	<gtExample>
 	| aCaller aCallee aRelay aTrace aCall anAnswer |
