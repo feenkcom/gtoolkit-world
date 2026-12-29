@@ -210,21 +210,44 @@ GtSequenceDiagramTraceBuilderExamples >> escapingExceptionTrace [
 { #category : #examples }
 GtSequenceDiagramTraceBuilderExamples >> executionActorScript [
 	<gtExample>
-	| aFixture aScript aTrace aDiagram anActor anActorElement anOpenedObject |
+	| aFixture aScript aTrace aDiagram anActor someHeaders anActorElement anObjectHeader aButton openedObjects |
 	aFixture := GtSequenceDiagramTraceFixture new.
 	aScript := [ aFixture answer ].
 	aTrace := self builder recordDuring: aScript.
 	aDiagram := aTrace diagram.
 	anActor := aDiagram participants first.
 	self assert: anActor name equals: 'Execution'.
+	self assert: anActor isTextOnly.
+	self assert: anActor icon isNil.
 	self assert: anActor model == aScript.
-	anActorElement := aDiagram asElement computeElementChildren
-			participantHeaderElements first.
+	someHeaders := aDiagram asElement computeElementChildren
+			participantHeaderElements.
+	anActorElement := someHeaders first.
+	anObjectHeader := someHeaders second.
+	anObjectHeader updateElementWithParticipant: aDiagram participants second.
+	anObjectHeader forceLayout.
+	anActorElement updateElementWithParticipant: anActor.
+	anActorElement forceLayout.
+	self assert: anActorElement children size equals: 1.
+	aButton := anActorElement children first.
+	self assert: (aButton isKindOf: BrButton).
+	self assert: aButton label asString equals: 'Execution'.
+	self assert: aButton height equals: anObjectHeader height.
+	self
+		assert: (aButton
+				childNamed: #icon
+				ifFound: #yourself
+				ifNone: [ nil ]) isNil.
+	self
+		assert: (aButton background paint color blocResolveColorForTheme: aButton theme)
+		equals: (aButton theme button fadedBackgroundColor
+				blocResolveColorForTheme: aButton theme).
+	openedObjects := OrderedCollection new.
 	anActorElement
 		when: GtPhlowObjectToSpawn
-		do: [ :anEvent | anOpenedObject := anEvent object ].
-	anActorElement dispatchEvent: BlClickEvent new.
-	self assert: anOpenedObject == aScript.
+		do: [ :anEvent | openedObjects add: anEvent object ].
+	aButton children first fireEvent: BlClickEvent new.
+	self assert: openedObjects asArray equals: {aScript}.
 	^ aTrace
 ]
 
@@ -494,6 +517,149 @@ GtSequenceDiagramTraceBuilderExamples >> recursiveTrace [
 				anInnerCall.
 				anOuterCall.
 				aRoot}.
+	^ aTrace
+]
+
+{ #category : #examples }
+GtSequenceDiagramTraceBuilderExamples >> relayBadgeElement [
+	<gtExample>
+	| aTrace anAnswer anElement someLabels aLabel aBadge originalBounds spawnedObjects |
+	aTrace := self relayThroughThirdObject.
+	anAnswer := aTrace roots first children first.
+	anElement := aTrace diagram asElement.
+	anElement updateElementWithSpecification: anElement computeElementChildren.
+	anElement forceLayout.
+
+	someLabels := anElement
+			allChildrenBreadthFirstSelect: [ :each | each isKindOf: GtSequenceDiagramMessageLabelElement ].
+	self assert: someLabels size equals: 2.
+	aLabel := someLabels detect: [ :each | each text asString = 'answer' ].
+	self assert: aLabel children size equals: 2.
+	aBadge := aLabel children first.
+	self assert: (aBadge icon asElement geometry isKindOf: BlSvgPath).
+	self
+		assert: aBadge bounds inSpace asRectangle right
+				< aLabel children last bounds inSpace asRectangle left.
+
+	originalBounds := aLabel bounds inSpace asRectangle.
+	aLabel parent styleHovered.
+	anElement forceLayout.
+	self assert: aLabel bounds inSpace asRectangle equals: originalBounds.
+	aLabel parent styleDefault.
+
+	spawnedObjects := OrderedCollection new.
+	anElement
+		when: GtPhlowObjectToSpawn
+		do: [ :anEvent | spawnedObjects add: anEvent object ].
+	aBadge fireEvent: BlClickEvent new.
+	aLabel children last fireEvent: BlClickEvent new.
+	self
+		assert: spawnedObjects asArray
+		equals: {anAnswer callerContext.
+				anAnswer}.
+	^ anElement asPannableElement
+]
+
+{ #category : #examples }
+GtSequenceDiagramTraceBuilderExamples >> relayExplanationLinks [
+	<gtExample>
+	<return: #BlPannableElement>
+	| aScripter aScene aBadge |
+	aScripter := BlScripter new element: self relayExplanationScene.
+	aScene := aScripter element contentElement.
+	aBadge := (aScene query // #sequenceDiagramIntermediaryBadge) anyOne.
+	{#answer -> aBadge parent children last.
+		#relay -> aBadge}
+		do: [ :aLink | 
+			| someSources aSource someLines aLine |
+			someSources := OrderedCollection new.
+			aScene explainer
+				allExplanationChildrenWithModel: aLink key
+				do: [ :anElement | someSources add: anElement ].
+			self assert: someSources size equals: 1.
+			aSource := someSources first.
+			aSource dispatchEvent: (BlElementHoveredEvent new element: aSource).
+			someLines := aScene children select: [ :each | each isKindOf: BlLineElement ].
+			self assert: someLines size equals: 1.
+			aLine := someLines first.
+			self assert: aLine fromAnchor referenceElement == aSource.
+			self assert: aLine toAnchor referenceElement == aLink value.
+			aSource dispatchEvent: (BlElementUnhoveredEvent new element: aSource).
+			self assert: aLine parent isNil ].
+	^ aScripter elementWithoutParent
+]
+
+{ #category : #examples }
+GtSequenceDiagramTraceBuilderExamples >> relayExplanationScene [
+	<gtExample>
+	<return: #BlPannableElement>
+	| aTrace aDiagram anEditor aScene |
+	aTrace := self relayThroughThirdObject.
+	aDiagram := GtSequenceDiagramElement new.
+	aDiagram
+		withAsyncFutureDo: [ :aFuture | 
+			aFuture
+				whenSuccess: [ :anElement :aSpecification | 
+					| aBadge |
+					anElement updateElementWithSpecification: aSpecification.
+					aBadge := (anElement query // #sequenceDiagramIntermediaryBadge) anyOne.
+					aBadge
+						addAptitude: (GtExplainerTargetAptitude new explanationModel: #relay).
+					aBadge parent children last
+						addAptitude: (GtExplainerTargetAptitude new explanationModel: #answer) ] ].
+	aDiagram
+		sequenceDiagramViewModel: (GtSequenceDiagramViewModel new sequenceDiagram: aTrace diagram).
+	anEditor := BrEditor new
+			aptitude: BrGlamorousRegularEditorAptitude;
+			beReadOnlyWithoutSelection;
+			hExact: 660;
+			vFitContent;
+			text: 'The ' asRopedText , ('answer' asRopedText glamorousExplanationFor: #answer)
+					, (' message is drawn between the two recorded objects.' , String cr , 'The ')
+							asRopedText , ('ellipsis' asRopedText glamorousExplanationFor: #relay)
+					, ' button opens the call context of the skipped relay.' asRopedText.
+	aScene := BrVerticalPane new
+			fitContent;
+			padding: (BlInsets all: 16);
+			cellSpacing: 20;
+			addChildren: {anEditor.
+					aDiagram};
+			yourself.
+	aScene explainer isExplanationHolder: true.
+	^ aScene asPannableElement
+]
+
+{ #category : #examples }
+GtSequenceDiagramTraceBuilderExamples >> relayThroughThirdObject [
+	<gtExample>
+	| aCaller aCallee aRelay aTrace aCall anAnswer |
+	aCaller := GtSequenceDiagramTraceFixture new.
+	aCallee := GtSequenceDiagramTraceFixture new.
+	aRelay := GtSequenceDiagramTraceRelayFixture new.
+	aTrace := self builder
+			recordDuring: [ aCaller requestAnswerFrom: aCallee through: aRelay ].
+
+	self assert: aTrace result equals: 40.
+	self assert: aTrace roots size equals: 1.
+	aCall := aTrace roots first.
+	self assert: aCall receiver == aCaller.
+	self assert: aCall children size equals: 1.
+	anAnswer := aCall children first.
+	self assert: anAnswer method selector equals: #answer.
+	self assert: anAnswer receiver == aCallee.
+	self assert: anAnswer result equals: 40.
+	self assert: anAnswer callerContext receiver == aRelay.
+	self
+		assert: anAnswer callerContext method
+				== (GtSequenceDiagramTraceRelayFixture >> #answerFrom:).
+	self assert: anAnswer callerContext sourceNodeExecuted selector equals: #answer.
+	self
+		assert: (aTrace diagram participants allButFirst collect: #model) asArray
+		equals: {aCaller.
+				aCallee}.
+	self
+		assert: aTrace diagram messages first messages first intermediary
+				== anAnswer callerContext.
 	^ aTrace
 ]
 

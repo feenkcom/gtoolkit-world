@@ -374,6 +374,30 @@ GtThemeExamples >> assertCollapsedMethodCoderCodeFontUpdatesIn: aScripter target
 				block: [ aTheme editor defaultCodeFont: aDefaultFont ] ]
 ]
 
+{ #category : #asserting }
+GtThemeExamples >> assertJobSummaryColorsIn: aContainer theme: aTheme [
+	| summaries summary glyph background border |
+	summaries := (aContainer query // GtSingleJobNotificationSummary) all.
+	self assert: summaries size equals: 1.
+	summary := summaries first.
+	self assert: summary theme == aTheme.
+	glyph := (summary query // BlTextElement) anyOne.
+	self assert: glyph text asString equals: summary notifications first job label.
+	self
+		assert: (self resolvedTextForegroundOf: glyph)
+		equals: aTheme label defaultTextForeground rawColor.
+	background := summary background paint color.
+	border := summary border paint color.
+	self assert: (background isKindOf: BlThemeableColor).
+	self assert: (border isKindOf: BlThemeableColor).
+	self
+		assert: (background blocResolveColorForTheme: aTheme)
+		equals: aTheme default contentBackground rawColor.
+	self
+		assert: (border blocResolveColorForTheme: aTheme)
+		equals: aTheme status notificationBadgeBackground rawColor
+]
+
 { #category : #assertions }
 GtThemeExamples >> assertLabels: someLabels foreground: aColor in: aScripter [
 	someLabels
@@ -1932,6 +1956,38 @@ GtThemeExamples >> emptyWorldSpotterScripterWithTheme: aTheme [
 			aStep
 				label: 'Open the World Spotter';
 				// GtWorldSpotterSearchElementId ].
+	^ aScripter
+]
+
+{ #category : #examples }
+GtThemeExamples >> jobNotificationSummaryColorsWithTheme: aTheme switchingTo: anotherTheme [
+	| aJob aNotification aFixture aScripter aBadge themes check |
+	aJob := (GtJob block: [ :job |  ]) label: 'Pulling...'.
+	aNotification := GtNotificationJob new
+			summaryClass: GtSingleJobNotificationSummary;
+			job: aJob.
+	aFixture := GtNotificationBadgeByScripterExamples new.
+	aScripter := aFixture scripter.
+	aScripter extent: 420 @ 185.
+	aScripter root theme: aTheme.
+	aScripter element: BlElement new.
+	aScripter space showNotification: aNotification.
+	aScripter pulseUntilReady.
+	aBadge := (aScripter root query // GtNotificationsBadgeElement) anyOne.
+	themes := {aTheme.
+			anotherTheme}.
+	check := [ :aContainer :aLocalTheme | 
+		aScripter root
+			theme: aLocalTheme;
+			background: aLocalTheme default contentBackground.
+		aScripter pulseUntilReady.
+		self assertJobSummaryColorsIn: aContainer theme: aLocalTheme ].
+	self assert: aBadge isDropdownVisible not.
+	themes do: [ :each | check value: aBadge badgeContainer value: each ].
+	aFixture clickOnBadgeIn: aScripter do: [ :aStep |  ].
+	self assert: aBadge isDropdownVisible.
+	themes
+		reverseDo: [ :each | check value: aBadge dropdownBadgeContainer value: each ].
 	^ aScripter
 ]
 

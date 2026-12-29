@@ -55,6 +55,11 @@ GtSequenceDiagramTraceFixture >> recoverWith: aPartner [
 ]
 
 { #category : #'tracing examples' }
+GtSequenceDiagramTraceFixture >> requestAnswerFrom: aCallee through: aRelay [
+	^ aRelay answerFrom: aCallee
+]
+
+{ #category : #'tracing examples' }
 GtSequenceDiagramTraceFixture >> sendAnswerTo: aPartner [
 	^ aPartner answer
 ]

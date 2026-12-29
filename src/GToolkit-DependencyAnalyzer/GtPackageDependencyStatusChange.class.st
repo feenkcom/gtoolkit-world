@@ -84,6 +84,14 @@ GtPackageDependencyStatusChange >> beforeStatusLabel [
 	^ before ifNil: [ '-' ] ifNotNil: [ :aStatus | aStatus statusLabel ]
 ]
 
+{ #category : #comparing }
+GtPackageDependencyStatusChange >> dependencyKeysOf: aStatus [
+	^ (aStatus dependencies
+		collect: [ :each | 
+			each class name asString , '|' , each from printString , '|'
+				, each to printString ]) asSet
+]
+
 { #category : #views }
 GtPackageDependencyStatusChange >> iconElementIn: aStatusTheme [
 	self isAdded
@@ -116,7 +124,8 @@ GtPackageDependencyStatusChange >> isChanged [
 		and: [ after isNotNil
 				and: [ before statusLabel ~= after statusLabel
 						or: [ before baselineStatusLabel ~= after baselineStatusLabel
-								or: [ before amountOfDependencies ~= after amountOfDependencies ] ] ] ]
+								or: [ before amountOfDependencies ~= after amountOfDependencies
+										or: [ (self dependencyKeysOf: before) ~= (self dependencyKeysOf: after) ] ] ] ] ]
 ]
 
 { #category : #testing }

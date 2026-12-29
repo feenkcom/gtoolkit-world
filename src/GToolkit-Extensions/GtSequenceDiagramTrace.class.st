@@ -44,7 +44,10 @@ GtSequenceDiagramTrace >> buildDiagram [
 	aDiagram := GtSequenceDiagram new.
 	someRoots := self roots.
 	someRoots ifEmpty: [ ^ aDiagram ].
-	anActor := GtSequenceDiagramActor new name: 'Execution'.
+	anActor := GtSequenceDiagramActor new
+			name: 'Execution';
+			beTextOnly;
+			yourself.
 	self script ifNotNil: [ :aScript | anActor model: aScript ].
 	participantsByReceiver := IdentityDictionary new.
 	participantOrder := OrderedCollection with: anActor.
@@ -182,10 +185,10 @@ GtSequenceDiagramTrace >> gtSignalsFor: aView [
 			text: [ :each | each value id ]
 			width: 70;
 		column: 'Parent call ID'
-			text: [ :each | each value parent ifNil: [ '' ] ifNotNil: [:p | p id ] ]
+			text: [ :each | each value parent ifNil: [ '' ] ifNotNil: [ :aValue | aValue id ] ]
 			width: 90;
 		column: 'Method'
-			text: [ :each | each value method ifNil: [ '' ] ifNotNil: [:m | m printString ] ];
+			text: [ :each | each value method ifNil: [ '' ] ifNotNil: [ :aValue | aValue printString ] ];
 		send: #value
 ]
 
@@ -235,6 +238,7 @@ GtSequenceDiagramTrace >> messageFor: anActivation from: aSender participants: p
 	aMessage
 		name: anActivation method selector asString;
 		model: anActivation;
+		intermediary: anActivation intermediaryContext;
 		messages: someChildren asArray.
 	^ aMessage
 ]

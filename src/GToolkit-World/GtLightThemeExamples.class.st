@@ -145,6 +145,15 @@ GtLightThemeExamples >> hoverOverLepiterTextAndPharoSnippets [
 	^ aScripter
 ]
 
+{ #category : #examples }
+GtLightThemeExamples >> jobNotificationSummaryColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self
+		jobNotificationSummaryColorsWithTheme: BrGlamorousLightTheme new
+		switchingTo: BrGlamorousDarkTheme new
+]
+
 { #category : #'examples - lepiter' }
 GtLightThemeExamples >> lepiterAnnotationCodeFonts [
 	<gtExample>
