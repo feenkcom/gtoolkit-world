@@ -25,3 +25,15 @@ GtWorldElementExamples >> takeScreenshotShortcut [
 			ifNone: [ self assert: false description: 'The shortcut should exist' ].
 	^ shortcut
 ]
+
+{ #category : #accessing }
+GtWorldElementExamples >> worldWithEmptyLogicalDatabase [
+	<gtExample>
+	<return: #GtWorldElement>
+	| world logical |
+	logical := LeLogicalDatabase new.
+	world := GtWorldElement new knowledgeBase: logical.
+	self assert: world knowledgeBase == logical.
+	self assert: world knowledgeBase databases isEmpty.
+	^ world
+]

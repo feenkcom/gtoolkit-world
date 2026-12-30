@@ -330,6 +330,15 @@ GtDarkThemeExamples >> iceNodeMethodDiffColors [
 	^ aScripter
 ]
 
+{ #category : #examples }
+GtDarkThemeExamples >> jobNotificationSummaryColors [
+	<gtExample>
+	<return: #BlScripter>
+	^ self
+		jobNotificationSummaryColorsWithTheme: BrGlamorousDarkTheme new
+		switchingTo: BrGlamorousLightTheme new
+]
+
 { #category : #'examples - lepiter' }
 GtDarkThemeExamples >> lepiterAnnotationCodeFonts [
 	<gtExample>
