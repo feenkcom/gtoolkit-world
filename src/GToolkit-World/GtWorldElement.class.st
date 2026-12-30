@@ -50,13 +50,14 @@ GtWorldElement >> announcer [
 
 { #category : #updating }
 GtWorldElement >> clearKnowledgeBase [
-	| currentKnowledgeBase |
-	currentKnowledgeBase := self home knowledgeBase.
-	currentKnowledgeBase ifNotNil: [ :aKnowledgeBase | 
-		self home clearKnowledgeBase.
-		self announcer announce: (LeWorldElementDatabaseRemoved new
-			database: aKnowledgeBase;
-			source: self) ]
+	self knowledgeBase
+		ifNotNil: [ :aKnowledgeBase | 
+			self home clearKnowledgeBase.
+			self announcer
+				announce: (LeWorldElementDatabaseRemoved new
+						database: aKnowledgeBase;
+						source: self).
+			self requestToolbarUpdate ]
 ]
 
 { #category : #'accessing - elements' }
@@ -101,7 +102,7 @@ GtWorldElement >> gtWorldChatRegistryActionFor: anAction [
 { #category : #'toolbar actions' }
 GtWorldElement >> gtWorldLepiterStatusActionFor: anAction [
 	<gtWorldAction>
-	
+	self knowledgeBase ifNil: [ ^ anAction noAction ].
 	^ anAction explicit
 		priority: 30;
 		stencil: [ self newLepiterStatusButton ]
@@ -224,10 +225,15 @@ GtWorldElement >> knowledgeBase [
 
 { #category : #accessing }
 GtWorldElement >> knowledgeBase: aKnowledgeBase [
-	self home knowledgeBase:  aKnowledgeBase.
-	self announcer announce: (LeWorldElementDatabaseChanged new
-		database: aKnowledgeBase;
-		source: self)
+	| wasWithoutKnowledgeBase |
+	aKnowledgeBase ifNil: [ ^ self clearKnowledgeBase ].
+	wasWithoutKnowledgeBase := self knowledgeBase isNil.
+	self home knowledgeBase: aKnowledgeBase.
+	self announcer
+		announce: (LeWorldElementDatabaseChanged new
+				database: aKnowledgeBase;
+				source: self).
+	wasWithoutKnowledgeBase ifTrue: [ self requestToolbarUpdate ]
 ]
 
 { #category : #accessing }
