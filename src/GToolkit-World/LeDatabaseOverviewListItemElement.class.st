@@ -1,5 +1,5 @@
 Class {
-	#name : #GtHomeListItemElement,
+	#name : #LeDatabaseOverviewListItemElement,
 	#superclass : #BrHorizontalPane,
 	#instVars : [
 		'label',
@@ -10,7 +10,7 @@ Class {
 }
 
 { #category : #accessing }
-GtHomeListItemElement >> initialize [
+LeDatabaseOverviewListItemElement >> initialize [
 	| aToolbar |
 	super initialize.
 	
@@ -41,19 +41,19 @@ GtHomeListItemElement >> initialize [
 ]
 
 { #category : #accessing }
-GtHomeListItemElement >> item [
+LeDatabaseOverviewListItemElement >> item [
 	^ item
 ]
 
 { #category : #accessing }
-GtHomeListItemElement >> item: anObject [
+LeDatabaseOverviewListItemElement >> item: anObject [
 	item := anObject.
 	
 	self onItemChanged
 ]
 
 { #category : #accessing }
-GtHomeListItemElement >> newActOnButton [
+LeDatabaseOverviewListItemElement >> newActOnButton [
 	^ BrButton new
 		id: GtSpotterCandidateActOnButtonId;
 		aptitude: BrGlamorousButtonWithIconAptitude;
@@ -66,16 +66,16 @@ GtHomeListItemElement >> newActOnButton [
 ]
 
 { #category : #accessing }
-GtHomeListItemElement >> newCandidateLabel [
+LeDatabaseOverviewListItemElement >> newCandidateLabel [
 	^ BrLabel new
 		hMatchParent;
 		"beSmallSize;"
 		aptitude: BrGlamorousLabelAptitude new;
-		addAptitude: GtHomeLepiterCardListItemAptitude new
+		addAptitude: LeDatabaseOverviewListItemAptitude new
 ]
 
 { #category : #accessing }
-GtHomeListItemElement >> onItemChanged [
+LeDatabaseOverviewListItemElement >> onItemChanged [
 	label text: self item page title.
 
 	self item isForPage

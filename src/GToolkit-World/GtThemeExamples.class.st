@@ -4328,7 +4328,7 @@ GtThemeExamples >> worldSectionCardColorsWithTheme: aTheme [
 			newAddCardWithTooltip: 'Add a card'
 			size: 135 @ 100
 			action: [  ]) id: #'add-card'.
-	aKnowledgeBaseTabs := GtHomeLepiterKnowledgeBaseTabGroupElement new.
+	aKnowledgeBaseTabs := LeDatabaseOverviewTabGroupElement new.
 	aWidthCard := (aSection
 			newHeaderCardWithTitle: 'Width card'
 			description: 'A fixed-width card'

@@ -1,5 +1,5 @@
 Class {
-	#name : #GtHomeLepiterTableOfContentsElement,
+	#name : #LeDatabaseOverviewTableOfContentsElement,
 	#superclass : #LeDatabaseElement,
 	#instVars : [
 		'updater',
@@ -10,7 +10,7 @@ Class {
 }
 
 { #category : #accessing }
-GtHomeLepiterTableOfContentsElement >> initialize [
+LeDatabaseOverviewTableOfContentsElement >> initialize [
 	super initialize.
 	self initializeUpdater.
 	
@@ -22,11 +22,11 @@ GtHomeLepiterTableOfContentsElement >> initialize [
 ]
 
 { #category : #accessing }
-GtHomeLepiterTableOfContentsElement >> initializeTreeElement [
+LeDatabaseOverviewTableOfContentsElement >> initializeTreeElement [
 	treeElement := BrSimpleTree new.
 	treeElement
 		padding: (BlInsets all: 5);
-		nodeStencil: [ GtHomeListItemElement new ];
+		nodeStencil: [ LeDatabaseOverviewListItemElement new ];
 		nodeDataBinder: [ :aLabel :aNode | aLabel item: aNode ];
 		when: BrSelectionDoubleClicked
 			do: [ :e | 
@@ -42,14 +42,14 @@ GtHomeLepiterTableOfContentsElement >> initializeTreeElement [
 ]
 
 { #category : #accessing }
-GtHomeLepiterTableOfContentsElement >> initializeUpdater [
+LeDatabaseOverviewTableOfContentsElement >> initializeUpdater [
 	updater := BrElementUpdater new
 			element: self selector: #updateElement;
 			postponedDuration: 300 milliSeconds
 ]
 
 { #category : #'api - ui model' }
-GtHomeLepiterTableOfContentsElement >> onContentUIModelChanged [
+LeDatabaseOverviewTableOfContentsElement >> onContentUIModelChanged [
 	super onContentUIModelChanged.
 
 	self onTableOfContentsPageUUIDChanged.
@@ -57,13 +57,13 @@ GtHomeLepiterTableOfContentsElement >> onContentUIModelChanged [
 ]
 
 { #category : #'event handling' }
-GtHomeLepiterTableOfContentsElement >> onTableOfContentsChanged: anAnnouncement [
+LeDatabaseOverviewTableOfContentsElement >> onTableOfContentsChanged: anAnnouncement [
 	updater ifNil: [ ^ self ].
 	updater requestUpdate
 ]
 
 { #category : #'event handling' }
-GtHomeLepiterTableOfContentsElement >> onTableOfContentsPageUUIDChanged [
+LeDatabaseOverviewTableOfContentsElement >> onTableOfContentsPageUUIDChanged [
 	| aNewPage |
 	aNewPage := self tableOfContents.
 	aNewPage == tocPage ifTrue: [ ^ self ].
@@ -76,7 +76,7 @@ GtHomeLepiterTableOfContentsElement >> onTableOfContentsPageUUIDChanged [
 ]
 
 { #category : #'event handling' }
-GtHomeLepiterTableOfContentsElement >> onTableOfContentsPageUUIDChanged: anAnnouncement [
+LeDatabaseOverviewTableOfContentsElement >> onTableOfContentsPageUUIDChanged: anAnnouncement [
 	BlTaskAction
 		enqueueElement: self
 		action: [ 
@@ -85,14 +85,14 @@ GtHomeLepiterTableOfContentsElement >> onTableOfContentsPageUUIDChanged: anAnnou
 ]
 
 { #category : #'event handling' }
-GtHomeLepiterTableOfContentsElement >> spawnPage: aPage from: aButton [
+LeDatabaseOverviewTableOfContentsElement >> spawnPage: aPage from: aButton [
 	"If we are in a pager, spawn the page in the current phlow, else create a new pager."
 
 	^ BlSpace spawnPage: aPage from: aButton
 ]
 
 { #category : #'private - subscriptions' }
-GtHomeLepiterTableOfContentsElement >> subscribeToContent [
+LeDatabaseOverviewTableOfContentsElement >> subscribeToContent [
 	"Subclasses can subscribe to what they are interested in.
 	All subscriptions to the model should be weak.
 	Announcements may happen in a non-UI process."
@@ -104,35 +104,35 @@ GtHomeLepiterTableOfContentsElement >> subscribeToContent [
 ]
 
 { #category : #'private - subscriptions' }
-GtHomeLepiterTableOfContentsElement >> subscribeToTocPage [
+LeDatabaseOverviewTableOfContentsElement >> subscribeToTocPage [
 	tocPage weak
 		when: LeContentTreeChanged send: #onTableOfContentsChanged: to: self;
 		when: LeSnippetContentChanged send: #onTableOfContentsChanged: to: self
 ]
 
 { #category : #accessing }
-GtHomeLepiterTableOfContentsElement >> tableOfContentsNodes [
+LeDatabaseOverviewTableOfContentsElement >> tableOfContentsNodes [
 	^ self database tableOfContentsNodes
 ]
 
 { #category : #'private - subscriptions' }
-GtHomeLepiterTableOfContentsElement >> unsubcribeFromTocPage [
+LeDatabaseOverviewTableOfContentsElement >> unsubcribeFromTocPage [
 	tocPage unsubscribe: self
 ]
 
 { #category : #'private - subscriptions' }
-GtHomeLepiterTableOfContentsElement >> unsubscribeFromContent [
+LeDatabaseOverviewTableOfContentsElement >> unsubscribeFromContent [
 	super unsubscribeFromContent.
 	self database unsubscribe: self
 ]
 
 { #category : #'private - updating' }
-GtHomeLepiterTableOfContentsElement >> updateElement [
+LeDatabaseOverviewTableOfContentsElement >> updateElement [
 	self updateTreeElement
 ]
 
 { #category : #'private - updating' }
-GtHomeLepiterTableOfContentsElement >> updateTreeElement [
+LeDatabaseOverviewTableOfContentsElement >> updateTreeElement [
 	treeElement
 		items: self tableOfContentsNodes lazy: #children;
 		expandUpTo: 1

@@ -3963,6 +3963,30 @@ GtWorldByScripterExamples >> worldTabOpenedBy: aBlock [
 ]
 
 { #category : #examples }
+GtWorldByScripterExamples >> worldWithEmptyLogicalDatabase_openAddKnowledgeBaseDropdown [
+	<gtExample>
+	<return: #BlScripter>
+	| scripter |
+	scripter := self worldWithEmptyLogicalDatabase_openLepiterStatusDropdown.
+	scripter click
+		onSpaceRoot;
+		// #'lepiter-add-knowledge-base';
+		play.
+	scripter assert
+		onSpaceRoot;
+		// BrFileSelector;
+		value: [ :selector | (selector parent childNamed: #header) text asString ]
+			equals: 'Select the directory';
+		play.
+	scripter assert
+		onSpaceRoot;
+		// #'file-selector-query';
+		hasFocus;
+		play.
+	^ scripter
+]
+
+{ #category : #examples }
 GtWorldByScripterExamples >> worldWithEmptyLogicalDatabase_openLepiterStatusDropdown [
 	<gtExample>
 	<return: #BlScripter>

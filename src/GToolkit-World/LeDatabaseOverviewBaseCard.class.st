@@ -1,5 +1,5 @@
 Class {
-	#name : #GtHomeLepiterBasicCard,
+	#name : #LeDatabaseOverviewBaseCard,
 	#superclass : #GtHomeCard,
 	#instVars : [
 		'databaseFinder',
@@ -9,7 +9,7 @@ Class {
 }
 
 { #category : #private }
-GtHomeLepiterBasicCard >> createDailyNoteGroupFor: aDailyNote [
+LeDatabaseOverviewBaseCard >> createDailyNoteGroupFor: aDailyNote [
 	^ BrGroup new
 		stream: aDailyNote children asAsyncStream;
 		domainObject: aDailyNote date;
@@ -17,105 +17,105 @@ GtHomeLepiterBasicCard >> createDailyNoteGroupFor: aDailyNote [
 			LePageTitleAndSummaryElement new
 				hMatchParent;
 				vFitContent;
-				addAptitude: GtHomeLepiterCardListItemAptitude;
+				addAptitude: LeDatabaseOverviewListItemAptitude;
 				margin: (BlInsets all: 0) ];
 		itemDataBinder: [ :anItemElement :aPage | 
 			anItemElement contentViewModel: aPage asContentUIModel ]
 ]
 
 { #category : #'api - database' }
-GtHomeLepiterBasicCard >> dailyNotes [
+LeDatabaseOverviewBaseCard >> dailyNotes [
 	<return: #Collection of: #LeDailyNote>
 	^ self database dailyNotesGroup
 ]
 
 { #category : #'private - widgets' }
-GtHomeLepiterBasicCard >> dailyNotesGroup [
+LeDatabaseOverviewBaseCard >> dailyNotesGroup [
 	<return: #TAsyncStream of: #BrGroup>
 	^ self dailyNotes asAsyncStream
 		collect: [ :aDailyNote | self createDailyNoteGroupFor: aDailyNote ]
 ]
 
 { #category : #'api - database' }
-GtHomeLepiterBasicCard >> database [
+LeDatabaseOverviewBaseCard >> database [
 	<return: #LeDatabase>
 	^ self databaseFinder database
 ]
 
 { #category : #'api - database' }
-GtHomeLepiterBasicCard >> databaseFinder [
-	<return: #TGtHomeLepiterKnowledgeBaseFinder>
+LeDatabaseOverviewBaseCard >> databaseFinder [
+	<return: #TLeDatabaseOverviewDatabaseFinder>
 	^ databaseFinder
 ]
 
 { #category : #'api - database' }
-GtHomeLepiterBasicCard >> databaseFinder: aFinder [
+LeDatabaseOverviewBaseCard >> databaseFinder: aFinder [
 	databaseFinder := aFinder
 ]
 
 { #category : #'api - database' }
-GtHomeLepiterBasicCard >> databaseName: aLeDatabaseName [
+LeDatabaseOverviewBaseCard >> databaseName: aLeDatabaseName [
 	self
-		databaseFinder: (GtHomeLepiterByDatabaseNameFinder new databaseName: aLeDatabaseName)
+		databaseFinder: (LeDatabaseOverviewNamedDatabaseFinder new databaseName: aLeDatabaseName)
 ]
 
 { #category : #'api - database' }
-GtHomeLepiterBasicCard >> hasTableOfContents [
+LeDatabaseOverviewBaseCard >> hasTableOfContents [
 	<return: #Boolean>
 	^ self database tableOfContents isNotNil
 ]
 
 { #category : #initialization }
-GtHomeLepiterBasicCard >> initialize [
+LeDatabaseOverviewBaseCard >> initialize [
 	super initialize.
 	self primaryKnowledgebase.
 	self recentlyEditedPage.
 ]
 
 { #category : #'api - page' }
-GtHomeLepiterBasicCard >> page [
+LeDatabaseOverviewBaseCard >> page [
 	<return: #LePage or: nil>
 	^ self pageFinder pageIn: self database
 ]
 
 { #category : #'api - page' }
-GtHomeLepiterBasicCard >> page: aLePage [
-	self pageFinder: (GtHomeLepiterExplicitPageFinder new page: aLePage)
+LeDatabaseOverviewBaseCard >> page: aLePage [
+	self pageFinder: (LeDatabaseOverviewExplicitPageFinder new page: aLePage)
 ]
 
 { #category : #'api - page' }
-GtHomeLepiterBasicCard >> pageFinder [
-	<return: #TGtHomeLepiterPageFinder>
+LeDatabaseOverviewBaseCard >> pageFinder [
+	<return: #TLeDatabaseOverviewPageFinder>
 	^ pageFinder
 ]
 
 { #category : #'api - page' }
-GtHomeLepiterBasicCard >> pageFinder: anObject [
+LeDatabaseOverviewBaseCard >> pageFinder: anObject [
 	pageFinder := anObject
 ]
 
 { #category : #'api - page' }
-GtHomeLepiterBasicCard >> pageName [
+LeDatabaseOverviewBaseCard >> pageName [
 	<return: #String or: nil>
 	^ (self pageFinder pageIn: self database) title
 ]
 
 { #category : #'api - page' }
-GtHomeLepiterBasicCard >> pageName: aPageName [
-	self pageFinder: (GtHomeLepiterPageNameFinder new pageName: aPageName)
+LeDatabaseOverviewBaseCard >> pageName: aPageName [
+	self pageFinder: (LeDatabaseOverviewNamedPageFinder new pageName: aPageName)
 ]
 
 { #category : #'api - database' }
-GtHomeLepiterBasicCard >> primaryKnowledgebase [
-	self databaseFinder: GtHomeLepiterPrimaryDatabaseFinder new
+LeDatabaseOverviewBaseCard >> primaryKnowledgebase [
+	self databaseFinder: LeDatabaseOverviewPrimaryDatabaseFinder new
 ]
 
 { #category : #'api - page' }
-GtHomeLepiterBasicCard >> recentlyEditedPage [
-	self pageFinder: GtHomeLepiterRecentlyEditedPageFinder new
+LeDatabaseOverviewBaseCard >> recentlyEditedPage [
+	self pageFinder: LeDatabaseOverviewRecentlyEditedPageFinder new
 ]
 
 { #category : #'api - database' }
-GtHomeLepiterBasicCard >> tableOfContentsNodes [
+LeDatabaseOverviewBaseCard >> tableOfContentsNodes [
 	^ self database tableOfContentsNodes
 ]

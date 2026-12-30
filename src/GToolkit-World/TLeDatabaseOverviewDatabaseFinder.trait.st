@@ -1,16 +1,16 @@
 Trait {
-	#name : #TGtHomeLepiterKnowledgeBaseFinder,
+	#name : #TLeDatabaseOverviewDatabaseFinder,
 	#category : #'GToolkit-World-Helpers'
 }
 
 { #category : #accessing }
-TGtHomeLepiterKnowledgeBaseFinder >> database [
+TLeDatabaseOverviewDatabaseFinder >> database [
 	<return: #LeDatabase>
 	^ self explicitRequirement
 ]
 
 { #category : #accessing }
-TGtHomeLepiterKnowledgeBaseFinder >> registry [
+TLeDatabaseOverviewDatabaseFinder >> registry [
 	<return: #LeLogicalDatabase>
 	^ LeDatabasesRegistry uniqueInstance defaultLogicalDatabase
 ]

@@ -85,13 +85,8 @@ GtHomeMultiCardGetStartedSection >> gtBookCard [
 		pageName: 'Glamorous Toolkit';
 		databaseName: self gtBookName;
 		readMoreToolbar;
-		details: [ :db | 
-			| snippets somePages |
-			somePages := db pages select: #shouldAppearInIndexOrDailyNotes.
-			snippets := somePages flatCollect: #allChildrenDepthFirst.
-			somePages size asString , ' pages | '
-				, snippets size asString , ' snippets' ]
-				yourself
+		withPageAndSnippetCounts;
+		yourself
 ]
 
 { #category : #example }
@@ -125,13 +120,8 @@ GtHomeMultiCardGetStartedSection >> gtUsedKnowledgeBaseCard [
 		primaryKnowledgebase;
 		recentlyEditedPage;
 		editableToolbar;
-		details: [ :db | 
-			| snippets somePages |
-			somePages := db pages select: #shouldAppearInIndexOrDailyNotes.
-			snippets := somePages flatCollect: #allChildrenDepthFirst.
-			somePages size asString , ' pages | '
-				, snippets size asString , ' snippets' ]
-				yourself
+		withPageAndSnippetCounts;
+		yourself
 ]
 
 { #category : #accessing }

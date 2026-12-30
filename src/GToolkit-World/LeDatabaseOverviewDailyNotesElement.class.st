@@ -1,5 +1,5 @@
 Class {
-	#name : #GtHomeLepiterDailyNotesElement,
+	#name : #LeDatabaseOverviewDailyNotesElement,
 	#superclass : #LeDatabaseElement,
 	#instVars : [
 		'groupedListElement',
@@ -9,29 +9,29 @@ Class {
 }
 
 { #category : #'private - updating' }
-GtHomeLepiterDailyNotesElement >> createDailyNoteGroupFor: aDailyNote [
+LeDatabaseOverviewDailyNotesElement >> createDailyNoteGroupFor: aDailyNote [
 	^ BrGroup new
 		stream: aDailyNote children asAsyncStream;
 		domainObject: aDailyNote date;
-		itemStencil: [ :aNodeType | GtHomeListItemWithSummaryElement new ];
+		itemStencil: [ :aNodeType | LeDatabaseOverviewListItemWithSummaryElement new ];
 		itemDataBinder: [ :anItemElement :aPage | anItemElement item: aPage ]
 ]
 
 { #category : #accessing }
-GtHomeLepiterDailyNotesElement >> dailyNotes [
+LeDatabaseOverviewDailyNotesElement >> dailyNotes [
 	<return: #Collection of: #LeDailyNote>
 	^ self database dailyNotesGroup
 ]
 
 { #category : #'private - updating' }
-GtHomeLepiterDailyNotesElement >> dailyNotesGroup [
+LeDatabaseOverviewDailyNotesElement >> dailyNotesGroup [
 	<return: #TAsyncStream of: #BrGroup>
 	^ self dailyNotes asAsyncStream
 		collect: [ :aDailyNote | self createDailyNoteGroupFor: aDailyNote ]
 ]
 
 { #category : #initialization }
-GtHomeLepiterDailyNotesElement >> initialize [
+LeDatabaseOverviewDailyNotesElement >> initialize [
 	super initialize.
 	self initializeUpdater.
 	
@@ -43,7 +43,7 @@ GtHomeLepiterDailyNotesElement >> initialize [
 ]
 
 { #category : #initialization }
-GtHomeLepiterDailyNotesElement >> initializeGroupedListElement [
+LeDatabaseOverviewDailyNotesElement >> initializeGroupedListElement [
 	groupedListElement := BrGroupedList new
 			padding: (BlInsets
 					top: 3
@@ -72,27 +72,27 @@ GtHomeLepiterDailyNotesElement >> initializeGroupedListElement [
 ]
 
 { #category : #initialization }
-GtHomeLepiterDailyNotesElement >> initializeUpdater [
+LeDatabaseOverviewDailyNotesElement >> initializeUpdater [
 	updater := BrElementUpdater new
 			element: self selector: #updateElement;
 			postponedDuration: 300 milliSeconds
 ]
 
 { #category : #'api - ui model' }
-GtHomeLepiterDailyNotesElement >> onContentUIModelChanged [
+LeDatabaseOverviewDailyNotesElement >> onContentUIModelChanged [
 	super onContentUIModelChanged.
 
 	self updateElement
 ]
 
 { #category : #'event handling' }
-GtHomeLepiterDailyNotesElement >> onDailyNotesChanged: anAnnouncement [
+LeDatabaseOverviewDailyNotesElement >> onDailyNotesChanged: anAnnouncement [
 	updater ifNil: [ ^ self ].
 	updater requestUpdate
 ]
 
 { #category : #'private - subscriptions' }
-GtHomeLepiterDailyNotesElement >> subscribeToContent [
+LeDatabaseOverviewDailyNotesElement >> subscribeToContent [
 	"Subclasses can subscribe to what they are interested in.
 	All subscriptions to the model should be weak.
 	Announcements may happen in a non-UI process."
@@ -105,17 +105,17 @@ GtHomeLepiterDailyNotesElement >> subscribeToContent [
 ]
 
 { #category : #'private - subscriptions' }
-GtHomeLepiterDailyNotesElement >> unsubscribeFromContent [
+LeDatabaseOverviewDailyNotesElement >> unsubscribeFromContent [
 	super unsubscribeFromContent.
 	self database unsubscribe: self
 ]
 
 { #category : #'private - updating' }
-GtHomeLepiterDailyNotesElement >> updateElement [
+LeDatabaseOverviewDailyNotesElement >> updateElement [
 	self updateGroupedListElement
 ]
 
 { #category : #'private - updating' }
-GtHomeLepiterDailyNotesElement >> updateGroupedListElement [
+LeDatabaseOverviewDailyNotesElement >> updateGroupedListElement [
 	groupedListElement stream: self dailyNotesGroup
 ]

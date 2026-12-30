@@ -61,7 +61,7 @@ GtHomeCard class >> lepiterBase [
 
 { #category : #example }
 GtHomeCard class >> lepiterBaseWithTableOfContents [
-	^ GtHomeLepiterVerticalBaseCard new
+	^ LeDatabaseOverviewVerticalCard new
 		definingMethod: (GtPhlowDefiningMethodsCollector forContext: thisContext) collect
 ]
 

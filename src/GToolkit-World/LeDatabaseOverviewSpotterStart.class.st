@@ -1,5 +1,5 @@
 Class {
-	#name : #GtHomeLepiterKnowledgeBaseSpotterStart,
+	#name : #LeDatabaseOverviewSpotterStart,
 	#superclass : #Object,
 	#instVars : [
 		'databaseProvider'
@@ -8,25 +8,25 @@ Class {
 }
 
 { #category : #accessing }
-GtHomeLepiterKnowledgeBaseSpotterStart >> database [
+LeDatabaseOverviewSpotterStart >> database [
 	<return: #LeDatabase>
 	^ self databaseProvider database
 ]
 
 { #category : #accessing }
-GtHomeLepiterKnowledgeBaseSpotterStart >> databaseProvider [
+LeDatabaseOverviewSpotterStart >> databaseProvider [
 	^ databaseProvider
 ]
 
 { #category : #accessing }
-GtHomeLepiterKnowledgeBaseSpotterStart >> databaseProvider: anObject [
+LeDatabaseOverviewSpotterStart >> databaseProvider: anObject [
 	"Database provider is an object that understand #database"
 
 	databaseProvider := anObject
 ]
 
 { #category : #searching }
-GtHomeLepiterKnowledgeBaseSpotterStart >> gtSpotterForPagesByContentFor: aSearch [
+LeDatabaseOverviewSpotterStart >> gtSpotterForPagesByContentFor: aSearch [
 	<gtSearch>
 	^ aSearch explicit
 		priority: 23;
@@ -36,7 +36,7 @@ GtHomeLepiterKnowledgeBaseSpotterStart >> gtSpotterForPagesByContentFor: aSearch
 ]
 
 { #category : #searching }
-GtHomeLepiterKnowledgeBaseSpotterStart >> gtSpotterForPagesFor: aSearch [
+LeDatabaseOverviewSpotterStart >> gtSpotterForPagesFor: aSearch [
 	<gtSearch>
 	^ aSearch explicit
 		title: 'Named pages';
@@ -47,6 +47,6 @@ GtHomeLepiterKnowledgeBaseSpotterStart >> gtSpotterForPagesFor: aSearch [
 ]
 
 { #category : #printing }
-GtHomeLepiterKnowledgeBaseSpotterStart >> printOn: aStream [
+LeDatabaseOverviewSpotterStart >> printOn: aStream [
 	aStream nextPutAll: 'Spotter'
 ]
