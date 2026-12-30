@@ -3537,6 +3537,27 @@ GtWorldByScripterExamples >> worldElement_openChatRegistryDropdown_addChatOpensO
 	^ scripter
 ]
 
+{ #category : #examples }
+GtWorldByScripterExamples >> worldElement_openLepiterStatusDropdown [
+	<gtExample>
+	<return: #BlScripter>
+	| scripter |
+	scripter := self worldElementInScripter.
+	scripter pulseUntilReady.
+	scripter click
+		onSpaceRoot;
+		// LeWorldStatusDropdown;
+		// #dropdown;
+		play.
+	scripter assert
+		onPopover;
+		// #footer;
+		// #'lepiter-add-knowledge-base';
+		value: [ :button | button label asString ] equals: 'Add knowledge base';
+		play.
+	^ scripter
+]
+
 { #category : #'examples - spotter' }
 GtWorldByScripterExamples >> worldSpotterClassItemActOn [
 	<gtExample>
@@ -3939,4 +3960,54 @@ GtWorldByScripterExamples >> worldTabOpenedBy: aBlock [
 			block: [ :aWorld | aBlock value: aWorld tabs tabs first widget ] ].
 
 	^ aScripter
+]
+
+{ #category : #examples }
+GtWorldByScripterExamples >> worldWithEmptyLogicalDatabase_openLepiterStatusDropdown [
+	<gtExample>
+	<return: #BlScripter>
+	| scripter |
+	scripter := self scripter.
+	scripter
+		extent: 1000 @ 620;
+		element: GtWorldElementExamples new worldWithEmptyLogicalDatabase;
+		pulseUntilReady.
+	scripter click
+		onSpaceRoot;
+		// LeWorldStatusDropdown;
+		// #dropdown;
+		play.
+	scripter assert
+		onPopover;
+		// BrColumnedList;
+		value: [ :list | list items isEmpty ] equals: true;
+		play.
+	scripter assert
+		onPopover;
+		// #footer;
+		// #'lepiter-add-knowledge-base';
+		exists;
+		play.
+	^ scripter
+]
+
+{ #category : #examples }
+GtWorldByScripterExamples >> worldWithoutKnowledgeBase [
+	<gtExample>
+	<return: #BlScripter>
+	| scripter world |
+	scripter := self scripter.
+	world := GtWorldElement new.
+	scripter
+		element: world;
+		pulseUntilReady.
+	self assert: world knowledgeBase isNil.
+	self assert: (world query // LeWorldStatusDropdown) all isEmpty.
+	world knowledgeBase: LeLogicalDatabase new.
+	scripter pulseUntilReady.
+	self assert: (world query // LeWorldStatusDropdown) all size equals: 1.
+	world clearKnowledgeBase.
+	scripter pulseUntilReady.
+	self assert: (world query // LeWorldStatusDropdown) all isEmpty.
+	^ scripter
 ]
