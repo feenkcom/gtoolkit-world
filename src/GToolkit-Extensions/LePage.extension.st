@@ -10,6 +10,7 @@ LePage >> gtLePageGitButtonFor: anAction [
 	^ anAction button
 		tooltip: 'Go to repository';
 		priority: 72;
+		target: LePageActionTarget;
 		icon: BrGlamorousVectorIcons branching;
 		id: GtCoderGitButtonId;
 		action: [ :aButton | 
