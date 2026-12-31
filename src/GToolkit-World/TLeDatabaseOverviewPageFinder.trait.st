@@ -1,10 +1,10 @@
 Trait {
-	#name : #TGtHomeLepiterPageFinder,
+	#name : #TLeDatabaseOverviewPageFinder,
 	#category : #'GToolkit-World-Helpers'
 }
 
 { #category : #accessing }
-TGtHomeLepiterPageFinder >> pageIn: aLeDatabase [
+TLeDatabaseOverviewPageFinder >> pageIn: aLeDatabase [
 	<return: #LePage or: nil>
 	^ self explicitRequirement
 ]

@@ -1,5 +1,5 @@
 Class {
-	#name : #GtHomeLepiterCardTabAptitude,
+	#name : #LeDatabaseOverviewTabAptitude,
 	#superclass : #BrTabAptitude,
 	#instVars : [
 		'bar'
@@ -8,7 +8,7 @@ Class {
 }
 
 { #category : #initialization }
-GtHomeLepiterCardTabAptitude >> initialize [
+LeDatabaseOverviewTabAptitude >> initialize [
 	super initialize.
 	self
 		add: (BrGlamorousTextLabelAptitude new

@@ -1,5 +1,5 @@
 Class {
-	#name : #GtHomeLepiterKnowledgeBaseTabGroupElement,
+	#name : #LeDatabaseOverviewTabGroupElement,
 	#superclass : #LeDatabaseElement,
 	#instVars : [
 		'tabGroupElement',
@@ -14,36 +14,36 @@ Class {
 }
 
 { #category : #'private - updating' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> createDailyNotesElement [
-	^ GtHomeLepiterDailyNotesElement new
+LeDatabaseOverviewTabGroupElement >> createDailyNotesElement [
+	^ LeDatabaseOverviewDailyNotesElement new
 		databaseViewModel: self database asContentUIModel
 ]
 
 { #category : #'private - updating' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> createDailyNotesTabElement [
+LeDatabaseOverviewTabGroupElement >> createDailyNotesTabElement [
 	^ BrTab new
-		aptitude: GtHomeLepiterCardTabAptitude new;
+		aptitude: LeDatabaseOverviewTabAptitude new;
 		label: 'Pages';
 		stencil: [ self createDailyNotesElement ]
 ]
 
 { #category : #'private - updating' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> createTableOfContentsElement [
-	^ GtHomeLepiterTableOfContentsElement new
+LeDatabaseOverviewTabGroupElement >> createTableOfContentsElement [
+	^ LeDatabaseOverviewTableOfContentsElement new
 		databaseViewModel: self database asContentUIModel
 ]
 
 { #category : #'private - updating' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> createTableOfContentsTabElement [
+LeDatabaseOverviewTabGroupElement >> createTableOfContentsTabElement [
 	^ BrTab new
-		aptitude: GtHomeLepiterCardTabAptitude new;
+		aptitude: LeDatabaseOverviewTabAptitude new;
 		label: 'Table of contents';
 		stencil: [ self createTableOfContentsElement ];
 		selected: true
 ]
 
 { #category : #'private - updating' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> ensureDailyNotesTab [
+LeDatabaseOverviewTabGroupElement >> ensureDailyNotesTab [
 	dailyNotesTab ifNil: [ dailyNotesTab := self createDailyNotesTabElement ].
 	(tabGroupElement hasTab: dailyNotesTab) ifTrue: [ ^ self ].
 
@@ -51,7 +51,7 @@ GtHomeLepiterKnowledgeBaseTabGroupElement >> ensureDailyNotesTab [
 ]
 
 { #category : #'private - updating' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> ensureTableOfContentsTab [
+LeDatabaseOverviewTabGroupElement >> ensureTableOfContentsTab [
 	tocTab ifNil: [ tocTab := self createTableOfContentsTabElement ].
 	(tabGroupElement hasTab: tocTab) ifTrue: [ ^ self ].
 
@@ -59,13 +59,13 @@ GtHomeLepiterKnowledgeBaseTabGroupElement >> ensureTableOfContentsTab [
 ]
 
 { #category : #testing }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> hasTableOfContents [
+LeDatabaseOverviewTabGroupElement >> hasTableOfContents [
 	<return: #Boolean>
 	^ self database tableOfContents isNotNil
 ]
 
 { #category : #initialization }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> initialize [
+LeDatabaseOverviewTabGroupElement >> initialize [
 	super initialize.
 	isReloading := false.
 	isUnloaded := true.
@@ -79,7 +79,7 @@ GtHomeLepiterKnowledgeBaseTabGroupElement >> initialize [
 ]
 
 { #category : #initialization }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> initializeTabGroupElement [
+LeDatabaseOverviewTabGroupElement >> initializeTabGroupElement [
 	tabGroupElement := BrTabGroup new
 			aptitude: BrGlamorousTabGroupAptitude new;
 			actionbarStencil: [ BrToolbar new
@@ -89,24 +89,24 @@ GtHomeLepiterKnowledgeBaseTabGroupElement >> initializeTabGroupElement [
 ]
 
 { #category : #initialization }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> initializeUpdater [
+LeDatabaseOverviewTabGroupElement >> initializeUpdater [
 	updater := BrElementUpdater new
 			element: self selector: #updateElement;
 			postponedDuration: 300 milliSeconds
 ]
 
 { #category : #'private - updating' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> isReloading [
+LeDatabaseOverviewTabGroupElement >> isReloading [
 	^ isReloading ifNil: [ false ]
 ]
 
 { #category : #'private - updating' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> isUnloaded [
+LeDatabaseOverviewTabGroupElement >> isUnloaded [
 	^ isUnloaded ifNil: [ self hasContent not ]
 ]
 
 { #category : #'api - ui model' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> onContentUIModelChanged [
+LeDatabaseOverviewTabGroupElement >> onContentUIModelChanged [
 	super onContentUIModelChanged.
 	isUnloaded := false.
 	self removeTableOfContentsTab.
@@ -116,28 +116,28 @@ GtHomeLepiterKnowledgeBaseTabGroupElement >> onContentUIModelChanged [
 ]
 
 { #category : #'event handling' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> onDatabaseAboutToReload: anAnnouncement [
+LeDatabaseOverviewTabGroupElement >> onDatabaseAboutToReload: anAnnouncement [
 	isReloading := true.
 	updater ifNil: [ ^ self ].
 	updater requestUpdate
 ]
 
 { #category : #'event handling' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> onDatabaseReloaded: anAnnouncement [
+LeDatabaseOverviewTabGroupElement >> onDatabaseReloaded: anAnnouncement [
 	isReloading := false.
 	updater ifNil: [ ^ self ].
 	updater requestUpdate
 ]
 
 { #category : #'event handling' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> onDatabaseUnloaded: anAnnouncement [
+LeDatabaseOverviewTabGroupElement >> onDatabaseUnloaded: anAnnouncement [
 	isUnloaded := true.
 	updater ifNil: [ ^ self ].
 	updater requestUpdate
 ]
 
 { #category : #'event handling' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> onTableOfContentsPageUUIDChanged [
+LeDatabaseOverviewTabGroupElement >> onTableOfContentsPageUUIDChanged [
 	| aNewTocPage |
 	aNewTocPage := self tableOfContents.
 	tocPage == aNewTocPage ifTrue: [ ^ self ].
@@ -147,7 +147,7 @@ GtHomeLepiterKnowledgeBaseTabGroupElement >> onTableOfContentsPageUUIDChanged [
 ]
 
 { #category : #'event handling' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> onTableOfContentsPageUUIDChanged: anAnnouncement [
+LeDatabaseOverviewTabGroupElement >> onTableOfContentsPageUUIDChanged: anAnnouncement [
 	BlTaskAction
 		enqueueElement: self
 		action: [ 
@@ -156,26 +156,26 @@ GtHomeLepiterKnowledgeBaseTabGroupElement >> onTableOfContentsPageUUIDChanged: a
 ]
 
 { #category : #'private - updating' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> removeDailyNotesTab [
+LeDatabaseOverviewTabGroupElement >> removeDailyNotesTab [
 	dailyNotesTab ifNil: [ ^ self ].
 	tabGroupElement removeTab: dailyNotesTab.
 	dailyNotesTab := nil
 ]
 
 { #category : #'private - updating' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> removeTableOfContentsTab [
+LeDatabaseOverviewTabGroupElement >> removeTableOfContentsTab [
 	tocTab ifNil: [ ^ self ].
 	tabGroupElement removeTab: tocTab.
 	tocTab := nil
 ]
 
 { #category : #'private - updating' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> searchButton [
+LeDatabaseOverviewTabGroupElement >> searchButton [
 	^ GtSpotterDropdownButtonStencil new
 		beSmallSize;
 		aptitude: [ BrGlamorousButtonWithIconAptitude 
 			- BrGlamorousButtonExteriorAptitude  ];
-		valuable: (GtHomeLepiterKnowledgeBaseSpotterStart new databaseProvider: self);
+		valuable: (LeDatabaseOverviewSpotterStart new databaseProvider: self);
 		tooltip: 'Search Pages';
 		objectActOn: [ :anActOnEvent :anItem :theButton | 
 			theButton fireEvent: BrDropdownHideWish new.
@@ -185,14 +185,14 @@ GtHomeLepiterKnowledgeBaseTabGroupElement >> searchButton [
 ]
 
 { #category : #'event handling' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> spawnPage: aPage from: aButton [
+LeDatabaseOverviewTabGroupElement >> spawnPage: aPage from: aButton [
 	"If we are in a pager, spawn the page in the current phlow, else create a new pager."
 
 	^ BlSpace spawnPage: aPage from: aButton
 ]
 
 { #category : #'private - subscriptions' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> subscribeToContent [
+LeDatabaseOverviewTabGroupElement >> subscribeToContent [
 	"Subclasses can subscribe to what they are interested in.
 	All subscriptions to the model should be weak.
 	Announcements may happen in a non-UI process."
@@ -208,18 +208,18 @@ GtHomeLepiterKnowledgeBaseTabGroupElement >> subscribeToContent [
 ]
 
 { #category : #'private - subscriptions' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> unsubscribeFromContent [
+LeDatabaseOverviewTabGroupElement >> unsubscribeFromContent [
 	super unsubscribeFromContent.
 	self database unsubscribe: self
 ]
 
 { #category : #'private - updating' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> updateElement [
+LeDatabaseOverviewTabGroupElement >> updateElement [
 	self updateTabGroupElement
 ]
 
 { #category : #'private - updating' }
-GtHomeLepiterKnowledgeBaseTabGroupElement >> updateTabGroupElement [
+LeDatabaseOverviewTabGroupElement >> updateTabGroupElement [
 	(self isUnloaded or: [ self isReloading ]) ifTrue: [
 		self visibility: BlVisibility gone.
 		self removeTableOfContentsTab.

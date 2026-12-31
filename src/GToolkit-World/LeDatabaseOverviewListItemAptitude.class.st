@@ -1,11 +1,11 @@
 Class {
-	#name : #GtHomeLepiterCardListItemAptitude,
+	#name : #LeDatabaseOverviewListItemAptitude,
 	#superclass : #BrLazyStyleCommonAptitude,
 	#category : #'GToolkit-World-Helpers'
 }
 
 { #category : #initialization }
-GtHomeLepiterCardListItemAptitude >> initialize [
+LeDatabaseOverviewListItemAptitude >> initialize [
 	super initialize.
 	self
 		default: [ :aStyle | aStyle background: self theme item deselectedColor ];

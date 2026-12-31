@@ -1,5 +1,5 @@
 Class {
-	#name : #GtHomeLepiterKnowledgeBaseDescriptionElement,
+	#name : #LeDatabaseOverviewDescriptionElement,
 	#superclass : #LeDatabaseElement,
 	#instVars : [
 		'descriptionElement',
@@ -12,18 +12,18 @@ Class {
 }
 
 { #category : #'api - details' }
-GtHomeLepiterKnowledgeBaseDescriptionElement >> descriptionText [
+LeDatabaseOverviewDescriptionElement >> descriptionText [
 	<return: #BlText or: #String>
 	^ self details value: self database
 ]
 
 { #category : #'api - details' }
-GtHomeLepiterKnowledgeBaseDescriptionElement >> details [
+LeDatabaseOverviewDescriptionElement >> details [
 	^ details ifNil: [ details := [ :aLeDatabase | aLeDatabase databaseName ] ].
 ]
 
 { #category : #'api - details' }
-GtHomeLepiterKnowledgeBaseDescriptionElement >> details: aBlock [
+LeDatabaseOverviewDescriptionElement >> details: aBlock [
 	"Block receives a database instance: [ :aLeDatabase | ].
 	The block must return BlText or String instance"
 
@@ -33,7 +33,7 @@ GtHomeLepiterKnowledgeBaseDescriptionElement >> details: aBlock [
 ]
 
 { #category : #initialization }
-GtHomeLepiterKnowledgeBaseDescriptionElement >> initialize [
+LeDatabaseOverviewDescriptionElement >> initialize [
 	super initialize.
 	isReloading := false.
 	isUnloaded := true.
@@ -54,64 +54,64 @@ GtHomeLepiterKnowledgeBaseDescriptionElement >> initialize [
 ]
 
 { #category : #initialization }
-GtHomeLepiterKnowledgeBaseDescriptionElement >> initializeUpdater [
+LeDatabaseOverviewDescriptionElement >> initializeUpdater [
 	updater := BrElementUpdater new
 			element: self selector: #updateElement;
 			postponedDuration: 300 milliSeconds
 ]
 
 { #category : #'private - updating' }
-GtHomeLepiterKnowledgeBaseDescriptionElement >> isReloading [
+LeDatabaseOverviewDescriptionElement >> isReloading [
 	^ isReloading ifNil: [ false ]
 ]
 
 { #category : #'private - updating' }
-GtHomeLepiterKnowledgeBaseDescriptionElement >> isUnloaded [
+LeDatabaseOverviewDescriptionElement >> isUnloaded [
 	^ isUnloaded ifNil: [ self hasContent not ]
 ]
 
 { #category : #'api - ui model' }
-GtHomeLepiterKnowledgeBaseDescriptionElement >> onContentUIModelChanged [
+LeDatabaseOverviewDescriptionElement >> onContentUIModelChanged [
 	isUnloaded := false.
 	super onContentUIModelChanged.
 	self onDescriptionTextChanged
 ]
 
 { #category : #'event handling' }
-GtHomeLepiterKnowledgeBaseDescriptionElement >> onDatabaseAboutToReload: anAnnouncement [
+LeDatabaseOverviewDescriptionElement >> onDatabaseAboutToReload: anAnnouncement [
 	isReloading := true.
 	updater ifNil: [ ^ self ].
 	updater requestUpdate
 ]
 
 { #category : #'event handling' }
-GtHomeLepiterKnowledgeBaseDescriptionElement >> onDatabaseReloaded: anAnnouncement [
+LeDatabaseOverviewDescriptionElement >> onDatabaseReloaded: anAnnouncement [
 	isReloading := false.
 	updater ifNil: [ ^ self ].
 	updater requestUpdate
 ]
 
 { #category : #'event handling' }
-GtHomeLepiterKnowledgeBaseDescriptionElement >> onDatabaseUnloaded: anAnnouncement [
+LeDatabaseOverviewDescriptionElement >> onDatabaseUnloaded: anAnnouncement [
 	isUnloaded := true.
 	updater ifNil: [ ^ self ].
 	updater requestUpdate
 ]
 
 { #category : #'event handling' }
-GtHomeLepiterKnowledgeBaseDescriptionElement >> onDescriptionTextChanged [
+LeDatabaseOverviewDescriptionElement >> onDescriptionTextChanged [
 	self assertUIProcess.
 	self updateElement
 ]
 
 { #category : #'event handling' }
-GtHomeLepiterKnowledgeBaseDescriptionElement >> onDescriptionTextChanged: anAnnouncement [
+LeDatabaseOverviewDescriptionElement >> onDescriptionTextChanged: anAnnouncement [
 	updater ifNil: [ ^ self ].
 	updater requestUpdate
 ]
 
 { #category : #'private - subscriptions' }
-GtHomeLepiterKnowledgeBaseDescriptionElement >> subscribeToContent [
+LeDatabaseOverviewDescriptionElement >> subscribeToContent [
 	"Subclasses can subscribe to what they are interested in.
 	All subscriptions to the model should be weak.
 	Announcements may happen in a non-UI process."
@@ -130,13 +130,13 @@ GtHomeLepiterKnowledgeBaseDescriptionElement >> subscribeToContent [
 ]
 
 { #category : #'private - subscriptions' }
-GtHomeLepiterKnowledgeBaseDescriptionElement >> unsubscribeFromContent [
+LeDatabaseOverviewDescriptionElement >> unsubscribeFromContent [
 	super unsubscribeFromContent.
 	self database unsubscribe: self
 ]
 
 { #category : #'private - updating' }
-GtHomeLepiterKnowledgeBaseDescriptionElement >> updateDescriptionElement [
+LeDatabaseOverviewDescriptionElement >> updateDescriptionElement [
 	self isUnloaded
 		ifTrue: [ 
 			descriptionElement text: 'Contents not yet loaded.'.
@@ -156,6 +156,6 @@ GtHomeLepiterKnowledgeBaseDescriptionElement >> updateDescriptionElement [
 ]
 
 { #category : #'private - updating' }
-GtHomeLepiterKnowledgeBaseDescriptionElement >> updateElement [
+LeDatabaseOverviewDescriptionElement >> updateElement [
 	self updateDescriptionElement
 ]

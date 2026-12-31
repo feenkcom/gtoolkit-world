@@ -1,5 +1,5 @@
 Class {
-	#name : #GtHomeLepiterEditToolbarStencilBuilder,
+	#name : #LeDatabaseOverviewEditToolbarStencilBuilder,
 	#superclass : #BrStencilBuilder,
 	#instVars : [
 		'card'
@@ -8,7 +8,7 @@ Class {
 }
 
 { #category : #'api - instantiation' }
-GtHomeLepiterEditToolbarStencilBuilder >> buildDefault [
+LeDatabaseOverviewEditToolbarStencilBuilder >> buildDefault [
 	^ BrToolbar new
 		aptitude: (BrGlamorousToolbarAptitude new spacing: 5);
 		fitContent;
@@ -16,17 +16,17 @@ GtHomeLepiterEditToolbarStencilBuilder >> buildDefault [
 ]
 
 { #category : #accessing }
-GtHomeLepiterEditToolbarStencilBuilder >> card [
+LeDatabaseOverviewEditToolbarStencilBuilder >> card [
 	^ card
 ]
 
 { #category : #accessing }
-GtHomeLepiterEditToolbarStencilBuilder >> card: anObject [
+LeDatabaseOverviewEditToolbarStencilBuilder >> card: anObject [
 	card := anObject
 ]
 
 { #category : #private }
-GtHomeLepiterEditToolbarStencilBuilder >> newAddSnippetButton [
+LeDatabaseOverviewEditToolbarStencilBuilder >> newAddSnippetButton [
 	^ BrButton new
 		aptitude: BrGlamorousButtonWithIconAndLabelAptitude;
 		icon: BrGlamorousVectorIcons add;
@@ -34,7 +34,7 @@ GtHomeLepiterEditToolbarStencilBuilder >> newAddSnippetButton [
 ]
 
 { #category : #private }
-GtHomeLepiterEditToolbarStencilBuilder >> newAddSnippetButtonWithDropdownAptitude [
+LeDatabaseOverviewEditToolbarStencilBuilder >> newAddSnippetButtonWithDropdownAptitude [
 	| aButton anAptitude |
 	aButton := self newAddSnippetButton.
 	aButton userData at: #gtHomeLepiterBaseCard put: self card.
@@ -65,7 +65,7 @@ GtHomeLepiterEditToolbarStencilBuilder >> newAddSnippetButtonWithDropdownAptitud
 ]
 
 { #category : #private }
-GtHomeLepiterEditToolbarStencilBuilder >> pageWithSnippetRequested: aSnippet inDatabase: aLeDatabase fromCard: aCard button: aButton [
+LeDatabaseOverviewEditToolbarStencilBuilder >> pageWithSnippetRequested: aSnippet inDatabase: aLeDatabase fromCard: aCard button: aButton [
 	| aPage |
 	aPage := LePage unnamedPage.
 	aPage addSnippet: aSnippet.
@@ -77,13 +77,13 @@ GtHomeLepiterEditToolbarStencilBuilder >> pageWithSnippetRequested: aSnippet inD
 ]
 
 { #category : #'api - instantiation' }
-GtHomeLepiterEditToolbarStencilBuilder >> paramsOn: aStencilExecutor [
+LeDatabaseOverviewEditToolbarStencilBuilder >> paramsOn: aStencilExecutor [
 	super paramsOn: aStencilExecutor.
 	aStencilExecutor push: card
 ]
 
 { #category : #initialization }
-GtHomeLepiterEditToolbarStencilBuilder >> reset [
+LeDatabaseOverviewEditToolbarStencilBuilder >> reset [
 	card := nil.
 	super reset
 ]

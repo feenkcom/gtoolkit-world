@@ -1,5 +1,5 @@
 Class {
-	#name : #GtHomeLepiterReadMoreToolbarStencilBuilder,
+	#name : #LeDatabaseOverviewReadMoreToolbarStencilBuilder,
 	#superclass : #BrStencilBuilder,
 	#instVars : [
 		'card'
@@ -8,7 +8,7 @@ Class {
 }
 
 { #category : #'api - instantiation' }
-GtHomeLepiterReadMoreToolbarStencilBuilder >> buildDefault [
+LeDatabaseOverviewReadMoreToolbarStencilBuilder >> buildDefault [
 	| aCard |
 	aCard := self card.
 	^ BrToolbar new
@@ -22,23 +22,23 @@ GtHomeLepiterReadMoreToolbarStencilBuilder >> buildDefault [
 ]
 
 { #category : #accessing }
-GtHomeLepiterReadMoreToolbarStencilBuilder >> card [
+LeDatabaseOverviewReadMoreToolbarStencilBuilder >> card [
 	^ card
 ]
 
 { #category : #accessing }
-GtHomeLepiterReadMoreToolbarStencilBuilder >> card: anObject [
+LeDatabaseOverviewReadMoreToolbarStencilBuilder >> card: anObject [
 	card := anObject
 ]
 
 { #category : #'api - instantiation' }
-GtHomeLepiterReadMoreToolbarStencilBuilder >> paramsOn: aStencilExecutor [
+LeDatabaseOverviewReadMoreToolbarStencilBuilder >> paramsOn: aStencilExecutor [
 	super paramsOn: aStencilExecutor.
 	aStencilExecutor push: card
 ]
 
 { #category : #initialization }
-GtHomeLepiterReadMoreToolbarStencilBuilder >> reset [
+LeDatabaseOverviewReadMoreToolbarStencilBuilder >> reset [
 	card := nil.
 	super reset
 ]

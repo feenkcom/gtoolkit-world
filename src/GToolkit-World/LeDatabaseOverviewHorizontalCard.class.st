@@ -1,6 +1,6 @@
 Class {
-	#name : #GtHomeLepiterVerticalBaseCard,
-	#superclass : #GtHomeLepiterBasicCard,
+	#name : #LeDatabaseOverviewHorizontalCard,
+	#superclass : #LeDatabaseOverviewBaseCard,
 	#instVars : [
 		'details',
 		'toolbarStencil'
@@ -9,20 +9,18 @@ Class {
 }
 
 { #category : #'view creation' }
-GtHomeLepiterVerticalBaseCard >> create [
+LeDatabaseOverviewHorizontalCard >> create [
 	| container detailsPane contents |
-	detailsPane := BrVerticalPane new
-			hMatchParent;
-			vFitContent.
+	detailsPane := BrVerticalPane new matchParent.
 	detailsPane
 		addChild: self createTitleElement;
-		addChild: self createDatabaseDescriptionElement.
-
-	contents := BrVerticalPane new matchParent.
-	contents addChild: detailsPane.
-	contents
-		addChild: self createTabGroup;
+		addChild: self createDatabaseDescriptionElement;
 		addChild: self createToolbarElement.
+
+	contents := BrHorizontalPane new matchParent.
+	contents addChild: detailsPane.
+	contents addChild: self createTabGroup.
+
 	container := self createContainer.
 	container addChild: contents.
 	container
@@ -51,10 +49,10 @@ GtHomeLepiterVerticalBaseCard >> create [
 ]
 
 { #category : #'private - widgets' }
-GtHomeLepiterVerticalBaseCard >> createContainer [
+LeDatabaseOverviewHorizontalCard >> createContainer [
 	^ BrButton new
 		layout: BlLinearLayout horizontal;
-		exact: 300 @ 400;
+		exact: 500 @ 250;
 		background: BlTheme default default contentBackground;
 		geometry: self class cardGeometry;
 		aptitude: BrShadowAptitude new + BrGlamorousButtonWithLabelTooltipAptitude2 new;
@@ -74,97 +72,93 @@ GtHomeLepiterVerticalBaseCard >> createContainer [
 ]
 
 { #category : #'private - widgets' }
-GtHomeLepiterVerticalBaseCard >> createDatabaseDescriptionElement [
-	^ GtHomeLepiterKnowledgeBaseDescriptionElement new
+LeDatabaseOverviewHorizontalCard >> createDatabaseDescriptionElement [
+	^ LeDatabaseOverviewDescriptionElement new
 		databaseViewModel: self database asContentUIModel;
-		details: self details;
-		hMatchParent;
-		vFitContent
+		details: self details
 ]
 
 { #category : #'private - widgets' }
-GtHomeLepiterVerticalBaseCard >> createTabGroup [
-	^ GtHomeLepiterKnowledgeBaseTabGroupElement new
+LeDatabaseOverviewHorizontalCard >> createTabGroup [
+	^ LeDatabaseOverviewTabGroupElement new
 		margin: (BlInsets all: 10);
 		databaseViewModel: self database asContentUIModel
 ]
 
 { #category : #'private - widgets' }
-GtHomeLepiterVerticalBaseCard >> createTitleElement [
-	| editor |
-	editor := BrEditor new.
-	^ editor
+LeDatabaseOverviewHorizontalCard >> createTitleElement [
+	^ BrEditor new
 		hMatchParent
 		vFitContent;
-		padding: (BlInsets top: 10 left: 10 bottom: 0 right: 10);
-		aptitude: (BrGlamorousRegularEditorAptitude new defaultFont: editor theme header titleFont);
+		padding: (BlInsets all: 10);
+		aptitude: (BrGlamorousRegularEditorAptitude new bold; fontSize: 18);
 		text: self title
 ]
 
 { #category : #'private - widgets' }
-GtHomeLepiterVerticalBaseCard >> createToolbarElement [
+LeDatabaseOverviewHorizontalCard >> createToolbarElement [
 	^ self toolbarStencil
 		card: self;
 		asElement
 ]
 
 { #category : #'api - database' }
-GtHomeLepiterVerticalBaseCard >> databaseSnippets [
+LeDatabaseOverviewHorizontalCard >> databaseSnippets [
 	^ self database pages flatCollect: #allChildrenDepthFirst
 ]
 
 { #category : #initialization }
-GtHomeLepiterVerticalBaseCard >> defaultAction [
+LeDatabaseOverviewHorizontalCard >> defaultAction [
 	^ [  ]
 ]
 
 { #category : #initialization }
-GtHomeLepiterVerticalBaseCard >> defaultDescription [
+LeDatabaseOverviewHorizontalCard >> defaultDescription [
 	^ self page ifNil: [ super defaultDescription ] ifNotNil: [ :aPage | aPage title ]
 ]
 
 { #category : #initialization }
-GtHomeLepiterVerticalBaseCard >> defaultTitle [
+LeDatabaseOverviewHorizontalCard >> defaultTitle [
 	^ self pageName ifNil: [ 'A Home Page Card' ] ifNotNil: [ :aString | aString ]
 ]
 
 { #category : #'api - details' }
-GtHomeLepiterVerticalBaseCard >> details [
+LeDatabaseOverviewHorizontalCard >> details [
 	^ details
 ]
 
 { #category : #'api - details' }
-GtHomeLepiterVerticalBaseCard >> details: anObject [
+LeDatabaseOverviewHorizontalCard >> details: anObject [
 	details := anObject
 ]
 
 { #category : #'api - toolbar' }
-GtHomeLepiterVerticalBaseCard >> editableToolbar [
+LeDatabaseOverviewHorizontalCard >> editableToolbar [
 	"For knowledge bases that are supposed to be edited by users, e.g., personal notes."
 
-	self toolbarStencil: GtHomeLepiterEditToolbarStencilBuilder new
+	self toolbarStencil: LeDatabaseOverviewEditToolbarStencilBuilder new
 ]
 
 { #category : #initialization }
-GtHomeLepiterVerticalBaseCard >> initialize [
+LeDatabaseOverviewHorizontalCard >> initialize [
 	super initialize.
 	self readMoreToolbar
 ]
 
 { #category : #'api - toolbar' }
-GtHomeLepiterVerticalBaseCard >> readMoreToolbar [
+LeDatabaseOverviewHorizontalCard >> readMoreToolbar [
 	"For knowledge bases that served as read-only books.
 	In other words, for knowledge bases that are NOT used to personal notes."
 
-	self toolbarStencil: GtHomeLepiterReadMoreToolbarStencilBuilder new
+	self toolbarStencil: LeDatabaseOverviewReadMoreToolbarStencilBuilder new
 ]
 
 { #category : #'api - toolbar' }
-GtHomeLepiterVerticalBaseCard >> toolbarStencil [
+LeDatabaseOverviewHorizontalCard >> toolbarStencil [
 	^ toolbarStencil
 ]
 
 { #category : #'api - toolbar' }
-GtHomeLepiterVerticalBaseCard >> toolbarStencil: aStencilBuilder [
-	toolbarStencil := aStencilBuilder asStencilBuilder: GtHomeLepiterReadMoreToolbarStencilBuilder
+LeDatabaseOverviewHorizontalCard >> toolbarStencil: aStencilBuilder [
+	toolbarStencil := aStencilBuilder asStencilBuilder: LeDatabaseOverviewReadMoreToolbarStencilBuilder
 ]
